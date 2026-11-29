@@ -656,10 +656,19 @@ test('9. Pulse Shadow DOM popups (#quota-card/#context-card/#cache-card/#speed-c
   const cosLine = ifSrc.slice(ifSrc.indexOf(':host-context(html[data-ag-cs-palette="cosmic"])'));
   assert.equal(cosLine.includes('--_qa:linear-gradient(135deg,rgba(32,20,58,.96),rgba(17,12,38,.96))!'), false, 'inline-fallback.js cosmic fallback must not use !important to crush Channel 8 light styles');
 
-  // 2) buildCosmicPulseShadowCss covers all 6 styles with high specificity and zero dark-Nova leak on light styles
+  // 2) buildCosmicPulseShadowCss covers all 6 styles with high specificity, strict cosmic-only scoping, and zero dark-Nova leak on light styles
   for (const st of ['nova', 'violet', 'cobalt', 'dawn', 'honey', 'verdant']) {
     const css = catSanctuary.buildCosmicPulseShadowCss(st, false);
-    assert.ok(css.includes(':host-context(html[data-ag-cs-style][data-ag-cs-palette="cosmic"])'), `${st} Pulse CSS must out-specify inline-fallback`);
+    const scope = ':host-context(html[data-ag-cs-style][data-ag-cs-style][data-ag-cs-palette="cosmic"])';
+    assert.ok(css.includes(scope), `${st} Pulse CSS must strictly scope & out-specify inline-fallback`);
+    // Every top-level selector group must start with the cosmic :host-context scope (zero bare :host / .card / .context-ring::after leak!)
+    const blocks = css.split('}').map((b) => b.trim()).filter(Boolean);
+    for (const blk of blocks) {
+      const selPart = blk.slice(0, blk.indexOf('{'));
+      for (const s of selPart.split(',')) {
+        assert.ok(s.trim().startsWith(scope), `${st} selector must stay strictly scoped to cosmic: ${s.trim()}`);
+      }
+    }
     for (const sel of ['.q-row.q-active', '.q-head-model', '.q-bar>i', '.q-tag', '.ctx-mcard', '.ctx-model-dl dd', '.act-btn', '.context-ring::after']) {
       assert.ok(css.includes(sel), `${st} Pulse CSS must explicitly style ${sel}`);
     }
@@ -726,4 +735,45 @@ test('9. Pulse Shadow DOM popups (#quota-card/#context-card/#cache-card/#speed-c
   assert.ok(cosCss.includes('.ces-set{background:var(--ag-cs-popover-bg)!important'), 'COSMIC_THEME_CSS must fully theme .ces-set effort popover');
   assert.ok(cosCss.includes('[data-testid="model-selector-panel"] [data-testid="orchestrator-effort-bar"]'), 'COSMIC_THEME_CSS must override light-mode blue effort bar inside model selector');
   assert.ok(cosCss.includes('.ag-cs-nav-outline-popover,.ag-cs-ctx-menu,.ag-cs-diff-ctx-menu,.ag-cs-ctx-toast'), 'COSMIC_THEME_CSS must theme custom outline/context-menu/toast popups');
+});
+
+test('10. Rainbow & Fluid aesthetic overhaul: Rainbow pixel mode removed, Silk/Champagne/Rainbow Pulse & Vial mutually independent with zero Cosmic leakage', () => {
+  // 1) Rainbow pixel settings completely removed
+  assert.equal(settingsPanel.PRISM_SETTINGS_SCHEMA.rainbowStyle, undefined);
+  assert.equal(settingsPanel.PRISM_SETTINGS_SCHEMA.rainbowPixelSize, undefined);
+  assert.equal(Object.prototype.hasOwnProperty.call(cdp.DEFAULT_CONFIG, 'rainbowStyle'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(cdp.DEFAULT_CONFIG, 'rainbowPixelSize'), false);
+
+  // 2) style.css carries upgraded Silk (pearlescent organza), Champagne (obsidian liquid gold + platinum secondary), and Rainbow (zero grain)
+  const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+  assert.equal(css.includes('--ag-grain-svg'), false, 'Dirty SVG grain overlay must be removed from Rainbow');
+  assert.ok(css.includes('--background:#F8F7FC !important') && css.includes('--sidebar:#F0EFF7 !important'), 'Silk must use pearlescent ivory canvas & mist sidebar');
+  assert.ok(css.includes('--background:#080706 !important') && css.includes('--sidebar:#110F0D !important') && css.includes('--secondary-foreground:#CFCBC4 !important'), 'Champagne must use velvet obsidian canvas, brushed obsidian sidebar & platinum secondary text');
+  assert.ok(css.includes('--background:#080A11 !important') && css.includes('--background:#FAFBFD !important'), 'Rainbow must use obsidian dark & porcelain light surfaces');
+  assert.ok(css.includes('html[data-ag-cs-style][data-ag-cs-palette="silk"]') && css.includes('.ces-set{background:rgba(255,255,255,.97)'), 'Silk must style its own light .ces-set popover');
+  assert.ok(css.includes('html[data-ag-cs-style][data-ag-cs-palette="champagne"]') && css.includes('.ces-set{background:rgba(16,13,10,.97)'), 'Champagne must style its own obsidian .ces-set popover');
+  assert.ok(css.includes('html[data-ag-cs-style][data-ag-cs-palette="champagne"] :is(.light,.light-theme,.theme-light,[data-theme="light"],[data-agy-theme="light"])'), 'Champagne must seal CSS variables against hostile Light host wrappers');
+  assert.ok(css.includes('html[data-ag-cs-style][data-ag-cs-palette="silk"] :is(.dark,.dark-theme,.theme-dark,[data-theme="dark"],[data-agy-theme="dark"])'), 'Silk must seal CSS variables against hostile Dark host wrappers');
+  assert.ok(css.includes('[data-testid="conversation-row-sidebar"][data-selected="true"]:not([data-ag-cs-row-running="1"])::after,& .agy-sidebar-row[data-selected="true"]:not([data-ag-cs-row-running="1"])::after{display:none !important;content:none !important;}'), 'Silk & Champagne floating capsules must suppress the 2.5px left accent bar');
+
+  // 3) inline-fallback.js defines independent Pulse Shadow DOM themes for Silk, Champagne, and Dark/Light Rainbow with explicit context-ring holes & #context-card specificity
+  const ifSrc = fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'inline-fallback.js'), 'utf8');
+  assert.ok(ifSrc.includes(':host-context(html[data-ag-cs-palette="silk"]) .context-ring::after{$7#F8F7FC!}'), 'Silk Pulse must paint pearlescent context-ring hole');
+  assert.ok(ifSrc.includes(':host-context(html[data-ag-cs-palette="champagne"]) .context-ring::after{$7#080706!}'), 'Champagne Pulse must paint obsidian context-ring hole');
+  assert.ok(ifSrc.includes(':host-context(html[data-ag-cs-palette="champagne"]) #context-card[data-ag-pulse-vial-mode] .pv-seg[data-layer-slice="0"]'), 'Champagne #context-card token bar must beat fallback ID specificity');
+  assert.ok(ifSrc.includes(':host-context(html[data-ag-cs-palette="silk"]) #context-card[data-ag-pulse-vial-mode] .pv-seg[data-layer-slice="0"]'), 'Silk #context-card token bar must beat fallback ID specificity');
+  assert.ok(ifSrc.includes(':host-context(html[data-ag-cs-accent="rainbow"]) .context-ring::after{$7#080A11!}'), 'Dark Rainbow Pulse must paint obsidian context-ring hole');
+  assert.ok(ifSrc.includes(':host-context(html[data-ag-cs-theme="light"][data-ag-cs-accent="rainbow"]) .context-ring::after{$7#FAFBFD!}'), 'Light Rainbow Pulse must paint porcelain context-ring hole');
+
+  // 4) vial-core.js gives Champagne, Silk & Rainbow dedicated 512K Liquid Vial spectra (fixing cobalt-blue Molten Gold & Rainbow bugs)
+  const vialSrc = fs.readFileSync(path.join(ROOT, 'vial-core.js'), 'utf8');
+  assert.ok(vialSrc.includes("if (pal === 'champagne' || pal === 'silk') return pal;"), 'vial-core must detect silk & champagne palettes');
+  assert.ok(vialSrc.includes("rawTone === 'rainbow'") && vialSrc.includes("rawPal === 'rainbow'"), 'vial-core must preserve rainbow accentTone so Rainbow 512K Vial uses u_accent=4.0 instead of Cobalt');
+  assert.ok(vialSrc.includes('if (u_accent > 12.5)') && vialSrc.includes("champagne: [[0, '#5C2406']") && vialSrc.includes("silk: [[0, '#14B8A6']"), 'vial-core WebGL2 & 2D fallback must render molten gold & organza silk liquids');
+
+  // 5) cdp.js fast-refresh & ui-runtime.js actively purge #ag-prism-cosmic-pulse-css on non-cosmic palettes
+  const cdpRefresh = cdp.buildConfigRefreshExpression({ ...cdp.DEFAULT_CONFIG, palette: 'silk' });
+  assert.ok(cdpRefresh.includes('#ag-prism-cosmic-pulse-css'), 'Fast config refresh must purge Cosmic Pulse shadow styles when leaving cosmic');
+  const uiSrc = fs.readFileSync(path.join(ROOT, 'ui-runtime.js'), 'utf8');
+  assert.ok(uiSrc.includes('#ag-prism-cosmic-pulse-css'), 'ui-runtime must purge Cosmic Pulse shadow styles when switching away from cosmic');
 });

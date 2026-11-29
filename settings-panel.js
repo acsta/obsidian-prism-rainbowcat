@@ -48,8 +48,6 @@
     palette: mkSp(['obsidian', 'host', 'warm', 'silk', 'champagne', 'rainbow', 'cosmic'], null, { claude: 'warm' }),
     lightPreset: mkSp(['crystal', 'alabaster']),
     accentTone: mkSp(['follow', 'cobalt', 'iris', 'amber', 'mono', 'rainbow']),
-    rainbowStyle: mkSp(['aurora', 'pixel'], 'aurora'),
-    rainbowPixelSize: mkSp(['4', '6', '8'], '6'),
     cosmicStyle: mkSp(['nova', 'violet', 'cobalt', 'dawn', 'honey', 'verdant'], 'nova'),
     cosmicPixelSize: mkSp(['4', '6', '8'], '4'),
     cosmicBgMode: mkSp(['horizon', 'scrim'], 'horizon'),
@@ -441,14 +439,11 @@
       if (flBtn) setPress(flBtn, optPal);
       const flRow = qs(rootEl, '[data-ag-cs-subrow="fluidStyle"]');
       if (flRow) setRowVis(flRow, optPal);
-      const rbw = !optPal && !isCos && !amb0 && (pal === 'rainbow' || E('accentTone') === 'rainbow');
       const curMascot = E('mascot');
       const catOn = curMascot === 'cat' || curMascot === 'cosmic', mLv = E('motionLevel'), mOff = mLv === 'off';
       for (const [ck, vis] of [
         ['lightPreset', pal === 'obsidian' && isLightTheme],
         ['accentTone', !optPal && !isCos && pal !== 'rainbow'],
-        ['rainbowStyle', rbw],
-        ['rainbowPixelSize', rbw && E('rainbowStyle') === 'pixel'],
         ['cosmicStyle', isCos],
         ['cosmicPixelSize', isCos && !amb0],
         ['cosmicBgMode', isCos && !amb0],
@@ -739,8 +734,6 @@
             RS('palette', [['host', U('optHost')], ['warm', warmLbl], ['obsidian', U('optObsidian')], ['rainbow', U('optToneRainbow')], ['cosmic', U('optCosmic', '星渊星云')]]),
             RS('lightPreset', [['crystal', U('optLightCrystal')], ['alabaster', U('optLightAlabaster')]]),
             RS('accentTone', [['follow', U('optToneFollow')], ['cobalt', U('optToneCobalt')], ['iris', U('optToneIris')], ['amber', U('optToneAmber')], ['mono', U('optToneMono')]]),
-            RS('rainbowStyle', [['aurora', U('optRainbowAurora')], ['pixel', U('optRainbowPixel')]]),
-            RS('rainbowPixelSize', [['4', '4px'], ['6', '6px'], ['8', '8px']]),
             RS('cosmicStyle', [['nova', U('optCosmicNova')], ['violet', U('optCosmicViolet')], ['cobalt', U('optCosmicCobalt')], ['dawn', U('optCosmicDawn')], ['honey', U('optCosmicHoney')], ['verdant', U('optCosmicVerdant')]]),
             RS('cosmicPixelSize', [['4', '4px'], ['6', '6px'], ['8', '8px']]),
             RS('cosmicBgMode', [['horizon', U('optCosmicBgHorizon')], ['scrim', U('optCosmicBgScrim')]]),
@@ -786,7 +779,7 @@
             {
               id: 'appearance',
               sections: [
-                { id: 'theme', title: U('appSecTheme'), keys: ['palette', 'lightPreset', 'accentTone', 'rainbowStyle', 'rainbowPixelSize', 'cosmicStyle', 'cosmicPixelSize', 'cosmicBgMode'] },
+                { id: 'theme', title: U('appSecTheme'), keys: ['palette', 'lightPreset', 'accentTone', 'cosmicStyle', 'cosmicPixelSize', 'cosmicBgMode'] },
                 { id: 'atmos', title: U('appSecAtmos'), keys: ['chatScene', 'mascot', 'catCount', 'mascotSize', 'catProps', 'catQuietMode'] },
                 { id: 'fine', title: U('appSecFine'), fold: 1, keys: ['motionLevel', 'targetFps', 'ambientIntensity', 'cornerStyle', 'homeLayout', 'homeRipple', 'logoInk'] },
               ],
@@ -797,15 +790,14 @@
             { id: 'beta', title: U('grpBeta'), keys: ['sidebarStudio'] },
           ];
 
-          const CHILD1 = new Set(['lightPreset', 'accentTone', 'rainbowStyle', 'cosmicStyle', 'cosmicPixelSize', 'cosmicBgMode', 'catCount', 'mascotSize', 'catProps', 'catQuietMode', 'targetFps', 'homeRipple', 'logoInk']);
+          const CHILD1 = new Set(['lightPreset', 'accentTone', 'cosmicStyle', 'cosmicPixelSize', 'cosmicBgMode', 'catCount', 'mascotSize', 'catProps', 'catQuietMode', 'targetFps', 'homeRipple', 'logoInk']);
 
           const buildRow = (r) => {
             const row = mkEl('div');
             if (r.sub) { sa(row, 'data-ag-cs-subrow', r.sub); sa(row, 'data-ag-cs-child', 1); }
             else {
               sa(row, 'data-ag-cs-row', r.key);
-              const clv = r.key === 'rainbowPixelSize' ? 2 : CHILD1.has(r.key) ? 1 : 0;
-              if (clv) sa(row, 'data-ag-cs-child', clv);
+              if (CHILD1.has(r.key)) sa(row, 'data-ag-cs-child', 1);
             }
             const tSpan = mkEl('span', '', r.title);
             sa(tSpan, 'data-k', 't');

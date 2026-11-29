@@ -6921,7 +6921,7 @@
       : styleKey === 'cobalt'
       ? { pg: '#040916', bg: '#071022', cd: '#0B1730', ce: '#102246', b: isDec ? 'rgba(207,250,254,.36)' : 'rgba(125,211,252,.24)', d: 'rgba(125,211,252,.12)', qtr: 'rgba(125,211,252,.18)', f: '#E6F3FF', ch: '#C6E2FA', mu: '#7DA5CC', lb: '#38BDF8', ac: isDec ? '#22D3EE' : '#38BDF8', em: isDec ? '#CFFAFE' : '#BAE6FD', g0: isDec ? '#0284C7' : '#2563EB', sl: 'rgba(56,189,248,.22)', rb: isDec ? 'linear-gradient(90deg,#0284C7,#22D3EE 54%,#CFFAFE)' : 'linear-gradient(90deg,#1D4ED8,#38BDF8 52%,#BAE6FD)', qtg: isDec ? 'linear-gradient(110deg,#0284C7,#22D3EE)' : 'linear-gradient(110deg,#2563EB,#38BDF8)', qfg: '#040916', pb: isDec ? 'linear-gradient(135deg,rgba(207,250,254,.44),rgba(34,211,238,.34) 52%,rgba(2,132,199,.32))' : 'linear-gradient(135deg,rgba(186,230,253,.38),rgba(56,189,248,.34) 52%,rgba(37,99,235,.32))', cs: 'linear-gradient(160deg,rgba(11,23,48,.97),rgba(4,9,22,.97))', qa: 'linear-gradient(135deg,rgba(16,35,72,.96),rgba(10,20,44,.96))', cm: 'rgba(125,211,252,.075)', mp: 'rgba(125,211,252,.14)', vw: 'rgba(4,10,24,.76)', d0: '#2563EB', d1: '#38BDF8', d2: '#BAE6FD', s0: 'linear-gradient(90deg,#1D4ED8,#2563EB)', s1: 'linear-gradient(90deg,#0284C7,#38BDF8)', s2: 'linear-gradient(90deg,#38BDF8,#CFFAFE)', gl: 'rgba(56,189,248,.22)', rc: '14px', rr: '10px', rbtn: '9px' }
       : { pg: '#060410', bg: '#0B0819', cd: '#120D26', ce: '#1A1336', b: isDec ? 'rgba(245,208,169,.38)' : 'rgba(216,180,254,.24)', d: 'rgba(216,180,254,.12)', qtr: 'rgba(216,180,254,.16)', f: '#ECE6FA', ch: '#D8CEF2', mu: '#9A8CC6', lb: isDec ? '#F5D0A9' : '#C084FC', ac: isDec ? '#F5D0A9' : '#C084FC', em: isDec ? '#FFF6DC' : '#7DD3FC', g0: isDec ? '#C084FC' : '#F472B6', sl: isDec ? 'rgba(245,208,169,.22)' : 'rgba(192,132,252,.22)', rb: isDec ? 'linear-gradient(90deg,#A855F7,#F5D0A9 54%,#FFF6DC)' : 'linear-gradient(90deg,#F472B6,#A855F7 48%,#7DD3FC)', qtg: isDec ? 'linear-gradient(110deg,#A855F7,#F5D0A9)' : 'linear-gradient(110deg,#F472B6,#A855F7 54%,#7DD3FC)', qfg: '#070512', pb: isDec ? 'linear-gradient(135deg,rgba(245,208,169,.44),rgba(192,132,252,.36) 52%,rgba(125,211,252,.30))' : 'linear-gradient(135deg,rgba(244,114,182,.38),rgba(168,85,247,.36) 50%,rgba(125,211,252,.36))', cs: 'linear-gradient(160deg,rgba(18,13,38,.97),rgba(7,5,18,.97))', qa: 'linear-gradient(135deg,rgba(32,20,58,.96),rgba(17,12,38,.96))', cm: 'rgba(216,180,254,.075)', mp: 'rgba(216,180,254,.14)', vw: 'rgba(8,5,20,.76)', d0: '#F472B6', d1: '#A855F7', d2: '#7DD3FC', s0: 'linear-gradient(90deg,#EC4899,#F472B6)', s1: 'linear-gradient(90deg,#A855F7,#C084FC)', s2: 'linear-gradient(90deg,#38BDF8,#7DD3FC)', gl: isDec ? 'rgba(245,208,169,.22)' : 'rgba(192,132,252,.22)', rc: '14px', rr: '10px', rbtn: '9px' };
-    const H = ':host-context(html[data-ag-cs-style][data-ag-cs-palette="cosmic"])';
+    const H = ':host-context(html[data-ag-cs-style][data-ag-cs-style][data-ag-cs-palette="cosmic"])';
     const scm = isLight ? 'light' : 'dark';
     const ct = isLight ? 'rgba(0,0,0,.045)' : 'rgba(255,255,255,.06)';
     const hv = isLight ? 'rgba(0,0,0,.075)' : 'rgba(255,255,255,.09)';
@@ -6934,38 +6934,38 @@
     const sh = isLight ? `0 18px 42px -14px rgba(0,0,0,.16),0 0 24px ${t.gl},inset 0 1px 0 rgba(255,255,255,.94)` : `0 20px 50px rgba(0,0,0,.78),0 0 28px ${t.gl},inset 0 1px 0 rgba(255,255,255,.10)`;
     const qsh = isLight ? `0 4px 14px -4px ${t.gl},inset 0 1px 0 rgba(255,255,255,.86)` : `0 4px 16px -4px ${t.gl}`;
     return [
-      `${H},:host,:host([data-ag-prism-fallback="1"]),:host([data-pv-light="1"]),:host-context(.light){color-scheme:${scm}!important;color:${t.f}!important;--scm:${scm}!important;--pg:${t.pg}!important;--bg:${t.bg}!important;--cd:${t.cd}!important;--ce:${t.ce}!important;--b:${t.b}!important;--d:${t.d}!important;--f:${t.f}!important;--ch:${t.ch}!important;--mu:${t.mu}!important;--lb:${t.lb}!important;--ac:${t.ac}!important;--em:${t.em}!important;--g0:${t.g0}!important;--sl:${t.sl}!important;--ct:${ct}!important;--hv:${hv}!important;--mn:${t.bg}!important;--rt:${rt}!important;--pulse-scheme:${scm}!important;--pulse-page:${t.pg}!important;--pulse-background:${t.bg}!important;--pulse-card:${t.cd}!important;--pulse-card-end:${t.ce}!important;--pulse-foreground:${t.f}!important;--pulse-chip:${t.ch}!important;--pulse-muted:${t.mu}!important;--pulse-label:${t.lb}!important;--pulse-accent:${t.ac}!important;--pulse-emphasis:${t.em}!important;--pulse-border:${t.b}!important;--pulse-separator:${t.d}!important;--pulse-selected:${t.sl}!important;--pulse-ring:${t.ac}!important;--pv-tint:${t.ac}!important;--_dm:${t.mu}!important;--_fg:${t.f}!important;--_sb:${t.em}!important;--_rb:${t.rb}!important;--_rbt:${rbt}!important;--_rbl:${rbl}!important;--_ca-t:${cat}!important;--_lo-t:${lot}!important;--_qtr:${t.qtr}!important;--_pb:${t.pb}!important;--_cs:${t.cs}!important;--_qa:${t.qa}!important;--_cm:${t.cm}!important;--_mp:${t.mp}!important;--_vw:${t.vw}!important;--_vws:${vws}!important;}`,
-      `${H} .card,:host([data-ag-prism-fallback="1"]) .card,:host-context(.light) .card,.card,#context-card,#quota-card,#cache-card,#speed-card,:host([data-ag-prism-fallback="1"]) #context-card[data-ag-pulse-vial-mode]{border:1px solid transparent!important;border-radius:${t.rc}!important;background:${t.cs} padding-box,${t.pb} border-box!important;color:${t.f}!important;box-shadow:${sh}!important;backdrop-filter:blur(22px) saturate(148%)!important;}`,
-      `${H} .heading,.heading{color:${t.f}!important;}`,
-      `${H} .q-head-model,.q-head-model{background:${t.mp}!important;color:${t.ch}!important;border:1px solid ${t.d}!important;}`,
-      `${H} .q-row,.q-row{background:${t.cm}!important;border:1px solid ${t.d}!important;border-radius:${t.rr}!important;color:${t.f}!important;}`,
-      `${H} .q-row:hover,.q-row:hover{background:${t.mp}!important;border-color:${t.b}!important;}`,
-      `${H} .q-row.q-active,.q-row.q-active,${H} .q-row.q-active:hover,.q-row.q-active:hover{border:1px solid transparent!important;background:${t.qa} padding-box,${t.pb} border-box!important;box-shadow:${qsh}!important;color:${t.f}!important;}`,
-      `${H} .q-name,.q-name,${H} .q-val,.q-val,${H} #context-summary,#context-summary,${H} .ctx-mval,.ctx-mval,${H} .ctx-leg b,.ctx-leg b,${H} dd,dd,${H} .bar .chip[data-card="quota"] .q-w-txt{color:${t.f}!important;}`,
+      `${H}{color-scheme:${scm}!important;color:${t.f}!important;--scm:${scm}!important;--pg:${t.pg}!important;--bg:${t.bg}!important;--cd:${t.cd}!important;--ce:${t.ce}!important;--b:${t.b}!important;--d:${t.d}!important;--f:${t.f}!important;--ch:${t.ch}!important;--mu:${t.mu}!important;--lb:${t.lb}!important;--ac:${t.ac}!important;--em:${t.em}!important;--g0:${t.g0}!important;--sl:${t.sl}!important;--ct:${ct}!important;--hv:${hv}!important;--mn:${t.bg}!important;--rt:${rt}!important;--pulse-scheme:${scm}!important;--pulse-page:${t.pg}!important;--pulse-background:${t.bg}!important;--pulse-card:${t.cd}!important;--pulse-card-end:${t.ce}!important;--pulse-foreground:${t.f}!important;--pulse-chip:${t.ch}!important;--pulse-muted:${t.mu}!important;--pulse-label:${t.lb}!important;--pulse-accent:${t.ac}!important;--pulse-emphasis:${t.em}!important;--pulse-border:${t.b}!important;--pulse-separator:${t.d}!important;--pulse-selected:${t.sl}!important;--pulse-ring:${t.ac}!important;--pv-tint:${t.ac}!important;--_dm:${t.mu}!important;--_fg:${t.f}!important;--_sb:${t.em}!important;--_rb:${t.rb}!important;--_rbt:${rbt}!important;--_rbl:${rbl}!important;--_ca-t:${cat}!important;--_lo-t:${lot}!important;--_qtr:${t.qtr}!important;--_pb:${t.pb}!important;--_cs:${t.cs}!important;--_qa:${t.qa}!important;--_cm:${t.cm}!important;--_mp:${t.mp}!important;--_vw:${t.vw}!important;--_vws:${vws}!important;}`,
+      `${H} .card,${H} #context-card,${H} #quota-card,${H} #cache-card,${H} #speed-card,${H} #context-card[data-ag-pulse-vial-mode]{border:1px solid transparent!important;border-radius:${t.rc}!important;background:${t.cs} padding-box,${t.pb} border-box!important;color:${t.f}!important;box-shadow:${sh}!important;backdrop-filter:blur(22px) saturate(148%)!important;}`,
+      `${H} .heading{color:${t.f}!important;}`,
+      `${H} .q-head-model{background:${t.mp}!important;color:${t.ch}!important;border:1px solid ${t.d}!important;}`,
+      `${H} .q-row{background:${t.cm}!important;border:1px solid ${t.d}!important;border-radius:${t.rr}!important;color:${t.f}!important;}`,
+      `${H} .q-row:hover{background:${t.mp}!important;border-color:${t.b}!important;}`,
+      `${H} .q-row.q-active,${H} .q-row.q-active:hover{border:1px solid transparent!important;background:${t.qa} padding-box,${t.pb} border-box!important;box-shadow:${qsh}!important;color:${t.f}!important;}`,
+      `${H} .q-name,${H} .q-val,${H} #context-summary,${H} .ctx-mval,${H} .ctx-leg b,${H} dd,${H} .bar .chip[data-card="quota"] .q-w-txt{color:${t.f}!important;}`,
       `${H} .q-val[data-level="tight"],${H} .ctx-mval[data-level="tight"],${H} .bar .chip[data-card="quota"] .q-w-txt[data-level="tight"],${H} .bar .chip[data-card="quota"] .q-5-txt[data-level="tight"]{color:${cat}!important;}`,
       `${H} .q-val[data-level="low"],${H} .ctx-mval[data-level="low"],${H} .bar .chip[data-card="quota"] .q-w-txt[data-level="low"],${H} .bar .chip[data-card="quota"] .q-5-txt[data-level="low"]{color:${lot}!important;}`,
-      `${H} .q-win-meta,.q-win-meta,${H} .ctx-mlbl,.ctx-mlbl,${H} .ctx-msub,.ctx-msub,${H} .ctx-rem,.ctx-rem,${H} #context-tokens,#context-tokens,${H} .ctx-legend,.ctx-legend,${H} dt,dt,${H} .footnote,.footnote,${H} .dim,.dim,${H} .bar .chip[data-card="quota"] .q-5-txt{color:${t.mu}!important;}`,
-      `${H} .sub-badge,.sub-badge{color:${t.em}!important;}`,
-      `${H} .q-bar,.q-bar,${H} .track,.track,${H} .bar .chip[data-card="quota"] .q-trk,${H} #context-card[data-ag-pulse-vial-mode] .pv-trk{background:${t.qtr}!important;}`,
-      `${H} .q-bar>i,.q-bar>i,${H} .track>i,.track>i,${H} .bar .chip[data-card="quota"] .q-trk>i{background:${t.rb}!important;}`,
+      `${H} .q-win-meta,${H} .ctx-mlbl,${H} .ctx-msub,${H} .ctx-rem,${H} #context-tokens,${H} .ctx-legend,${H} dt,${H} .footnote,${H} .dim,${H} .bar .chip[data-card="quota"] .q-5-txt{color:${t.mu}!important;}`,
+      `${H} .sub-badge{color:${t.em}!important;}`,
+      `${H} .q-bar,${H} .track,${H} .bar .chip[data-card="quota"] .q-trk,${H} #context-card[data-ag-pulse-vial-mode] .pv-trk{background:${t.qtr}!important;}`,
+      `${H} .q-bar>i,${H} .track>i,${H} .bar .chip[data-card="quota"] .q-trk>i{background:${t.rb}!important;}`,
       `${H} .q-bar>i[data-level="tight"],${H} .bar .chip[data-card="quota"] .q-trk>i[data-level="tight"]{background:${rbt}!important;}`,
       `${H} .q-bar>i[data-level="low"],${H} .bar .chip[data-card="quota"] .q-trk>i[data-level="low"]{background:${rbl}!important;}`,
-      `${H} .q-tag,.q-tag{background:${t.qtg}!important;color:${t.qfg}!important;}`,
-      `${H} .ctx-mcard,.ctx-mcard{background:${t.cm}!important;border:1px solid ${t.d}!important;border-radius:${t.rr}!important;}`,
-      `${H} .ctx-mcard[data-clickable="1"]:hover,.ctx-mcard[data-clickable="1"]:hover{background:${t.mp}!important;border-color:${t.b}!important;}`,
-      `${H} .ctx-model-dl dd,.ctx-model-dl dd{background:${t.mp}!important;color:${t.f}!important;border:1px solid ${t.d}!important;}`,
-      `${H} #context-card[data-ag-pulse-vial-mode="vial"] .pv-well,:host([data-ag-prism-fallback="1"]) #context-card[data-ag-pulse-vial-mode="vial"] .pv-well,.pv-well{background:${t.vw}!important;border:1px solid ${t.d}!important;box-shadow:${vws}!important;}`,
-      `${H} .ctx-d0,.ctx-d0{background:${t.d0}!important;}${H} .ctx-d1,.ctx-d1{background:${t.d1}!important;}${H} .ctx-d2,.ctx-d2{background:${t.d2}!important;}`,
-      `${H} #context-card[data-ag-pulse-vial-mode] .pv-seg[data-layer-slice="0"],:host([data-ag-prism-fallback="1"]) #context-card[data-ag-pulse-vial-mode] .pv-seg[data-layer-slice="0"]{background:${t.s0}!important;}`,
-      `${H} #context-card[data-ag-pulse-vial-mode] .pv-seg[data-layer-slice="1"],:host([data-ag-prism-fallback="1"]) #context-card[data-ag-pulse-vial-mode] .pv-seg[data-layer-slice="1"]{background:${t.s1}!important;}`,
-      `${H} #context-card[data-ag-pulse-vial-mode] .pv-seg[data-layer-slice="2"],:host([data-ag-prism-fallback="1"]) #context-card[data-ag-pulse-vial-mode] .pv-seg[data-layer-slice="2"]{background:${t.s2}!important;}`,
-      `${H} #context-card[data-ag-pulse-vial-mode] .pv-btn,:host([data-ag-prism-fallback="1"]) #context-card[data-ag-pulse-vial-mode] .pv-btn,.pv-btn{border:1px solid ${t.b}!important;background:${t.cm}!important;color:${t.f}!important;}`,
-      `${H} #context-card[data-ag-pulse-vial-mode] .pv-btn::before,:host([data-ag-prism-fallback="1"]) #context-card[data-ag-pulse-vial-mode] .pv-btn::before{background:${t.rb}!important;}`,
-      `${H} .act-btn,.act-btn{border:1px solid ${t.b}!important;border-radius:${t.rbtn}!important;background:${t.cm}!important;color:${t.f}!important;}`,
-      `${H} .act-btn:hover,.act-btn:hover{background:${t.mp}!important;border-color:${t.ac}!important;box-shadow:0 2px 10px -2px ${t.gl}!important;}`,
+      `${H} .q-tag{background:${t.qtg}!important;color:${t.qfg}!important;}`,
+      `${H} .ctx-mcard{background:${t.cm}!important;border:1px solid ${t.d}!important;border-radius:${t.rr}!important;}`,
+      `${H} .ctx-mcard[data-clickable="1"]:hover{background:${t.mp}!important;border-color:${t.b}!important;}`,
+      `${H} .ctx-model-dl dd{background:${t.mp}!important;color:${t.f}!important;border:1px solid ${t.d}!important;}`,
+      `${H} #context-card[data-ag-pulse-vial-mode="vial"] .pv-well,${H} .pv-well{background:${t.vw}!important;border:1px solid ${t.d}!important;box-shadow:${vws}!important;}`,
+      `${H} .ctx-d0{background:${t.d0}!important;}${H} .ctx-d1{background:${t.d1}!important;}${H} .ctx-d2{background:${t.d2}!important;}`,
+      `${H} #context-card[data-ag-pulse-vial-mode] .pv-seg[data-layer-slice="0"]{background:${t.s0}!important;}`,
+      `${H} #context-card[data-ag-pulse-vial-mode] .pv-seg[data-layer-slice="1"]{background:${t.s1}!important;}`,
+      `${H} #context-card[data-ag-pulse-vial-mode] .pv-seg[data-layer-slice="2"]{background:${t.s2}!important;}`,
+      `${H} #context-card[data-ag-pulse-vial-mode] .pv-btn,${H} .pv-btn{border:1px solid ${t.b}!important;background:${t.cm}!important;color:${t.f}!important;}`,
+      `${H} #context-card[data-ag-pulse-vial-mode] .pv-btn::before{background:${t.rb}!important;}`,
+      `${H} .act-btn{border:1px solid ${t.b}!important;border-radius:${t.rbtn}!important;background:${t.cm}!important;color:${t.f}!important;}`,
+      `${H} .act-btn:hover{background:${t.mp}!important;border-color:${t.ac}!important;box-shadow:0 2px 10px -2px ${t.gl}!important;}`,
       `${H} .bar .chip:hover,${H} .bar .chip[aria-expanded="true"]{background:${t.cm}!important;}`,
       `${H} .bar .chip:focus-visible,${H} .card button:focus-visible{box-shadow:0 0 0 2px ${t.b}!important;}`,
-      `${H} .context-ring::after,.context-ring::after{background:${t.bg}!important;}`,
+      `${H} .context-ring::after{background:${t.bg}!important;}`,
     ].join('');
   }
 
@@ -6994,7 +6994,7 @@
     try {
       const d = docRef || (typeof document !== 'undefined' ? document : null);
       if (!d || typeof d.querySelectorAll !== 'function') return;
-      const hosts = d.querySelectorAll('#ag-pulse-status-bar, #ag-prism-pulse-bar, [data-ag-pulse-bar="true"], [data-ag-prism-pulse-bar]');
+      const hosts = d.querySelectorAll('#ag-pulse-status-bar, #ag-prism-pulse-bar, [data-ag-pulse-bar="true"], [data-ag-prism-pulse-bar], #usage-dashboard');
       const stKey = d.documentElement?.getAttribute?.('data-ag-cosmic-style') || 'nova';
       const isDec = d.documentElement?.getAttribute?.('data-ag-wave-decision') === '1';
       const css = isCos ? buildCosmicPulseShadowCss(stKey, isDec) : '';
@@ -7009,7 +7009,11 @@
               const tgt = ev && ev.target;
               if (!tgt || !tgt.shadowRoot) return;
               const id = tgt.id || '';
-              if (id !== 'ag-prism-pulse-bar' && id !== 'ag-pulse-status-bar' && !tgt.hasAttribute?.('data-ag-prism-pulse-bar') && !tgt.hasAttribute?.('data-ag-pulse-bar')) return;
+              if (id !== 'ag-prism-pulse-bar' && id !== 'ag-pulse-status-bar' && id !== 'usage-dashboard' && !tgt.hasAttribute?.('data-ag-prism-pulse-bar') && !tgt.hasAttribute?.('data-ag-pulse-bar')) return;
+              if (d.documentElement?.getAttribute?.('data-ag-cs-palette') !== 'cosmic') {
+                syncCosmicPulseShadowStyle(d, false);
+                return;
+              }
               const sr = tgt.shadowRoot;
               const hasStyle = sr.getElementById ? sr.getElementById(COSMIC_PULSE_STYLE_ID) : sr.querySelector?.('#' + COSMIC_PULSE_STYLE_ID);
               const nested = sr.querySelector?.('#usage-dashboard');
@@ -7059,14 +7063,19 @@
   }
 
   try {
+    const wRef = typeof window !== 'undefined' ? window : G;
+    try { G.__agCosmicCssMo?.disconnect?.(); } catch (_) {}
+    try { clearTimeout(G.__agCosmicPulseRetry); } catch (_) {}
+    try { wRef?.__agCosmicPulseWakeOff?.(); } catch (_) {}
+    try { wRef?.__agCosmicClkOff?.(); } catch (_) {}
+    G.__agCosmicCleanup = () => syncCosmicThemeStyle(typeof document !== 'undefined' ? document : null);
+    if (wRef && wRef !== G) wRef.__agCosmicCleanup = G.__agCosmicCleanup;
     syncCosmicThemeStyle();
     if (typeof MutationObserver === 'function' && typeof document !== 'undefined' && document.documentElement) {
-      if (!G.__agCosmicCssMo) {
-        const mo = new MutationObserver(() => syncCosmicThemeStyle(document));
-        mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-ag-cs-palette', 'data-ag-cosmic-style', 'data-ag-wave-decision'] });
-        G.__agCosmicCssMo = mo;
-      }
-      if (!G.__agCosmicPulseRetry && typeof setTimeout === 'function') {
+      const mo = new MutationObserver(() => syncCosmicThemeStyle(document));
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-ag-cs-palette', 'data-ag-cosmic-style', 'data-ag-wave-decision'] });
+      G.__agCosmicCssMo = mo;
+      if (typeof setTimeout === 'function') {
         const retryPulse = (n) => {
           syncCosmicThemeStyle(document);
           if (n > 0) G.__agCosmicPulseRetry = setTimeout(() => retryPulse(n - 1), 1600);

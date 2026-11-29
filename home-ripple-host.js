@@ -249,25 +249,18 @@
       const isAB = () => getRootHtml()?.getAttribute?.(WB) === '1';
       const hP = () => Boolean(document.hidden || wb || isAB());
 
-      const isPixelRainbow = () => {
-        const html = getRootHtml();
-        const sp = resolveSpectrumMode(isDarkTheme());
-        return sp.startsWith('cosmic-') || (sp === 'rainbow' && html?.getAttribute?.('data-ag-rainbow-style') === 'pixel');
-      };
       const syncG = (w, h) => {
         if (w <= 0 || h <= 0) return;
         const sp = resolveSpectrumMode(isDarkTheme());
         const isOpt = sp === 'silk' || sp === 'champagne';
         const isCos = sp.startsWith('cosmic-');
-        const pxMode = isPixelRainbow();
-        const scale = (isOpt || isCos) ? Math.min(window.devicePixelRatio || 1, 2) : pxMode ? 1 : 0.6;
+        const scale = (isOpt || isCos) ? Math.min(window.devicePixelRatio || 1, 2) : 0.6;
         let gw = w, gh = h;
         if (isCos && Math.abs(scale - Math.round(scale)) > 0.01 && typeof host.getBoundingClientRect === 'function') {
           const r = host.getBoundingClientRect();
           if (r && r.width > 0 && r.height > 0) { gw = r.width; gh = r.height; }
         }
-        if (pxMode && !isCos) setAttrIfChanged(glowCanvas, 'data-ag-rainbow-pixel', '1');
-        else if (glowCanvas.hasAttribute?.('data-ag-rainbow-pixel')) glowCanvas.removeAttribute('data-ag-rainbow-pixel');
+        if (glowCanvas.hasAttribute?.('data-ag-rainbow-pixel')) glowCanvas.removeAttribute('data-ag-rainbow-pixel');
         state.glow?.resize?.(gw, gh, scale);
         if (!glowCanvas.width || !glowCanvas.height) {
           glowCanvas.width = Math.max(1, Math.round(gw * scale));

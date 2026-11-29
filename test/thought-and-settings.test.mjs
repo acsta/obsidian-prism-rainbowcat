@@ -362,7 +362,7 @@ test('mountOrSyncSettingsSection mounts all 27 settings (including omniModule, l
     assert.equal(sec.getAttribute('data-agy-no-translate'), 'true');
     assert.equal(sec.getAttribute('data-antigravity-zh-skip'), '1');
     const allRows = sec.querySelectorAll('[data-ag-cs-row]');
-    assert.equal(allRows.length, 44, 'Must render all 44 setting rows');
+    assert.equal(allRows.length, 42, 'Must render all 42 setting rows');
     const interactionGrp = sec.querySelector('[data-ag-cs-group="interaction"]');
     const interactionRowKeys = interactionGrp.querySelectorAll('[data-ag-cs-row]').map((r) => r.getAttribute('data-ag-cs-row'));
     assert.ok(interactionRowKeys.includes('sidebarNavFold'), 'interaction group must include sidebarNavFold');
@@ -433,7 +433,7 @@ test('mountOrSyncSettingsSection mounts all 27 settings (including omniModule, l
     await new Promise((r) => setTimeout(r, 25));
     assert.equal(clipboardWrites.length, 1);
     const exportedObj = JSON.parse(clipboardWrites[0]);
-    assert.equal(Object.keys(exportedObj.settings).length, 44);
+    assert.equal(Object.keys(exportedObj.settings).length, 42);
     assert.equal(exportedObj.settings.mascotSize, 'md');
     assert.equal(exportedObj.settings.effortMemory, 'on');
     assert.equal(exportedObj.settings.sidebarNavFold, 'off');
@@ -687,7 +687,7 @@ test('settings-panel lazy foldBody deferral on collapsed mount, memoized syncRoo
     foldHead.click();
     assert.equal(sec.getAttribute('data-open'), '1');
     assert.equal(sec.getAttribute('data-body-built'), '1');
-    assert.equal(sec.querySelectorAll('[data-ag-cs-row]').length, 44);
+    assert.equal(sec.querySelectorAll('[data-ag-cs-row]').length, 42);
     assert.equal(sec.querySelectorAll('.ag-cs-settings-group').length, 6);
     const callsAfterExpand = matchCalls;
     assert.ok(callsAfterExpand > 0);
@@ -774,7 +774,8 @@ test('appearance settings refactor: 2-tier palette swatches, conditional de-coup
     // 3. Conditional visibility de-coupling: dark obsidian hides lightPreset, shows accentTone
     assert.equal(row('lightPreset').hidden, true);
     assert.equal(row('accentTone').hidden, false);
-    assert.equal(row('rainbowStyle').hidden, true);
+    assert.equal(row('rainbowStyle'), null);
+    assert.equal(row('rainbowPixelSize'), null);
 
     // Light obsidian reveals lightPreset
     doc.documentElement.setAttribute('data-ag-cs-theme', 'light');
@@ -798,25 +799,19 @@ test('appearance settings refactor: 2-tier palette swatches, conditional de-coup
     assert.equal(fluidSub.hidden, false);
     assert.equal(row('lightPreset').hidden, true);
     assert.equal(row('accentTone').hidden, true);
-    assert.equal(row('rainbowStyle').hidden, true);
     assert.equal(row('chatScene').hidden, true);
 
-    // Rainbow hides fluidStyle subrow, lightPreset & accentTone, reveals chatScene & rainbowStyle (and rainbowPixelSize only on pixel)
+    // Rainbow hides fluidStyle subrow, lightPreset & accentTone, reveals chatScene (and has no pixel sub-rows)
     btn('palette', 'rainbow').click();
     assert.equal(fluidSub.hidden, true);
     assert.equal(fluidCard.getAttribute('aria-pressed'), 'false');
     assert.equal(row('lightPreset').hidden, true);
     assert.equal(row('accentTone').hidden, true);
     assert.equal(row('chatScene').hidden, false);
-    assert.equal(row('rainbowStyle').hidden, false);
-    assert.equal(row('rainbowPixelSize').hidden, true);
-    btn('rainbowStyle', 'pixel').click();
-    assert.equal(row('rainbowPixelSize').hidden, false);
 
-    // ambientIntensity=0 hides homeRipple and rainbowStyle
+    // ambientIntensity=0 hides homeRipple
     btn('ambientIntensity', '0').click();
     assert.equal(row('homeRipple').hidden, true);
-    assert.equal(row('rainbowStyle').hidden, true);
     btn('ambientIntensity', '100').click();
     assert.equal(row('homeRipple').hidden, false);
 

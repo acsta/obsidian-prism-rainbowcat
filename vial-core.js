@@ -534,6 +534,12 @@
         vec3 crit = mix(CRIT_DEEP, CRIT_SYS, smoothstep(0.0, 0.36, h));
         crit = mix(crit, CRIT_CONV, smoothstep(0.30, 0.76, h));
         crit = mix(crit, CRIT_TOOL, smoothstep(0.68, 1.00, h));
+        if (u_accent > 12.5) {
+          vec3 cg = mix(vec3(.36,.14,.02), vec3(.761,.463,.18), smoothstep(0., .38, h));
+          cg = mix(cg, vec3(.91,.745,.455), smoothstep(.34, .76, h));
+          cg = mix(cg, vec3(1.,.973,.902), smoothstep(.72, 1., h));
+          return mix(cg, crit, u_critical);
+        }
         if (u_accent > 4.5) {
           vec3 a = u_accent < 5.5 ? vec3(.22,.07,.38) : u_accent < 6.5 ? vec3(.13,.08,.35) : u_accent < 7.5 ? vec3(.06,.16,.38) : u_accent < 8.5 ? vec3(.24,.13,.40) : u_accent < 9.5 ? vec3(.18,.11,.45) : vec3(.05,.22,.41);
           vec3 b = u_accent < 5.5 ? vec3(.66,.33,.97) : u_accent < 6.5 ? vec3(.49,.23,.93) : u_accent < 7.5 ? vec3(.15,.39,.92) : u_accent < 8.5 ? vec3(.75,.52,.99) : u_accent < 9.5 ? vec3(.50,.55,.97) : vec3(.01,.52,.78);
@@ -545,10 +551,10 @@
           return mix(cs, crit, u_critical);
         }
         if (u_accent > 3.5) {
-          vec3 rbSea = mix(vec3(0.984, 0.443, 0.522), vec3(0.984, 0.749, 0.141), smoothstep(0.0, 0.25, h));
-          rbSea = mix(rbSea, vec3(0.204, 0.827, 0.600), smoothstep(0.22, 0.54, h));
+          vec3 rbSea = mix(vec3(1.0, 0.420, 0.545), vec3(1.0, 0.729, 0.412), smoothstep(0.0, 0.25, h));
+          rbSea = mix(rbSea, vec3(0.369, 0.918, 0.831), smoothstep(0.22, 0.54, h));
           rbSea = mix(rbSea, vec3(0.220, 0.741, 0.973), smoothstep(0.50, 0.78, h));
-          rbSea = mix(rbSea, vec3(0.659, 0.333, 0.969), smoothstep(0.74, 1.00, h));
+          rbSea = mix(rbSea, vec3(0.655, 0.545, 0.980), smoothstep(0.74, 1.00, h));
           return mix(rbSea, crit, u_critical);
         }
         if (u_accent > 2.5) {
@@ -580,6 +586,12 @@
       vec3 dayCrit = mix(DAY_VIOLET * 0.86, DAY_VIOLET, smoothstep(0.0, 0.34, h));
       dayCrit = mix(dayCrit, DAY_AMBER_RED, smoothstep(0.28, 0.80, h));
       dayCrit = mix(dayCrit, vec3(0.960, 0.560, 0.065), smoothstep(0.76, 1.00, h));
+      if (u_accent > 12.5) {
+        vec3 daySk = mix(vec3(.078,.722,.651), vec3(.22,.741,.973), smoothstep(0., .38, h));
+        daySk = mix(daySk, vec3(.388,.4,.945), smoothstep(.35, .74, h));
+        daySk = mix(daySk, vec3(.91,.612,.878), smoothstep(.70, 1., h));
+        return mix(daySk, dayCrit, u_critical);
+      }
       if (u_accent > 11.5) {
         vec3 dayHon = mix(vec3(.78,.54,.02), vec3(.98,.80,.08), smoothstep(0., .58, h));
         dayHon = mix(dayHon, vec3(.23,.51,.96), smoothstep(.56, 1., h));
@@ -591,10 +603,10 @@
         return mix(dayGrn, dayCrit, u_critical);
       }
       if (u_accent > 3.5) {
-        vec3 dayRb = mix(vec3(0.882, 0.114, 0.282), vec3(0.851, 0.467, 0.024), smoothstep(0.0, 0.25, h));
-        dayRb = mix(dayRb, vec3(0.020, 0.588, 0.412), smoothstep(0.22, 0.54, h));
-        dayRb = mix(dayRb, vec3(0.008, 0.518, 0.780), smoothstep(0.50, 0.78, h));
-        dayRb = mix(dayRb, vec3(0.486, 0.227, 0.929), smoothstep(0.74, 1.00, h));
+        vec3 dayRb = mix(vec3(0.957, 0.447, 0.714), vec3(0.961, 0.620, 0.043), smoothstep(0.0, 0.25, h));
+        dayRb = mix(dayRb, vec3(0.078, 0.722, 0.651), smoothstep(0.22, 0.54, h));
+        dayRb = mix(dayRb, vec3(0.055, 0.647, 0.914), smoothstep(0.50, 0.78, h));
+        dayRb = mix(dayRb, vec3(0.545, 0.361, 0.965), smoothstep(0.74, 1.00, h));
         return mix(dayRb, dayCrit, u_critical);
       }
       if (u_accent > 2.5) {
@@ -909,7 +921,7 @@
       if (u_accent > 2.5 && u_accent < 3.5 && u_critical < 0.5) {
         float monoLum = dot(col, vec3(0.299, 0.587, 0.114));
         col = mix(col, vec3(monoLum * 0.99, monoLum, monoLum * 1.01), 0.94);
-      } else if (((u_accent > 0.5 && u_accent < 3.5) || u_accent > 10.5) && u_dark <= 0.5 && u_critical < 0.5) {
+      } else if (((u_accent > 0.5 && u_accent < 3.5) || (u_accent > 10.5 && u_accent < 12.5)) && u_dark <= 0.5 && u_critical < 0.5) {
         float lum = dot(col, vec3(0.299, 0.587, 0.114));
         vec3 toneTint = u_accent > 11.5 ? vec3(lum * 1.16, lum * 1.04, lum * 0.62)
           : u_accent > 10.5 ? vec3(lum * 0.64, lum * 1.12, lum * 0.84)
@@ -1041,11 +1053,13 @@
       const rawTone = raw.accentTone || docEl?.getAttribute?.('data-ag-cs-accent') || 'follow';
       const rawPal = raw.palette || docEl?.getAttribute?.('data-ag-cs-palette') || 'obsidian';
       const effTone =
-        rawTone === 'iris' || rawTone === 'amber' || rawTone === 'mono' || rawTone === 'cobalt'
+        rawTone === 'rainbow' || rawTone === 'iris' || rawTone === 'amber' || rawTone === 'mono' || rawTone === 'cobalt'
           ? rawTone
-          : rawPal === 'warm'
-            ? 'amber'
-            : 'cobalt';
+          : rawPal === 'rainbow'
+            ? 'rainbow'
+            : rawPal === 'warm'
+              ? 'amber'
+              : 'cobalt';
       return {
         isDark: raw.isDark !== undefined ? Boolean(raw.isDark) : manualDark,
         lightPreset: raw.lightPreset || 'crystal',
@@ -1162,7 +1176,9 @@
 
     const readCosmicVialTag = () => {
       const h = typeof document !== 'undefined' ? document.documentElement : null;
-      if (!h || h.getAttribute?.('data-ag-cs-palette') !== 'cosmic') return '';
+      const pal = h?.getAttribute?.('data-ag-cs-palette');
+      if (pal === 'champagne' || pal === 'silk') return pal;
+      if (pal !== 'cosmic') return '';
       const s = h.getAttribute('data-ag-cosmic-style') || 'nova';
       return s + (h.getAttribute('data-ag-wave-decision') === '1' ? ':d' : '');
     };
@@ -1341,7 +1357,7 @@
         iris: ['221,214,254', '109,40,217', '196,181,253', '124,58,237', '221,214,254', '109,40,217'],
         rainbow: ['244,114,182', '124,58,237', '92,198,252', '2,132,199', '176,224,255', '29,78,216'],
       }[tone] || ['176,224,255', '3,105,161', '92,198,252', '2,132,199', '176,224,255', '29,78,216'];
-      const cosBlades = { nova: '#F472B6', violet: '#C4B5FD', cobalt: '#BAE6FD', dawn: '#EA580C', honey: '#2563EB', verdant: '#0F8A56' };
+      const cosBlades = { nova: '#F472B6', violet: '#C4B5FD', cobalt: '#BAE6FD', dawn: '#EA580C', honey: '#2563EB', verdant: '#0F8A56', champagne: '#FFF8E6', silk: '#5B5CE6' };
       const bladeCol = isCrit ? (isDark ? 'rgba(255,236,168,.94)' : 'rgba(234,88,12,.96)') : (cosBlades[cosKey] || rgba(isDark ? T2[0] : T2[1], isDark ? 0.94 : 0.96));
 
       ctx.save();
@@ -1358,11 +1374,14 @@
           dawn: [[0, '#9A3412'], [0.5, '#EA580C'], [1, '#F59E0B']],
           honey: [[0, '#B47B04'], [0.55, '#FACC15'], [1, '#3B82F6']],
           verdant: [[0, '#065F46'], [0.52, '#10B981'], [1, '#84CC16']],
+          champagne: [[0, '#5C2406'], [0.42, '#C2762E'], [0.78, '#E8BE74'], [1, '#FFF8E6']],
+          silk: [[0, '#14B8A6'], [0.38, '#38BDF8'], [0.72, '#6366F1'], [1, '#E89CE0']],
         };
         const stops = isCrit
           ? (isDark ? [[0, 'rgba(92,37,9,.92)'], [0.38, 'rgba(189,84,19,.9)'], [0.75, 'rgba(241,153,18,.9)'], [1, 'rgba(254,213,79,.9)']] : [[0, 'rgba(124,58,237,.94)'], [0.52, 'rgba(234,88,12,.93)'], [1, 'rgba(245,158,11,.94)']])
           : cosStops[cosKey]
-          || (tone === 'mono' ? (isDark ? [[0, 'rgba(24,24,27,.92)'], [0.45, 'rgba(82,82,91,.9)'], [1, 'rgba(212,212,216,.9)']] : [[0, 'rgba(39,39,42,.94)'], [0.52, 'rgba(82,82,91,.93)'], [1, 'rgba(113,113,122,.94)']])
+          || (tone === 'rainbow' ? (isDark ? [[0, '#FF6B8B'], [0.32, '#FFBA69'], [0.64, '#5EEAD4'], [1, '#A78BFA']] : [[0, '#F472B6'], [0.32, '#F59E0B'], [0.64, '#14B8A6'], [1, '#8B5CF6']])
+            : tone === 'mono' ? (isDark ? [[0, 'rgba(24,24,27,.92)'], [0.45, 'rgba(82,82,91,.9)'], [1, 'rgba(212,212,216,.9)']] : [[0, 'rgba(39,39,42,.94)'], [0.52, 'rgba(82,82,91,.93)'], [1, 'rgba(113,113,122,.94)']])
             : tone === 'amber' ? (isDark ? [[0, 'rgba(69,26,3,.92)'], [0.45, 'rgba(180,83,9,.9)'], [1, 'rgba(251,191,36,.9)']] : [[0, 'rgba(146,64,14,.94)'], [0.52, 'rgba(217,119,6,.93)'], [1, 'rgba(245,158,11,.94)']])
             : tone === 'iris' ? (isDark ? [[0, 'rgba(46,16,101,.92)'], [0.45, 'rgba(109,40,217,.9)'], [1, 'rgba(196,181,253,.9)']] : [[0, 'rgba(91,33,182,.94)'], [0.52, 'rgba(124,58,237,.93)'], [1, 'rgba(168,85,247,.94)']])
             : isDark ? [[0, 'rgba(15,23,58,.92)'], [0.36, isClaude ? 'rgba(32,72,180,.9)' : 'rgba(27,73,178,.9)'], [0.74, isClaude ? 'rgba(64,132,252,.9)' : 'rgba(49,134,255,.9)'], [1, 'rgba(92,198,252,.9)']]
@@ -1548,7 +1567,7 @@
         const cosTag = readCosmicVialTag();
         const cosKey = cosTag ? cosTag.split(':')[0] : '';
         const accentNum = cosTag
-          ? (cosKey === 'honey' ? 12.0 : cosKey === 'verdant' ? 11.0 : cosKey === 'dawn' ? 2.0 : cosKey === 'violet' ? (cosTag.endsWith(':d') ? 9.0 : 6.0) : cosKey === 'cobalt' ? (cosTag.endsWith(':d') ? 10.0 : 7.0) : (cosTag.endsWith(':d') ? 8.0 : 5.0))
+          ? (cosKey === 'champagne' || cosKey === 'silk' ? 13.0 : cosKey === 'honey' ? 12.0 : cosKey === 'verdant' ? 11.0 : cosKey === 'dawn' ? 2.0 : cosKey === 'violet' ? (cosTag.endsWith(':d') ? 9.0 : 6.0) : cosKey === 'cobalt' ? (cosTag.endsWith(':d') ? 10.0 : 7.0) : (cosTag.endsWith(':d') ? 8.0 : 5.0))
           : st.accentTone === 'rainbow' ? 4.0 : st.accentTone === 'mono' ? 3.0 : st.accentTone === 'amber' ? 2.0 : st.accentTone === 'iris' ? 1.0 : 0.0;
         if (u.accent !== null && u.accent !== undefined) gl.uniform1f(u.accent, accentNum);
         gl.uniform1f(u.critical, st.critical ? 1.0 : 0.0);
