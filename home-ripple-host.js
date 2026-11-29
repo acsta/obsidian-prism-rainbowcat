@@ -43,6 +43,14 @@
 
     function resolveSpectrumMode(dark) {
       const html = getRootHtml();
+      const pal = html?.getAttribute?.('data-ag-cs-palette') || 'obsidian';
+      if (pal === 'cosmic') {
+        const cs = html?.getAttribute?.('data-ag-cosmic-style') || 'nova';
+        return cs === 'violet' || cs === 'cobalt' ? 'cosmic-' + cs : 'cosmic-nova';
+      }
+      if (pal === 'champagne') return 'champagne';
+      if (pal === 'silk') return 'silk';
+      if (pal === 'rainbow') return 'rainbow';
       const rawTone =
         (typeof getAccentTone === 'function' ? getAccentTone() : null) ||
         html?.getAttribute?.('data-ag-cs-accent') ||
@@ -50,7 +58,6 @@
       if (rawTone === 'mono' || rawTone === 'cobalt' || rawTone === 'iris' || rawTone === 'amber' || rawTone === 'rainbow') {
         return rawTone;
       }
-      const pal = html?.getAttribute?.('data-ag-cs-palette') || 'obsidian';
       if (pal === 'warm' || pal === 'claude') return 'warm';
       if (!dark && pal === 'obsidian' && html?.getAttribute?.('data-ag-cs-light-preset') === 'alabaster') return 'warm';
       return 'default';
@@ -63,6 +70,10 @@
       const defaultWaveLight =
         spec === 'rainbow'
           ? [124, 58, 237]
+          : spec === 'silk'
+          ? [49, 92, 235]
+          : spec === 'champagne'
+          ? [216, 172, 114]
           : spec === 'mono'
           ? [51, 65, 85]
           : spec === 'iris'
@@ -240,18 +251,27 @@
 
       const isPixelRainbow = () => {
         const html = getRootHtml();
-        return resolveSpectrumMode(isDarkTheme()) === 'rainbow' && html?.getAttribute?.('data-ag-rainbow-style') === 'pixel';
+        const sp = resolveSpectrumMode(isDarkTheme());
+        return sp.startsWith('cosmic-') || (sp === 'rainbow' && html?.getAttribute?.('data-ag-rainbow-style') === 'pixel');
       };
       const syncG = (w, h) => {
         if (w <= 0 || h <= 0) return;
+        const sp = resolveSpectrumMode(isDarkTheme());
+        const isOpt = sp === 'silk' || sp === 'champagne';
+        const isCos = sp.startsWith('cosmic-');
         const pxMode = isPixelRainbow();
-        const scale = pxMode ? 1 : 0.6;
-        if (pxMode) setAttrIfChanged(glowCanvas, 'data-ag-rainbow-pixel', '1');
+        const scale = (isOpt || isCos) ? Math.min(window.devicePixelRatio || 1, 2) : pxMode ? 1 : 0.6;
+        let gw = w, gh = h;
+        if (isCos && Math.abs(scale - Math.round(scale)) > 0.01 && typeof host.getBoundingClientRect === 'function') {
+          const r = host.getBoundingClientRect();
+          if (r && r.width > 0 && r.height > 0) { gw = r.width; gh = r.height; }
+        }
+        if (pxMode && !isCos) setAttrIfChanged(glowCanvas, 'data-ag-rainbow-pixel', '1');
         else if (glowCanvas.hasAttribute?.('data-ag-rainbow-pixel')) glowCanvas.removeAttribute('data-ag-rainbow-pixel');
-        state.glow?.resize?.(w, h, scale);
+        state.glow?.resize?.(gw, gh, scale);
         if (!glowCanvas.width || !glowCanvas.height) {
-          glowCanvas.width = Math.max(1, Math.round(w * scale));
-          glowCanvas.height = Math.max(1, Math.round(h * scale));
+          glowCanvas.width = Math.max(1, Math.round(gw * scale));
+          glowCanvas.height = Math.max(1, Math.round(gh * scale));
         }
       };
       const reclaim = () => {
@@ -356,10 +376,14 @@
         if (isDestroyed() || state.parked || (rippleMount !== state && rippleMount !== null)) return;
         if (document.hidden) { reclaim(); return; }
         const still = motionReduced();
+        const spNow = resolveSpectrumMode(isDarkTheme());
+        const isOptPal = spNow === 'silk' || spNow === 'champagne';
+        const isCosmic = String(spNow || '').startsWith('cosmic-');
+        const inCosmicClick = isCosmic && !still && state.optClickAt > 0 && now - state.optClickAt < 1260;
         const vsyncDt = lastRafTs > 0 && now > lastRafTs ? now - lastRafTs : now - lastRippleRenderAt;
         lastRafTs = now;
         const rawGap = Math.max(0, Number(getMinFrameGapMs?.() ?? 0) || 0);
-        const minGap = state.waves?.active?.() || (auraState.active && lastSkimAt > 0 && now - lastSkimAt < 180) || (state.tideSwellAt > 0 && now - state.tideSwellAt < 480)
+        const minGap = isOptPal || inCosmicClick || state.waves?.active?.() || (auraState.active && lastSkimAt > 0 && now - lastSkimAt < 180) || (state.tideSwellAt > 0 && now - state.tideSwellAt < 480)
           ? rawGap : Math.max(33, rawGap);
         if (!still && drawnOnce && !forceSingleDraw && minGap > 0 && lastRippleRenderAt > 0 && now - lastRippleRenderAt < minGap && !hP()) {
           const rem = minGap - (now - lastRippleRenderAt);
@@ -372,8 +396,12 @@
           return;
         }
         lastRippleRenderAt = now;
-        state.waves.advance(still ? 0 : Math.min(0.05, Math.max(0, (now - previous) / 1000)));
+        const dtS = still ? 0 : Math.min(0.05, Math.max(0, (now - previous) / 1000));
+        if (!isOptPal) state.waves.advance(dtS);
         previous = now;
+        if (isOptPal) {
+          state.optPtrW = (state.optPtrW || 0) + ((state.optPtrOn ? 1 : 0) - (state.optPtrW || 0)) * Math.min(1, dtS * 6);
+        }
         const tideElapsed = state.tideSwellAt > 0 ? now - state.tideSwellAt : -1;
         const inTideSwell = !still && tideElapsed >= 0 && tideElapsed < 480;
         if (state.tideSwellAt > 0 && !inTideSwell) {
@@ -397,6 +425,10 @@
         const inIntro = !still && ambientScale > 0.001 && now - state.mountedAt < RIPPLE_INTRO_MS;
         const fieldBusy = Boolean(state.field && typeof state.field.busy === 'function' && state.field.busy());
         const needsGlowClear = ambientScale <= 0.001 && !state.glowClearedAtZero;
+        const optAlive = isOptPal && !still && ambientScale > 0.001;
+        const cosmicClkAlive = inCosmicClick && ambientScale > 0.001;
+        const cosmicClkEnd = isCosmic && state.optClickAt > 0 && now - state.optClickAt >= 1260;
+        if (cosmicClkEnd) state.optClickAt = 0;
         const needsRender =
           forceSingleDraw ||
           !drawnOnce ||
@@ -404,6 +436,9 @@
           inTideSwell ||
           inIntro ||
           auraActiveRecent ||
+          optAlive ||
+          cosmicClkAlive ||
+          cosmicClkEnd ||
           (state.field && state.field.needsDraw(now, still));
 
         if (canvas.width > 0 && canvas.height > 0 && needsRender) {
@@ -420,17 +455,27 @@
               }
             } else {
               state.glowClearedAtZero = false;
+              const clkDur = spectrumMode.startsWith('cosmic-') ? 1260 : 2400;
+              const optClk = state.optClickAt > 0 && now - state.optClickAt < clkDur ? Math.max(0, (now - state.optClickAt) / 1000) : -1;
+              if (state.optClickAt > 0 && now - state.optClickAt >= clkDur) state.optClickAt = 0;
               state.glow?.draw?.(now, {
                 dark: pal.dark,
                 still,
                 strength: inTideSwell ? state.aura.strength : 1,
-                reach: state.aura.reach,
+                reach: spectrumMode.startsWith('cosmic-') ? 0.96 : state.aura.reach,
                 ambientIntensity: ambientScale,
                 spectrum: spectrumMode,
+                ptrX: state.optPtrX ?? 0.5,
+                ptrW: state.optPtrW || 0,
+                clickX: state.optClickX ?? 0.5,
+                clickY: state.optClickY ?? 0.42,
+                clickAge: optClk,
               });
             }
           }
-          state.field.draw(now, pal, still);
+          if (!isOptPal && !spectrumMode.startsWith('cosmic-')) {
+            state.field.draw(now, pal, still);
+          }
           drawnOnce = true;
         }
 
@@ -438,7 +483,7 @@
           enterIdleSleep();
           return;
         }
-        if (inTideSwell || fieldBusy || inIntro || auraActiveRecent) {
+        if (optAlive || cosmicClkAlive || inTideSwell || fieldBusy || inIntro || auraActiveRecent) {
           wake();
         } else {
           enterIdleSleep();
@@ -480,8 +525,8 @@
         if (!isAB()) wb = false;
         if (hP()) return;
         const nowRect = performance.now();
-        if (!cachedCanvasRect || nowRect - cachedCanvasRectAt > 1500) {
-          cachedCanvasRect = canvas.getBoundingClientRect();
+        if (!cachedCanvasRect || cachedCanvasRect.width < 1 || nowRect - cachedCanvasRectAt > 1500) {
+          cachedCanvasRect = typeof host.getBoundingClientRect === 'function' ? host.getBoundingClientRect() : canvas.getBoundingClientRect();
           cachedCanvasRectAt = nowRect;
         }
         const rect = cachedCanvasRect;
@@ -490,6 +535,7 @@
         if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
           lastSkimX = lastSkimY = null;
           skimCarryDist = 0;
+          state.optPtrOn = 0;
           if (auraState.active) {
             auraState.active = false;
             forceSingleDraw = true;
@@ -498,6 +544,8 @@
           }
           return;
         }
+        state.optPtrX = Math.max(0, Math.min(1, x / Math.max(1, rect.width)));
+        state.optPtrOn = 1;
         const now = performance.now();
         if (lastSkimX !== null && lastSkimY !== null) {
           const stepDist = Math.hypot(x - lastSkimX, y - lastSkimY);
@@ -537,6 +585,7 @@
       state.onLeave = () => {
         lastSkimX = lastSkimY = null;
         skimCarryDist = 0;
+        state.optPtrOn = 0;
         if (auraState.active) {
           auraState.active = false;
           forceSingleDraw = true;
@@ -547,9 +596,21 @@
 
       state.onPress = (ev) => {
         if (ev.button !== 0 || motionReduced() || resolveAmbientScale() <= 0.001) return;
-        const rect = canvas.getBoundingClientRect();
+        if (!isAB()) wb = false;
+        const rect = typeof host.getBoundingClientRect === 'function' ? host.getBoundingClientRect() : canvas.getBoundingClientRect();
         cachedCanvasRect = rect;
         cachedCanvasRectAt = performance.now();
+        state.optClickX = Math.max(0.02, Math.min(0.98, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+        state.optClickY = Math.max(0.02, Math.min(0.98, 1 - (ev.clientY - rect.top) / Math.max(1, rect.height)));
+        state.optClickAt = cachedCanvasRectAt;
+        const spClick = String(resolveSpectrumMode(isDarkTheme()) || '');
+        if (spClick === 'silk' || spClick === 'champagne' || spClick.startsWith('cosmic-')) {
+          forceSingleDraw = true;
+          if (state.sleeping) previous = cachedCanvasRectAt;
+          wake();
+          onPointerPressMascot?.(ev.clientX);
+          return;
+        }
         const col = Math.floor((ev.clientX - rect.left) / rippleCore.RIPPLE.cellWidth);
         const row = Math.floor((ev.clientY - rect.top) / rippleCore.RIPPLE.cellHeight);
         if (state.sleeping) previous = performance.now();

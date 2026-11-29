@@ -362,7 +362,7 @@ test('mountOrSyncSettingsSection mounts all 27 settings (including omniModule, l
     assert.equal(sec.getAttribute('data-agy-no-translate'), 'true');
     assert.equal(sec.getAttribute('data-antigravity-zh-skip'), '1');
     const allRows = sec.querySelectorAll('[data-ag-cs-row]');
-    assert.equal(allRows.length, 40, 'Must render all 40 setting rows');
+    assert.equal(allRows.length, 44, 'Must render all 44 setting rows');
     const interactionGrp = sec.querySelector('[data-ag-cs-group="interaction"]');
     const interactionRowKeys = interactionGrp.querySelectorAll('[data-ag-cs-row]').map((r) => r.getAttribute('data-ag-cs-row'));
     assert.ok(interactionRowKeys.includes('sidebarNavFold'), 'interaction group must include sidebarNavFold');
@@ -433,7 +433,8 @@ test('mountOrSyncSettingsSection mounts all 27 settings (including omniModule, l
     await new Promise((r) => setTimeout(r, 25));
     assert.equal(clipboardWrites.length, 1);
     const exportedObj = JSON.parse(clipboardWrites[0]);
-    assert.equal(Object.keys(exportedObj.settings).length, 40);
+    assert.equal(Object.keys(exportedObj.settings).length, 44);
+    assert.equal(exportedObj.settings.mascotSize, 'md');
     assert.equal(exportedObj.settings.effortMemory, 'on');
     assert.equal(exportedObj.settings.sidebarNavFold, 'off');
     assert.equal(exportedObj.settings.scrollBottomMotion, 'smooth');
@@ -686,7 +687,7 @@ test('settings-panel lazy foldBody deferral on collapsed mount, memoized syncRoo
     foldHead.click();
     assert.equal(sec.getAttribute('data-open'), '1');
     assert.equal(sec.getAttribute('data-body-built'), '1');
-    assert.equal(sec.querySelectorAll('[data-ag-cs-row]').length, 40);
+    assert.equal(sec.querySelectorAll('[data-ag-cs-row]').length, 44);
     assert.equal(sec.querySelectorAll('.ag-cs-settings-group').length, 6);
     const callsAfterExpand = matchCalls;
     assert.ok(callsAfterExpand > 0);
@@ -704,6 +705,150 @@ test('settings-panel lazy foldBody deferral on collapsed mount, memoized syncRoo
       .querySelectorAll('button[data-ag-cs-key="motionLevel"]')
       .find((b) => b.getAttribute('data-ag-cs-val') === '"subtle"');
     assert.equal(subtleBtn.getAttribute('aria-pressed'), 'true');
+  } finally {
+    if (prevDoc === undefined) delete globalThis.document;
+    else globalThis.document = prevDoc;
+    if (prevWin === undefined) delete globalThis.window;
+    else globalThis.window = prevWin;
+    if (prevStorage === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = prevStorage;
+  }
+});
+
+test('appearance settings refactor: 2-tier palette swatches, conditional de-coupling (lightPreset/accentTone/targetFps/logoInk), collapsible fine-tuning drawer, and language relocated to General & About', () => {
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+  const prevStorage = globalThis.localStorage;
+  const { doc, win, storage } = createMockDomEnv('dark');
+  globalThis.document = doc;
+  globalThis.window = win;
+  globalThis.localStorage = storage;
+
+  const state = settingsPanel.getDefaultSettingsPatch();
+  const sync = () =>
+    settingsPanel.mountOrSyncSettingsSection({
+      version: '1.0.7',
+      lazyFold: false,
+      getLang: () => state.language,
+      uiText: (l) => i18nLocales.getUiStrings(l),
+      isZh: () => state.language !== 'en' && state.language !== 'ja',
+      i18nCore,
+      formatSettingsSummary: () => 'summary',
+      resolveSettingRowActiveValue: (k) => state[k],
+      isSettingButtonMatch: (k, valJson, cur) => JSON.parse(valJson) === cur,
+      saveSetting: (k, v) => { state[k] = v; },
+      saveSettingsBatch: (p) => { Object.assign(state, p); },
+      getThoughtTranslateMode: () => state.thoughtTranslate,
+      handledGroupClicks: new WeakSet(),
+      runSettingsGroupGlide: () => {},
+      runGuardedMut: (fn) => fn(),
+    });
+
+  try {
+    sync();
+    const sec = doc.getElementById(settingsPanel.SETTINGS_SEC_ID);
+    const appGrp = sec.querySelector('[data-ag-cs-group="appearance"]');
+    const aboutGrp = sec.querySelector('[data-ag-cs-group="about"]');
+    const row = (k) => sec.querySelector(`[data-ag-cs-row="${k}"]`);
+    const btn = (k, v) => sec.querySelectorAll(`button[data-ag-cs-key="${k}"]`).find((b) => b.getAttribute('data-ag-cs-val') === JSON.stringify(v));
+
+    // 1. Sub-sections & collapsible fine-tuning drawer in Appearance; Language moved to About
+    assert.ok(appGrp.querySelector('[data-ag-cs-app-sec="theme"]'));
+    assert.ok(appGrp.querySelector('[data-ag-cs-app-sec="atmos"]'));
+    assert.ok(appGrp.querySelector('[data-ag-cs-adv-fold="1"]'));
+    assert.equal(appGrp.querySelector('[data-ag-cs-row="language"]'), null);
+    assert.equal(appGrp.querySelector('[data-ag-cs-row="hostLocalization"]'), null);
+    assert.ok(aboutGrp.querySelector('[data-ag-cs-row="language"]'));
+    assert.ok(aboutGrp.querySelector('[data-ag-cs-row="hostLocalization"]'));
+
+    // 2. 2-tier palette swatches (3 base + 2 standalone: merged Fluid Optical + Rainbow)
+    assert.equal(row('palette').getAttribute('data-ag-cs-layout'), 'palette');
+    assert.equal(row('palette').querySelectorAll('[data-pal-tier="base"] button[data-ag-cs-key="palette"]').length, 3);
+    assert.equal(row('palette').querySelectorAll('[data-pal-tier="optical"] button').length, 3);
+    assert.equal(row('palette').querySelectorAll('.ag-pal-sw[data-pal]').length, 6);
+    const fluidCard = sec.querySelector('[data-ag-cs-pal-group="fluid"]');
+    const fluidSub = sec.querySelector('[data-ag-cs-subrow="fluidStyle"]');
+    assert.ok(fluidCard && fluidSub);
+    assert.equal(fluidSub.hidden, true);
+
+    // 3. Conditional visibility de-coupling: dark obsidian hides lightPreset, shows accentTone
+    assert.equal(row('lightPreset').hidden, true);
+    assert.equal(row('accentTone').hidden, false);
+    assert.equal(row('rainbowStyle').hidden, true);
+
+    // Light obsidian reveals lightPreset
+    doc.documentElement.setAttribute('data-ag-cs-theme', 'light');
+    sync();
+    assert.equal(row('lightPreset').hidden, false);
+    assert.equal(row('accentTone').hidden, false);
+
+    // Clicking merged Fluid Optical card in light mode enters silk, reveals fluidStyle subrow, and hides lightPreset/accentTone/chatScene
+    fluidCard.click();
+    assert.equal(state.palette, 'silk');
+    assert.equal(fluidCard.getAttribute('aria-pressed'), 'true');
+    assert.equal(fluidSub.hidden, false);
+    assert.equal(row('lightPreset').hidden, true);
+    assert.equal(row('accentTone').hidden, true);
+    assert.equal(row('chatScene').hidden, true);
+
+    // Switching fluid style to champagne keeps Fluid Optical card active & hides conflicting rows
+    btn('palette', 'champagne').click();
+    assert.equal(state.palette, 'champagne');
+    assert.equal(fluidCard.getAttribute('aria-pressed'), 'true');
+    assert.equal(fluidSub.hidden, false);
+    assert.equal(row('lightPreset').hidden, true);
+    assert.equal(row('accentTone').hidden, true);
+    assert.equal(row('rainbowStyle').hidden, true);
+    assert.equal(row('chatScene').hidden, true);
+
+    // Rainbow hides fluidStyle subrow, lightPreset & accentTone, reveals chatScene & rainbowStyle (and rainbowPixelSize only on pixel)
+    btn('palette', 'rainbow').click();
+    assert.equal(fluidSub.hidden, true);
+    assert.equal(fluidCard.getAttribute('aria-pressed'), 'false');
+    assert.equal(row('lightPreset').hidden, true);
+    assert.equal(row('accentTone').hidden, true);
+    assert.equal(row('chatScene').hidden, false);
+    assert.equal(row('rainbowStyle').hidden, false);
+    assert.equal(row('rainbowPixelSize').hidden, true);
+    btn('rainbowStyle', 'pixel').click();
+    assert.equal(row('rainbowPixelSize').hidden, false);
+
+    // ambientIntensity=0 hides homeRipple and rainbowStyle
+    btn('ambientIntensity', '0').click();
+    assert.equal(row('homeRipple').hidden, true);
+    assert.equal(row('rainbowStyle').hidden, true);
+    btn('ambientIntensity', '100').click();
+    assert.equal(row('homeRipple').hidden, false);
+
+    // 4. motionLevel=off hides targetFps and updates collapsible summary
+    const advSum = sec.querySelector('[data-ag-cs-adv-sum]');
+    assert.equal(row('targetFps').hidden, false);
+    assert.ok(advSum.textContent.includes('180 FPS'));
+    btn('motionLevel', 'off').click();
+    assert.equal(row('targetFps').hidden, true);
+    assert.equal(advSum.textContent.includes('FPS'), false);
+
+    // 5. homeLayout=off hides & dims both homeRipple and logoInk; composerRestyle=false hides placeholderStyle
+    btn('homeLayout', 'off').click();
+    assert.equal(row('homeRipple').getAttribute('data-ag-cs-dimmed'), '1');
+    assert.equal(row('homeRipple').hidden, true);
+    assert.equal(row('logoInk').getAttribute('data-ag-cs-dimmed'), '1');
+    assert.equal(row('logoInk').hidden, true);
+    btn('homeLayout', 'studio').click();
+    assert.equal(row('logoInk').hasAttribute('data-ag-cs-dimmed'), false);
+    assert.equal(row('logoInk').hidden, false);
+    btn('composerRestyle', false).click();
+    assert.equal(row('placeholderStyle').hidden, true);
+    btn('composerRestyle', true).click();
+    assert.equal(row('placeholderStyle').hidden, false);
+
+    // 6. All 5 locales cover new section/tier keys
+    for (const lang of ['zh-CN', 'zh-TW', 'yue', 'en', 'ja']) {
+      const u = i18nLocales.getUiStrings(lang);
+      for (const k of ['appSecTheme', 'appSecAtmos', 'appSecFine', 'appSecLang', 'palTierBase', 'palTierOptical', 'presetBarLabel', 'subTabAbout']) {
+        assert.ok(typeof u[k] === 'string' && u[k].length > 0, `${lang}.${k} must be non-empty`);
+      }
+    }
   } finally {
     if (prevDoc === undefined) delete globalThis.document;
     else globalThis.document = prevDoc;

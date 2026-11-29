@@ -487,14 +487,18 @@
       }
 
       const explicitTheme = ga(html, 'data-ag-cs-theme');
+      const pal = ga(html, 'data-ag-cs-palette') || 'obsidian';
       const bodyCls = String(doc?.body?.className || '');
       const scheme = String(cs.getPropertyValue('color-scheme') || '').toLowerCase();
       const isLight =
-        explicitTheme === 'light' ||
-        /\b(?:theme-light|light-theme|light)\b/.test(bodyCls) ||
-        (explicitTheme !== 'dark' && scheme.includes('light') && !scheme.includes('dark'));
+        pal === 'silk'
+          ? true
+          : pal === 'champagne'
+          ? false
+          : explicitTheme === 'light' ||
+            (explicitTheme !== 'dark' &&
+              (/\b(?:theme-light|light-theme|light)\b/.test(bodyCls) || (scheme.includes('light') && !scheme.includes('dark'))));
       const themeType = isLight ? 'light' : 'dark';
-      const pal = ga(html, 'data-ag-cs-palette') || 'obsidian';
       const lp = ga(html, 'data-ag-cs-light-preset') || 'crystal';
       const effectiveLp = pal === 'warm' || pal === 'claude' ? 'alabaster' : lp;
       const themeLabel = isLight ? (pal === 'host' ? 'prism-host-light' : `prism-${effectiveLp}`) : `prism-${pal}`;

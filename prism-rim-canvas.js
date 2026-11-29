@@ -123,6 +123,41 @@
         [1, 'rgba(167,139,250,0)'],
       ],
     },
+    silk: {
+      dark: [
+        [0, 'rgba(240,249,255,0.96)'],
+        [0.28, '#38BDF8'],
+        [0.58, '#6366F1'],
+        [0.88, '#2563EB'],
+        [1, 'rgba(37,99,235,0)'],
+      ],
+      light: [
+        [0, '#0EA5E9'],
+        [0.34, '#2563EB'],
+        [0.68, '#6366F1'],
+        [0.92, '#38BDF8'],
+        [1, 'rgba(56,189,248,0)'],
+      ],
+    },
+    champagne: {
+      dark: [
+        [0, 'rgba(255,249,235,0.98)'],
+        [0.24, '#F3D19C'],
+        [0.56, '#D9A05B'],
+        [0.84, '#B46934'],
+        [1, 'rgba(180,105,52,0)'],
+      ],
+      light: [
+        [0, '#B46934'],
+        [0.36, '#C68A45'],
+        [0.70, '#D9A05B'],
+        [0.92, '#F3D19C'],
+        [1, 'rgba(243,209,156,0)'],
+      ],
+    },
+    'cosmic-nova': { dark: [[0, '#FFF8FF'], [0.3, '#F472B6'], [0.65, '#A855F7'], [1, 'rgba(125,211,252,0)']], light: [[0, '#A855F7'], [1, 'rgba(125,211,252,0)']] },
+    'cosmic-violet': { dark: [[0, '#F5F3FF'], [0.3, '#C4B5FD'], [0.65, '#7C3AED'], [1, 'rgba(129,140,248,0)']], light: [[0, '#7C3AED'], [1, 'rgba(196,181,253,0)']] },
+    'cosmic-cobalt': { dark: [[0, '#F0F9FF'], [0.3, '#BAE6FD'], [0.65, '#38BDF8'], [1, 'rgba(37,99,235,0)']], light: [[0, '#2563EB'], [1, 'rgba(186,230,253,0)']] },
   };
 
   const parseAmbientScale = (raw) =>
@@ -184,11 +219,18 @@
 
     function resolveRimToneKey(dark) {
       const html = getRootHtml();
+      const pal = html?.getAttribute?.('data-ag-cs-palette') || 'obsidian';
+      if (pal === 'cosmic') {
+        const cs = html?.getAttribute?.('data-ag-cosmic-style') || 'nova';
+        return cs === 'violet' ? 'cosmic-violet' : cs === 'cobalt' ? 'cosmic-cobalt' : 'cosmic-nova';
+      }
+      if (pal === 'champagne') return 'champagne';
+      if (pal === 'silk') return 'silk';
+      if (pal === 'rainbow') return 'rainbow';
       const rawTone = getAccentTone?.() || html?.getAttribute?.('data-ag-cs-accent') || 'follow';
       if (rawTone === 'mono' || rawTone === 'cobalt' || rawTone === 'iris' || rawTone === 'amber' || rawTone === 'rainbow') {
         return rawTone;
       }
-      const pal = html?.getAttribute?.('data-ag-cs-palette') || 'obsidian';
       if (pal === 'warm' || pal === 'claude') return 'warm';
       if (!dark && pal === 'obsidian' && html?.getAttribute?.('data-ag-cs-light-preset') === 'alabaster') return 'warm';
       return 'default';
@@ -658,11 +700,18 @@
             entry._g = grad;
             entry._gk = gKey;
           }
+          const isOpticPal = toneKey === 'champagne' || toneKey === 'silk';
           ctx.save();
-          ctx.globalAlpha = effAlpha;
           ctx.translate(gx, gy);
           strokeRoundedRectPath(ctx, strokeInset - gx, strokeInset - gy, rw, rh, rr);
-          ctx.lineWidth = 1.45 * dpr;
+          if (isOpticPal) {
+            ctx.globalAlpha = effAlpha * 0.44;
+            ctx.lineWidth = 3.2 * dpr;
+            ctx.strokeStyle = grad;
+            ctx.stroke();
+          }
+          ctx.globalAlpha = effAlpha;
+          ctx.lineWidth = (isOpticPal ? 2.05 : 1.45) * dpr;
           ctx.strokeStyle = grad;
           ctx.stroke();
           ctx.restore();

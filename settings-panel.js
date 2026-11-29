@@ -45,12 +45,15 @@
   const S_F = O.freeze(mkSp([true, false], false));
 
   const PRISM_SETTINGS_SCHEMA = O.freeze({
-    palette: mkSp(['obsidian', 'host', 'warm'], null, { claude: 'warm' }),
+    palette: mkSp(['obsidian', 'host', 'warm', 'silk', 'champagne', 'rainbow', 'cosmic'], null, { claude: 'warm' }),
     lightPreset: mkSp(['crystal', 'alabaster']),
     accentTone: mkSp(['follow', 'cobalt', 'iris', 'amber', 'mono', 'rainbow']),
     rainbowStyle: mkSp(['aurora', 'pixel'], 'aurora'),
     rainbowPixelSize: mkSp(['4', '6', '8'], '6'),
-    chatScene: mkSp(['off', 'sky', 'stationery', 'water'], 'off'),
+    cosmicStyle: mkSp(['nova', 'violet', 'cobalt'], 'nova'),
+    cosmicPixelSize: mkSp(['4', '6', '8'], '4'),
+    cosmicBgMode: mkSp(['horizon', 'scrim'], 'horizon'),
+    chatScene: mkSp(['off', 'sky', 'stationery'], 'off'),
     cornerStyle: mkSp(['sharp', 'balanced', 'soft'], 'balanced'),
     ambientIntensity: mkSp(['0', '35', '70', '100'], '100'),
     motionLevel: mkSp(['off', 'subtle', 'standard', 'ultra'], 'ultra'),
@@ -67,8 +70,9 @@
     contextMenu: S_T,
     codeFont: mkSp(['default', 'jetbrains', 'cascadia', 'sfmono']),
     codeLigatures: S_F,
-    mascot: mkSp(['cat', 'crab', 'minis', 'off'], null, { dual: 'crab' }),
+    mascot: mkSp(['cat', 'cosmic', 'crab', 'minis', 'off'], null, { dual: 'crab' }),
     catCount: mkSp(['1', '2', '4'], '4'),
+    mascotSize: mkSp(['sm', 'md', 'lg'], 'md'),
     catProps: S_ON,
     catQuietMode: mkSp(['auto', 'nap'], 'auto'),
     sidebarRestyle: S_T,
@@ -121,6 +125,26 @@
     return spec.allowed.includes(val) ? { valid: true, value: val } : { valid: false };
   };
 
+  const mapThoughtProfs = (list, imp) =>
+    isArr(list)
+      ? list
+          .filter((p) => isObj(p) && !isArr(p))
+          .slice(0, 16)
+          .map((p, i) => {
+            const rawUrl = String(p.baseUrl || '');
+            const baseUrl = imp ? (/^https?:\/\//i.test(rawUrl.trim()) ? redactSecrets(rawUrl.trim().slice(0, 260)) : '') : redactSecrets(rawUrl.slice(0, 260));
+            return {
+              id: String(p.id || `p-${i + 1}`).slice(0, 64),
+              name: redactSecrets(String(p.name || '').slice(0, 80)),
+              baseUrl,
+              model: redactSecrets(String(p.model || '').slice(0, 120)),
+              ...(imp ? { apiKey: '', keepExistingKey: true } : null),
+            };
+          })
+      : imp
+        ? undefined
+        : [];
+
   const buildSanitizedConfigExport = (currentSettings = {}, rawThoughtCfg = null, version = '1.0.7') => {
     const settings = {};
     for (const [k, spec] of O.entries(PRISM_SETTINGS_SCHEMA)) {
@@ -134,17 +158,7 @@
         stylePreset: normThoughtStyle(tSrc.stylePreset) || 'technical',
         customPrompt: typeof tSrc.customPrompt === 'string' ? redactSecrets(tSrc.customPrompt.slice(0, 4000)) : '',
         activeProfileId: typeof tSrc.activeProfileId === 'string' ? tSrc.activeProfileId.slice(0, 64) : '',
-        profiles: isArr(tSrc.profiles)
-          ? tSrc.profiles
-              .filter((p) => isObj(p) && !isArr(p))
-              .slice(0, 16)
-              .map((p, i) => ({
-                id: String(p.id || `p-${i + 1}`).slice(0, 64),
-                name: redactSecrets(String(p.name || '').slice(0, 80)),
-                baseUrl: redactSecrets(String(p.baseUrl || '').slice(0, 260)),
-                model: redactSecrets(String(p.model || '').slice(0, 120)),
-              }))
-          : [],
+        profiles: mapThoughtProfs(tSrc.profiles, 0),
       };
     }
     return out;
@@ -173,19 +187,7 @@
       const t = parsed.thought;
       const stylePreset = normThoughtStyle(t.stylePreset) || undefined;
       const customPrompt = typeof t.customPrompt === 'string' ? redactSecrets(t.customPrompt.slice(0, 4000)) : undefined;
-      const profiles = isArr(t.profiles)
-        ? t.profiles
-            .filter((p) => isObj(p) && !isArr(p))
-            .slice(0, 16)
-            .map((p, i) => ({
-              id: String(p.id || `p-${i + 1}`).slice(0, 64),
-              name: redactSecrets(String(p.name || '').slice(0, 80)),
-              baseUrl: /^https?:\/\//i.test(String(p.baseUrl || '').trim()) ? redactSecrets(String(p.baseUrl).trim().slice(0, 260)) : '',
-              model: redactSecrets(String(p.model || '').slice(0, 120)),
-              apiKey: '',
-              keepExistingKey: true,
-            }))
-        : undefined;
+      const profiles = mapThoughtProfs(t.profiles, 1);
       if (stylePreset !== undefined || customPrompt !== undefined || (profiles && profiles.length > 0)) {
         cleanThought = {
           ...(stylePreset !== undefined ? { stylePreset } : {}),
@@ -264,10 +266,10 @@
   };
 
   const mascotLabels = (lang, ui) => {
-    if (lang === 'zh-TW' || lang === 'yue') return ['像素貓咪', '雙寵', '雙寵+三蟹', ui.offLabel || '關閉'];
-    if (lang === 'ja') return ['ドット猫', 'ペア', 'ペア+ミニ蟹', ui.offLabel || 'オフ'];
-    if (lang === 'en') return ['Pixel Cat', 'Dual', 'Dual+Crabs', ui.offLabel || 'Off'];
-    return ['像素猫咪', '双宠', '双宠+三蟹', ui.offLabel || '关闭'];
+    if (lang === 'zh-TW' || lang === 'yue') return ['像素貓咪', '星淵伴侶', '雙寵', '雙寵+三蟹', ui.offLabel || '關閉'];
+    if (lang === 'ja') return ['ドット猫', '星淵ペット', 'ペア', 'ペア+ミニ蟹', ui.offLabel || 'オフ'];
+    if (lang === 'en') return ['Pixel Cat', 'Cosmic Pets', 'Dual', 'Dual+Crabs', ui.offLabel || 'Off'];
+    return ['像素猫咪', '星渊伴侣', '双宠', '双宠+三蟹', ui.offLabel || '关闭'];
   };
 
   const mountOrSyncSettingsSection = (ctx) => {
@@ -331,6 +333,7 @@
     const sa = (e, k, v = '') => e.setAttribute(k, String(v));
     const ga = (e, k) => e.getAttribute(k);
     const ra = (e, k) => e.removeAttribute(k);
+    const setPress = (e, on) => { sa(e, 'aria-pressed', on); if (on) sa(e, 'data-pressed'); else ra(e, 'data-pressed'); };
     const qs = (e, s) => e.querySelector(s);
     const qa = (e, s) => e.querySelectorAll(s);
     const rc = (e) => (isFn(e?.getBoundingClientRect) ? e.getBoundingClientRect() : null);
@@ -384,9 +387,7 @@
       });
       for (const [btn, act, cur] of dirtyBtns) {
         btn.__agOn = act;
-        sa(btn, 'aria-pressed', act);
-        if (act) sa(btn, 'data-pressed');
-        else ra(btn, 'data-pressed');
+        setPress(btn, act);
         const grp = btn.parentElement;
         if (grp && ga(grp, 'data-ui-kind') === 'switch') {
           btn.tabIndex = act ? -1 : 0;
@@ -412,43 +413,72 @@
         const tb = qs(rootEl, '[data-testid="prism-thought-ai-config"]');
         if (tb) tb.hidden = tmMode !== 'ai';
       }
+      const E = (k) => effVal(k, l);
+      const isHomeOff = E('homeLayout') === 'off';
+      const setRowVis = (el, vis) => {
+        el.hidden = !vis;
+        if (el.style) el.style.display = vis ? '' : 'none';
+      };
       for (const [dk, dim] of [
-        ['placeholderStyle', effVal('composerRestyle', l) === false],
-        ['sidebarCompact', effVal('sidebarRestyle', l) === false],
-        ['sidebarNavFold', effVal('sidebarRestyle', l) === false],
+        ['placeholderStyle', E('composerRestyle') === false],
+        ['sidebarCompact', E('sidebarRestyle') === false],
+        ['sidebarNavFold', E('sidebarRestyle') === false],
         ['thoughtTrigger', tmMode === 'off'],
         ['thoughtView', tmMode === 'off'],
-        ['homeRipple', effVal('homeLayout', l) === 'off'],
-        ['linkTarget', effVal('omniModule', l) === 'off'],
+        ['homeRipple', isHomeOff],
+        ['logoInk', isHomeOff],
+        ['linkTarget', E('omniModule') === 'off'],
       ]) {
         const dr = qs(rootEl, `[data-ag-cs-row="${dk}"]`);
         if (!dr) continue;
         if (dr.style) dr.style.opacity = dim ? '0.55' : '';
         if (dim) sa(dr, 'data-ag-cs-dimmed', '1'); else ra(dr, 'data-ag-cs-dimmed');
+        setRowVis(dr, !dim);
       }
-      const isRainbow = effVal('accentTone', l) === 'rainbow';
-      const isPixelRainbow = isRainbow && effVal('rainbowStyle', l) === 'pixel';
-      const isCatMascot = effVal('mascot', l) === 'cat';
+      const pal = E('palette'), optPal = pal === 'silk' || pal === 'champagne', isCos = pal === 'cosmic', amb0 = E('ambientIntensity') === '0';
+      if (optPal) rootEl.__lastOptPal = pal;
+      const flBtn = qs(rootEl, '[data-ag-cs-pal-group="fluid"]');
+      if (flBtn) setPress(flBtn, optPal);
+      const flRow = qs(rootEl, '[data-ag-cs-subrow="fluidStyle"]');
+      if (flRow) setRowVis(flRow, optPal);
+      const rbw = !optPal && !isCos && !amb0 && (pal === 'rainbow' || E('accentTone') === 'rainbow');
+      const curMascot = E('mascot');
+      const catOn = curMascot === 'cat' || curMascot === 'cosmic', mLv = E('motionLevel'), mOff = mLv === 'off';
       for (const [ck, vis] of [
-        ['rainbowStyle', isRainbow],
-        ['rainbowPixelSize', isPixelRainbow],
-        ['catCount', isCatMascot],
-        ['catProps', isCatMascot],
-        ['catQuietMode', isCatMascot],
+        ['lightPreset', pal === 'obsidian' && isLightTheme],
+        ['accentTone', !optPal && !isCos && pal !== 'rainbow'],
+        ['rainbowStyle', rbw],
+        ['rainbowPixelSize', rbw && E('rainbowStyle') === 'pixel'],
+        ['cosmicStyle', isCos],
+        ['cosmicPixelSize', isCos && !amb0],
+        ['cosmicBgMode', isCos && !amb0],
+        ['chatScene', !optPal && !isCos],
+        ['catCount', catOn],
+        ['mascotSize', catOn],
+        ['catProps', catOn],
+        ['catQuietMode', catOn],
+        ['targetFps', !mOff],
+        ['homeRipple', !isHomeOff && !amb0],
       ]) {
         const cr = qs(rootEl, `[data-ag-cs-row="${ck}"]`);
-        if (cr) {
-          cr.hidden = !vis;
-          if (cr.style) cr.style.display = vis ? '' : 'none';
-        }
+        if (cr) setRowVis(cr, vis);
+      }
+      const advSumEl = qs(rootEl, '[data-ag-cs-adv-sum]');
+      if (advSumEl) {
+        const fps = E('targetFps'), pts = [u['optMotion' + mLv[0].toUpperCase() + mLv.slice(1)] || mLv];
+        if (!mOff) pts.push(fps === 'native' ? (u.optFpsNative || 'Native') : fps + ' FPS');
+        pts.push(`${E('ambientIntensity')}%`);
+        const ns2 = pts.join(' · ');
+        if (advSumEl[K_TC] !== ns2) advSumEl[K_TC] = ns2;
       }
       const lpDescEl = qs(rootEl, '[data-ag-cs-row="lightPreset"] [data-k="d"]');
       if (lpDescEl) {
-        const curPal = effVal('palette', l);
         let lpText = u.setLightPresetDesc || '';
-        if (!isLightTheme && u.lightPresetHintDark) lpText = u.lightPresetHintDark;
-        else if (isLightTheme && curPal === 'warm' && u.lightPresetHintWarm) lpText = u.lightPresetHintWarm;
-        else if (isLightTheme && curPal === 'host' && u.lightPresetHintHost) lpText = u.lightPresetHintHost;
+        if (optPal) lpText = u.lightPresetHintOptical || '';
+        else if (pal === 'rainbow') lpText = u.optToneRainbow || 'Rainbow';
+        else if (!isLightTheme && u.lightPresetHintDark) lpText = u.lightPresetHintDark;
+        else if (isLightTheme && pal === 'warm' && u.lightPresetHintWarm) lpText = u.lightPresetHintWarm;
+        else if (isLightTheme && pal === 'host' && u.lightPresetHintHost) lpText = u.lightPresetHintHost;
         if (lpDescEl[K_TC] !== lpText) lpDescEl[K_TC] = lpText;
       }
       const hiDescEl = qs(rootEl, '[data-ag-cs-row="hostLocalization"] [data-k="d"]');
@@ -580,10 +610,11 @@
       setVis(updBadge, false);
       ap(foldLeft, brandMark, mkEl('h3', '', brandTitle), mkEl('span', 'ag-cs-settings-ver', `v${version}`), updBadge);
 
+      const CHEV_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>';
       const chevron = mkEl('span', 'ag-cs-settings-fold-chevron');
       sa(chevron, 'data-ag-cs-chevron');
       sa(chevron, 'aria-hidden', 'true');
-      chevron.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>';
+      chevron.innerHTML = CHEV_SVG;
       const foldRight = ap(mkEl('span', 'ag-cs-settings-fold-right'), foldSummaryEl, chevron);
       ap(foldHead, foldLeft, foldRight);
 
@@ -694,7 +725,7 @@
             ]
           ).map((o) => [o.id, o.label]);
 
-          const [mCat, mDual, mMinis, mOff] = mascotLabels(lang, ui);
+          const [mCat, mCos, mDual, mMinis, mOff] = mascotLabels(lang, ui);
           const U = (k, d = '') => ui[k] || d;
           const onOff = [[true, U('onLabel', 'On')], [false, U('offLabel', 'Off')]];
           const autoOnOff = [['auto', U('optAutoCoexist', 'Auto')], ['on', U('onLabel', 'On')], ['off', U('offLabel', 'Off')]];
@@ -705,35 +736,39 @@
 
           const rowDefs = {};
           for (const r of [
-            RS('palette', [['host', U('optHost')], ['warm', warmLbl], ['obsidian', U('optObsidian')]]),
+            RS('palette', [['host', U('optHost')], ['warm', warmLbl], ['obsidian', U('optObsidian')], ['rainbow', U('optToneRainbow')], ['cosmic', U('optCosmic', '星渊星云')]]),
             RS('lightPreset', [['crystal', U('optLightCrystal')], ['alabaster', U('optLightAlabaster')]]),
-            RS('accentTone', [['follow', U('optToneFollow')], ['cobalt', U('optToneCobalt')], ['iris', U('optToneIris')], ['amber', U('optToneAmber')], ['mono', U('optToneMono')], ['rainbow', U('optToneRainbow')]]),
-            RS('rainbowStyle', [['aurora', U('optRainbowAurora', 'Soft Aurora')], ['pixel', U('optRainbowPixel', 'Pixel Bayer')]]),
+            RS('accentTone', [['follow', U('optToneFollow')], ['cobalt', U('optToneCobalt')], ['iris', U('optToneIris')], ['amber', U('optToneAmber')], ['mono', U('optToneMono')]]),
+            RS('rainbowStyle', [['aurora', U('optRainbowAurora')], ['pixel', U('optRainbowPixel')]]),
             RS('rainbowPixelSize', [['4', '4px'], ['6', '6px'], ['8', '8px']]),
-            RS('chatScene', [['off', U('optChatSceneOff', 'Off')], ['sky', U('optChatSceneSky', 'Sky Sanctuary')], ['stationery', U('optChatSceneStationery', 'Pastel Stationery')], ['water', U('optChatSceneWater', 'Skylight Water')]]),
+            RS('cosmicStyle', [['nova', U('optCosmicNova', '棱镜星辰')], ['violet', U('optCosmicViolet', '紫电星渊')], ['cobalt', U('optCosmicCobalt', '冰蓝星河')]]),
+            RS('cosmicPixelSize', [['4', '4px'], ['6', '6px'], ['8', '8px']]),
+            RS('cosmicBgMode', [['horizon', U('optCosmicBgHorizon', '底部地平线')], ['scrim', U('optCosmicBgScrim', '轻星云暗幕')]]),
+            RS('chatScene', [['off', U('optChatSceneOff')], ['sky', U('optChatSceneSky')], ['stationery', U('optChatSceneStationery')]]),
             RS('cornerStyle', [['sharp', U('optCornerSharp')], ['balanced', U('optCornerBalanced')], ['soft', U('optCornerSoft')]]),
-            RS('ambientIntensity', [['0', U('optAmb0', '0%')], ['35', U('optAmb35', '35%')], ['70', U('optAmb70', '70%')], ['100', U('optAmb100', '100%')]]),
+            RS('ambientIntensity', [['0', U('optAmb0')], ['35', U('optAmb35')], ['70', U('optAmb70')], ['100', U('optAmb100')]]),
             RS('motionLevel', [['off', U('optMotionOff')], ['subtle', U('optMotionSubtle')], ['standard', U('optMotionStandard')], ['ultra', U('optMotionUltra')]]),
-            RS('targetFps', [['60', U('optFps60', '60')], ['120', U('optFps120', '120')], ['180', U('optFps180', '180')], ['native', U('optFpsNative')]]),
+            RS('targetFps', [['60', U('optFps60')], ['120', U('optFps120')], ['180', U('optFps180')], ['native', U('optFpsNative')]]),
             RS('homeLayout', [['studio', U('optStudio')], ['classic', U('optClassic')], ['off', U('optNativeOff')]]),
             RS('homeRipple', onOff, 'Ripple'),
             RS('logoInk', [['accent', U('optAccent')], ['foreground', U('optForeground')]]),
             RS('language', langOpts),
-            RS('hostLocalization', [['auto', U('optHostI18nAuto', 'Auto')], ['on', U('onLabel', 'On')], ['off', U('offLabel', 'Off')]], 'HostI18n'),
+            RS('hostLocalization', [['auto', U('optHostI18nAuto')], ['on', U('onLabel')], ['off', U('offLabel')]], 'HostI18n'),
             RS('composerRestyle', onOff, 'Composer'),
             RS('placeholderStyle', [['studio', 'Studio'], ['host', U('optPlaceholderHost')]], 'Placeholder'),
             RS('smoothCaret', onOff),
-            RS('scrollBottomMotion', [['smooth', U('optScrollBottomSmooth', 'Glide')], ['instant', U('optScrollBottomInstant', 'Instant')]], 'ScrollBottom'),
+            RS('scrollBottomMotion', [['smooth', U('optScrollBottomSmooth')], ['instant', U('optScrollBottomInstant')]], 'ScrollBottom'),
             R('contextMenu', 'rowContextMenuTitle', 'rowContextMenuDesc', onOff),
-            RS('codeFont', [['default', U('optFontDefault')], ['jetbrains', 'JetBrains Mono'], ['cascadia', 'Cascadia Code'], ['sfmono', U('optFontSfmono', 'SF Mono')]]),
+            RS('codeFont', [['default', U('optFontDefault')], ['jetbrains', 'JetBrains Mono'], ['cascadia', 'Cascadia Code'], ['sfmono', U('optFontSfmono')]]),
             RS('codeLigatures', onOff),
-            RS('mascot', [['cat', mCat], ['crab', mDual], ['minis', mMinis], ['off', mOff]]),
-            RS('catCount', [['1', U('optCatCount1', '1')], ['2', U('optCatCount2', '2')], ['4', U('optCatCount4', '4')]]),
+            RS('mascot', [['cat', mCat], ['cosmic', mCos], ['crab', mDual], ['minis', mMinis], ['off', mOff]]),
+            RS('catCount', [['1', U('optCatCount1')], ['2', U('optCatCount2')], ['4', U('optCatCount4')]]),
+            RS('mascotSize', [['sm', U('optMascotSizeSm')], ['md', U('optMascotSizeMd')], ['lg', U('optMascotSizeLg')]]),
             RS('catProps', onOffStr),
-            RS('catQuietMode', [['auto', U('optCatQuietAuto', 'Auto Nap')], ['nap', U('optCatQuietNap', 'Focus Nap')]]),
+            RS('catQuietMode', [['auto', U('optCatQuietAuto')], ['nap', U('optCatQuietNap')]]),
             RS('sidebarRestyle', onOff, 'Sidebar'),
             RS('sidebarCompact', onOff),
-            R('sidebarNavFold', 'setSidebarNavFoldLabel', 'setSidebarNavFoldDesc', [['off', U('optSidebarNavFoldOff', 'Show All')], ['on', U('optSidebarNavFoldOn', 'Fold Extra')]]),
+            R('sidebarNavFold', 'setSidebarNavFoldLabel', 'setSidebarNavFoldDesc', [['off', U('optSidebarNavFoldOff')], ['on', U('optSidebarNavFoldOn')]]),
             RS('thoughtTranslate', [['off', U('optThoughtOff')], ['machine', U('optThoughtMachine')], ['ai', U('optThoughtAi')]], 'ThoughtMode'),
             RS('thoughtTrigger', [['preload', U('optTriggerPreload')], ['expand', U('optTriggerExpand')]]),
             RS('thoughtView', [['immersive', U('optThoughtImmersive')], ['bilingual', U('optThoughtBilingual')]]),
@@ -744,30 +779,47 @@
             RS('linkTarget', [['builtin', U('optLinkBuiltin')], ['external', U('optLinkExternal')]]),
             RS('sidebarStudio', onOffStr),
             RS('autoUpdate', onOffStr),
-            RS('updateChannel', [['stable', U('optChannelStable', 'Stable')], ['beta', U('optChannelBeta', 'Beta')]]),
+            RS('updateChannel', [['stable', U('optChannelStable')], ['beta', U('optChannelBeta')]]),
           ]) rowDefs[r.key] = r;
 
           const groups = [
-            { id: 'appearance', title: U('grpAppearance'), keys: ['palette', 'lightPreset', 'accentTone', 'rainbowStyle', 'rainbowPixelSize', 'chatScene', 'cornerStyle', 'ambientIntensity', 'motionLevel', 'targetFps', 'homeLayout', 'homeRipple', 'logoInk', 'language', 'hostLocalization'] },
-            { id: 'interaction', title: U('grpInteraction'), keys: ['composerRestyle', 'placeholderStyle', 'smoothCaret', 'scrollBottomMotion', 'contextMenu', 'codeFont', 'codeLigatures', 'mascot', 'catCount', 'catProps', 'catQuietMode', 'sidebarRestyle', 'sidebarCompact', 'sidebarNavFold'] },
+            {
+              id: 'appearance',
+              sections: [
+                { id: 'theme', title: U('appSecTheme'), keys: ['palette', 'lightPreset', 'accentTone', 'rainbowStyle', 'rainbowPixelSize', 'cosmicStyle', 'cosmicPixelSize', 'cosmicBgMode'] },
+                { id: 'atmos', title: U('appSecAtmos'), keys: ['chatScene', 'mascot', 'catCount', 'mascotSize', 'catProps', 'catQuietMode'] },
+                { id: 'fine', title: U('appSecFine'), fold: 1, keys: ['motionLevel', 'targetFps', 'ambientIntensity', 'cornerStyle', 'homeLayout', 'homeRipple', 'logoInk'] },
+              ],
+            },
+            { id: 'interaction', title: U('grpInteraction'), keys: ['composerRestyle', 'placeholderStyle', 'smoothCaret', 'scrollBottomMotion', 'contextMenu', 'codeFont', 'codeLigatures', 'sidebarRestyle', 'sidebarCompact', 'sidebarNavFold'] },
             { id: 'thought', title: U('grpThought'), keys: ['thoughtTranslate', 'thoughtTrigger', 'thoughtView'] },
             { id: 'modules', title: U('groupModules'), keys: ['telemetryModule', 'effortSliderModule', 'effortMemory', 'omniModule', 'linkTarget'] },
             { id: 'beta', title: U('grpBeta'), keys: ['sidebarStudio'] },
           ];
 
+          const CHILD1 = new Set(['lightPreset', 'accentTone', 'rainbowStyle', 'cosmicStyle', 'cosmicPixelSize', 'cosmicBgMode', 'catCount', 'mascotSize', 'catProps', 'catQuietMode', 'targetFps', 'homeRipple', 'logoInk']);
+
           const buildRow = (r) => {
             const row = mkEl('div');
-            sa(row, 'data-ag-cs-row', r.key);
+            if (r.sub) { sa(row, 'data-ag-cs-subrow', r.sub); sa(row, 'data-ag-cs-child', 1); }
+            else {
+              sa(row, 'data-ag-cs-row', r.key);
+              const clv = r.key === 'rainbowPixelSize' ? 2 : CHILD1.has(r.key) ? 1 : 0;
+              if (clv) sa(row, 'data-ag-cs-child', clv);
+            }
             const tSpan = mkEl('span', '', r.title);
             sa(tSpan, 'data-k', 't');
             const dSpan = mkEl('span', 'whitespace-pre-wrap', r.desc);
             sa(dSpan, 'data-k', 'd');
             const textCol = ap(mkEl('div', 'flex-1'), ap(mkEl('div', 'ag-cs-settings-title-line'), tSpan), dSpan);
 
-            const group = mkEl('div', 'ag-cs-seg-group');
-            sa(group, 'role', 'group');
+            const isPal = r.key === 'palette' && !r.sub;
+            if (isPal) sa(row, 'data-ag-cs-layout', 'palette');
+            const group = mkEl('div', isPal ? 'ag-pal-grid' : 'ag-cs-seg-group');
+            sa(group, 'role', isPal ? 'radiogroup' : 'group');
             const curVal = effVal(r.key, lang);
             const isSwitch =
+              !isPal &&
               r.key !== 'sidebarNavFold' &&
               r.opts.length === 2 &&
               ((r.opts[0][0] === true && r.opts[1][0] === false) || (r.opts[0][0] === 'on' && r.opts[1][0] === 'off'));
@@ -778,41 +830,37 @@
               sa(thumb, 'aria-hidden', 'true');
               ap(group, thumb);
             }
-            for (const [val, lbl] of r.opts) {
+            const mkOptBtn = ([val, lbl]) => {
               const valJson = JSON.stringify(val);
               const isTone = r.key === 'accentTone';
-              const b = mkB(BTN, isTone ? undefined : lbl, 'data-ag-cs-key', r.key);
-              if (isTone) {
-                const dot = mkEl('span', 'ag-cs-tone-dot');
-                sa(dot, 'data-tone', val);
+              const b = mkB(isPal ? 'ag-pal-btn' : BTN, isTone || isPal ? undefined : lbl, 'data-ag-cs-key', r.key);
+              if (isTone || isPal) {
+                const dot = mkEl('span', isPal ? 'ag-pal-sw' : 'ag-cs-tone-dot');
+                sa(dot, isPal ? 'data-pal' : 'data-tone', val);
                 sa(dot, 'aria-hidden', 'true');
-                ap(b, dot, mkEl('span', '', lbl));
+                ap(b, dot, mkEl('span', isPal ? 'ag-pal-nm' : '', lbl));
               }
               sa(b, 'data-ag-cs-val', valJson);
               const act = Boolean(matchBtn(r.key, valJson, curVal));
               b.__agOn = act;
-              sa(b, 'aria-pressed', act);
-              if (act) sa(b, 'data-pressed');
+              setPress(b, act);
               if (isSwitch) {
                 b.tabIndex = act ? -1 : 0;
                 sa(b, 'tabindex', act ? '-1' : '0');
               }
               on(b, 'click', (ev) => {
                 if (ev && typeof ev === 'object' && handledGroupClicks) handledGroupClicks.add(ev);
-                const prevBtn = Array.from(group.children).find((s) => s.tagName === 'BUTTON' && (ga(s, 'aria-pressed') === 'true' || s.hasAttribute('data-pressed')));
+                const btns = isPal ? Array.from(qa(group, 'button[data-ag-cs-key]')) : Array.from(group.children).filter((s) => s.tagName === 'BUTTON');
+                const prevBtn = btns.find((s) => ga(s, 'aria-pressed') === 'true' || s.hasAttribute('data-pressed'));
                 if (prevBtn === b && matchBtn(r.key, valJson, effVal(r.key, getLang()))) return;
-                // Read-then-Write: 在任何 DOM 写入与 saveSetting 之前仅读取当前行的 prevBtn 与 b，其余 29 行 0 次回流！
-                const needGlide = !isSwitch && !!(prevBtn && prevBtn !== b && typeof runSettingsGroupGlide === 'function');
+                const needGlide = !isSwitch && !isPal && !!(prevBtn && prevBtn !== b && typeof runSettingsGroupGlide === 'function');
                 const prevRect = needGlide ? rc(prevBtn) : null;
                 const nextRect = needGlide ? rc(b) : null;
                 let nextFocusBtn = null;
-                for (const sib of group.children) {
-                  if (sib.tagName !== 'BUTTON') continue;
+                for (const sib of btns) {
                   const isCur = sib === b;
                   sib.__agOn = isCur;
-                  sa(sib, 'aria-pressed', isCur);
-                  if (isCur) sa(sib, 'data-pressed');
-                  else ra(sib, 'data-pressed');
+                  setPress(sib, isCur);
                   if (isSwitch) {
                     sib.tabIndex = isCur ? -1 : 0;
                     sa(sib, 'tabindex', isCur ? '-1' : '0');
@@ -825,7 +873,16 @@
                     try { nextFocusBtn.focus?.(); } catch {}
                   }
                 }
-                saveSetting(r.key, val);
+                if (r.key === 'palette' && val === 'cosmic') {
+                  const batch = { palette: 'cosmic' };
+                  if (effVal('accentTone', getLang()) === 'rainbow') batch.accentTone = 'follow';
+                  if (effVal('mascot', getLang()) !== 'off') batch.mascot = 'cosmic';
+                  applyBatch(batch);
+                } else if (r.key === 'palette' && val !== 'rainbow' && effVal('accentTone', getLang()) === 'rainbow') {
+                  applyBatch({ palette: val, accentTone: 'follow' });
+                } else {
+                  saveSetting(r.key, val);
+                }
                 if (r.key === 'thoughtTranslate') {
                   mountThoughtUiIfReady();
                   getThoughtUiHandle()?.onModeSwitched?.(val);
@@ -838,15 +895,40 @@
                 syncRootState(sec, lNow, uiText(lNow));
                 if (needGlide) runSettingsGroupGlide(group, prevBtn, b, prevRect, nextRect);
               });
-              ap(group, b);
+              return b;
+            };
+            if (isPal) {
+              const fb = mkB('ag-pal-btn', undefined, 'data-ag-cs-pal-group', 'fluid');
+              const sw = mkEl('span', 'ag-pal-sw');
+              sa(sw, 'data-pal', 'fluid');
+              sa(sw, 'aria-hidden', 'true');
+              ap(fb, sw, mkEl('span', 'ag-pal-nm', U('optFluid')));
+              setPress(fb, curVal === 'silk' || curVal === 'champagne');
+              onClk(fb, () => {
+                const lNow = getLang(), c = effVal('palette', lNow);
+                if (c === 'silk' || c === 'champagne') return;
+                const t = sec.__lastOptPal || (ga(doc.documentElement, 'data-ag-cs-theme') === 'light' ? 'silk' : 'champagne');
+                effVal('accentTone', lNow) === 'rainbow' ? applyBatch({ palette: t, accentTone: 'follow' }) : saveSetting('palette', t);
+                syncRootState(sec, lNow, uiText(lNow));
+              });
+              const baseStrip = mkEl('div', 'ag-pal-row');
+              for (let i = 0; i < 3; i++) ap(baseStrip, mkOptBtn(r.opts[i]));
+              const optStrip = ap(mkEl('div', 'ag-pal-row'), fb, mkOptBtn(r.opts[3]), mkOptBtn(r.opts[4]));
+              for (const [tid, tl, st] of [['base', U('palTierBase'), baseStrip], ['optical', U('palTierOptical'), optStrip]]) {
+                const tier = ap(mkEl('div', 'ag-pal-tier'), mkEl('span', 'ag-pal-lbl', tl), st);
+                sa(tier, 'data-pal-tier', tid);
+                ap(group, tier);
+              }
+              return ap(row, ap(mkEl('div', 'py-2 ag-pal-wrap'), textCol, group));
             }
+            for (const opt of r.opts) ap(group, mkOptBtn(opt));
             return ap(row, ap(mkEl('div', 'py-2'), textCol, ap(mkEl('div', 'shrink-0'), group)));
           };
 
           const topDeck = mkEl('div', 'ag-cs-settings-topdeck');
           sa(topDeck, 'data-ag-cs-topdeck', '1');
           const presetPills = mkEl('div', 'ag-cs-preset-pills');
-          for (const [pid, plbl] of [['ultra', U('presetUltra', 'Full Optical')], ['cozyEco', U('presetCozyEco', 'Cozy Eco')], ['focus', U('presetFocus', 'Deep Focus')], ['eco', U('presetEco', 'Silent Eco')]]) {
+          for (const [pid, plbl] of [['ultra', U('presetUltra')], ['cozyEco', U('presetCozyEco')], ['focus', U('presetFocus')], ['eco', U('presetEco')]]) {
             const pb = mkB('ag-cs-preset-btn', plbl, 'data-ag-cs-preset', pid);
             onClk(pb, () => {
               applyBatch({ ...SCENE_PRESETS[pid] });
@@ -855,7 +937,7 @@
             });
             ap(presetPills, pb);
           }
-          ap(topDeck, ap(mkEl('div', 'ag-cs-preset-row'), mkEl('span', 'ag-cs-preset-label', U('presetBarLabel', 'Scene Presets')), presetPills));
+          ap(topDeck, ap(mkEl('div', 'ag-cs-preset-row'), mkEl('span', 'ag-cs-preset-label', U('presetBarLabel')), presetPills));
 
           const subTabBar = mkEl('div', 'ag-cs-subtabs');
           sa(subTabBar, 'role', 'tablist');
@@ -868,13 +950,13 @@
             for (const [gid, gel] of groupElsById.entries()) setVis(gel, sid === 'all' || sid === gid);
           };
           for (const [sid, slbl] of [
-            ['appearance', U('subTabAppearance', 'Appearance')],
-            ['interaction', U('subTabInteraction', 'Workspace')],
-            ['thought', U('subTabThought', 'Thought')],
-            ['modules', U('subTabModules', 'Modules')],
-            ['beta', U('subTabBeta', 'Beta')],
-            ['about', U('subTabAbout', 'Config & About')],
-            ['all', U('subTabAll', 'All')],
+            ['appearance', U('subTabAppearance')],
+            ['interaction', U('subTabInteraction')],
+            ['thought', U('subTabThought')],
+            ['modules', U('subTabModules')],
+            ['beta', U('subTabBeta')],
+            ['about', U('subTabAbout')],
+            ['all', U('subTabAll')],
           ]) {
             const sb = mkB('ag-cs-subtab-btn', slbl, 'data-ag-cs-subtab', sid);
             sa(sb, 'role', 'tab');
@@ -890,28 +972,54 @@
           ap(topDeck, subTabBar, fileInput);
           ap(foldBody, topDeck);
 
+          const fluidSubRow = () => buildRow({ key: 'palette', sub: 'fluidStyle', title: U('setFluidStyleTitle'), desc: U('setFluidStyleDesc'), opts: [['silk', U('optSilk')], ['champagne', U('optChampagne')]] });
+          const mkCard = (ks) => {
+            const c = mkEl('div', CARD_CLS);
+            for (const k of ks) {
+              if (rowDefs[k]) ap(c, buildRow(rowDefs[k]));
+              if (k === 'palette') ap(c, fluidSubRow());
+            }
+            return c;
+          };
           const groupsWrap = mkEl('div', 'ag-cs-settings-groups');
           for (const grp of groups) {
             const grpEl = mkEl('div', 'ag-cs-settings-group');
             sa(grpEl, 'data-ag-cs-group', grp.id);
             groupElsById.set(grp.id, grpEl);
-            const list = mkEl('div', CARD_CLS);
-            for (const k of grp.keys) if (rowDefs[k]) ap(list, buildRow(rowDefs[k]));
-            if (grp.id === 'thought') {
-              thoughtListEl = list;
-            }
-            ap(grpEl, mkEl('div', 'ag-cs-settings-subhead', grp.title));
-            if (grp.id === 'beta') {
-              const bNote = mkEl('div', 'ag-cs-beta-notice', U('betaPlaceholderNotice', 'Notice: Beta items are mostly placeholders and not ready for normal use.'));
-              sa(bNote, 'data-testid', 'prism-beta-notice');
-              ap(grpEl, bNote);
-            }
-            ap(grpEl, list);
-            if (grp.id === 'beta') {
-              wpSlot = mkEl('div');
-              sa(wpSlot, 'data-testid', K_WP);
-              setVis(wpSlot, false);
-              ap(grpEl, wpSlot);
+            if (grp.sections) {
+              for (const s of grp.sections) {
+                const list = mkCard(s.keys);
+                if (s.fold) {
+                  const det = mkEl('details', 'ag-adv');
+                  sa(det, 'data-ag-cs-adv-fold', '1');
+                  const advSum = mkEl('span', 'ag-adv-s', '');
+                  sa(advSum, 'data-ag-cs-adv-sum', '1');
+                  const advCh = mkEl('span', 'ag-adv-c');
+                  sa(advCh, 'aria-hidden', 'true');
+                  advCh.innerHTML = CHEV_SVG;
+                  ap(grpEl, ap(det, ap(mkEl('summary', 'ag-adv-h'), mkEl('span', 'ag-adv-t', s.title), ap(mkEl('span', 'ag-adv-r'), advSum, advCh)), list));
+                } else {
+                  const blk = ap(mkEl('div', 'ag-blk'), mkEl('div', 'ag-cs-settings-subhead', s.title), list);
+                  sa(blk, 'data-ag-cs-app-sec', s.id);
+                  ap(grpEl, blk);
+                }
+              }
+            } else {
+              const list = mkCard(grp.keys);
+              if (grp.id === 'thought') thoughtListEl = list;
+              ap(grpEl, mkEl('div', 'ag-cs-settings-subhead', grp.title));
+              if (grp.id === 'beta') {
+                const bNote = mkEl('div', 'ag-cs-beta-notice', U('betaPlaceholderNotice'));
+                sa(bNote, 'data-testid', 'prism-beta-notice');
+                ap(grpEl, bNote);
+              }
+              ap(grpEl, list);
+              if (grp.id === 'beta') {
+                wpSlot = mkEl('div');
+                sa(wpSlot, 'data-testid', K_WP);
+                setVis(wpSlot, false);
+                ap(grpEl, wpSlot);
+              }
             }
             ap(groupsWrap, grpEl);
           }
@@ -933,9 +1041,9 @@
             c[K_TC] = txt;
           };
 
-          const repoChip = mkChip(U('aboutRepoSyncTitle', 'Git'), 'data-ag-cs-repo-status');
+          const repoChip = mkChip(U('aboutRepoSyncTitle'), 'data-ag-cs-repo-status');
           const repoInfo = ap(mkEl('div', 'ag-cs-about-repo-info'), mkEl('span', 'font-medium text-foreground', `Obsidian Prism v${version}`), repoChip);
-          const syncBtn = mkB('ag-cs-repo-sync-btn', U('aboutRepoSyncBtn', 'Sync'), 'data-ag-cs-repo-sync');
+          const syncBtn = mkB('ag-cs-repo-sync-btn', U('aboutRepoSyncBtn'), 'data-ag-cs-repo-sync');
 
           let repoProbedOnce = false;
           let repoSyncBusy = false;
@@ -946,10 +1054,10 @@
               const hash = res?.shortHash || (res?.commit ? String(res.commit).slice(0, 7) : '');
               const ref = hash && hash !== branch ? `${branch} @ ${hash}` : branch;
               const hasRemote = !!(res && !res.noRemote && res.hasRemote !== false && res.remoteUrl);
-              if (!hasRemote) setChip(repoChip, 'warn', `${ref} · ${U('aboutRepoNoRemote', 'Local')}`);
-              else if (isPull && res?.updated) setChip(repoChip, 'updated', `${ref} · ${U('aboutRepoUpdated', 'Updated')}`);
+              if (!hasRemote) setChip(repoChip, 'warn', `${ref} · ${U('aboutRepoNoRemote')}`);
+              else if (isPull && res?.updated) setChip(repoChip, 'updated', `${ref} · ${U('aboutRepoUpdated')}`);
               else if (res?.ok === false && res?.error) setChip(repoChip, 'error', `${ref} · ${res.error}`);
-              else setChip(repoChip, 'ok', `${ref} · ${U('aboutRepoUpToDate', 'OK')}`);
+              else setChip(repoChip, 'ok', `${ref} · ${U('aboutRepoUpToDate')}`);
             });
           };
           const probeRepoStatusSilently = () => {
@@ -989,8 +1097,8 @@
           sa(updRow, 'data-ag-cs-update-row', '1');
           const updChip = mkChip(fmtTpl(U('updUpToDate', 'v{0}'), [version]), 'data-ag-cs-update-status');
           const updLinkSlot = mkEl('span', 'ag-cs-update-link-slot');
-          const checkUpdBtn = mkB('ag-cs-repo-sync-btn', U('updCheckBtn', 'Check Update'), 'data-ag-cs-update-check');
-          const applyUpdBtn = mkB('ag-cs-repo-sync-btn', U('updApplyBtn', 'Update Now'), 'data-ag-cs-update-apply');
+          const checkUpdBtn = mkB('ag-cs-repo-sync-btn', U('updCheckBtn'), 'data-ag-cs-update-check');
+          const applyUpdBtn = mkB('ag-cs-repo-sync-btn', U('updApplyBtn'), 'data-ag-cs-update-apply');
           setVis(applyUpdBtn, false);
           ap(aboutBox, ap(updRow, ap(mkEl('div', 'ag-cs-about-repo-info'), updChip, updLinkSlot), ap(mkEl('div', 'ag-cs-thought-btn-group'), checkUpdBtn, applyUpdBtn)));
 
@@ -1041,43 +1149,28 @@
             });
           };
           applyUpdateViewRef = applyUpdateView;
-          onClk(checkUpdBtn, () => {
-            if (updBusy) return;
-            updBusy = true;
-            runGuardedMut(() => {
-              checkUpdBtn.disabled = true;
-              setChip(updChip, 'idle', U('aboutRepoChecking', '...'));
-            });
-            void invokePrismRepoAction('check-update', version, { force: true, manual: true })
-              .then((st) => st && applyUpdateView(st))
-              .catch((e) => applyUpdateView({ ok: false, error: String(e?.message || e) }))
-              .finally(() => {
-                updBusy = false;
-                runGuardedMut(() => { if (checkUpdBtn[K_IC]) checkUpdBtn.disabled = false; });
+          const bindUpd = (btn, act, ext, msg) =>
+            onClk(btn, () => {
+              if (updBusy) return;
+              updBusy = true;
+              const btns = act === 'apply-update' ? [applyUpdBtn, checkUpdBtn] : [checkUpdBtn];
+              runGuardedMut(() => {
+                for (const b of btns) b.disabled = true;
+                setChip(updChip, 'idle', msg());
               });
-          });
-          onClk(applyUpdBtn, () => {
-            if (updBusy) return;
-            updBusy = true;
-            runGuardedMut(() => {
-              applyUpdBtn.disabled = true;
-              checkUpdBtn.disabled = true;
-              setChip(updChip, 'idle', (uiText(getLang()) || ui).updUpdating || '...');
-            });
-            void invokePrismRepoAction('apply-update', version, { confirm: true })
-              .then((st) => st && applyUpdateView(st))
-              .catch((e) => applyUpdateView({ ok: false, error: String(e?.message || e) }))
-              .finally(() => {
-                updBusy = false;
-                runGuardedMut(() => {
-                  if (applyUpdBtn[K_IC]) applyUpdBtn.disabled = false;
-                  if (checkUpdBtn[K_IC]) checkUpdBtn.disabled = false;
+              void invokePrismRepoAction(act, version, ext)
+                .then((st) => st && applyUpdateView(st))
+                .catch((e) => applyUpdateView({ ok: false, error: String(e?.message || e) }))
+                .finally(() => {
+                  updBusy = false;
+                  runGuardedMut(() => { for (const b of btns) if (b[K_IC]) b.disabled = false; });
                 });
-              });
-          });
+            });
+          bindUpd(checkUpdBtn, 'check-update', { force: true, manual: true }, () => U('aboutRepoChecking', '...'));
+          bindUpd(applyUpdBtn, 'apply-update', { confirm: true }, () => (uiText(getLang()) || ui).updUpdating || '...');
 
-          const storageChip = mkChip(U('storageHealthIdle', 'DB'), 'data-ag-cs-storage-status');
-          const archiveBtn = mkB('ag-cs-repo-sync-btn', U('storageArchiveBtn', 'Archive'), 'data-ag-cs-storage-archive');
+          const storageChip = mkChip(U('storageHealthIdle'), 'data-ag-cs-storage-status');
+          const archiveBtn = mkB('ag-cs-repo-sync-btn', U('storageArchiveBtn'), 'data-ag-cs-storage-archive');
           let storageBusy = false;
           const applyStorageView = (st, prepared) => {
             if (!storageChip[K_IC] || !st || st.offline || st.timeout) return;
@@ -1124,7 +1217,7 @@
                 runGuardedMut(() => { if (archiveBtn[K_IC]) archiveBtn.disabled = false; });
               });
           });
-          ap(aboutBox, ap(mkEl('div', 'ag-cs-about-repo-row'), ap(mkEl('div', 'ag-cs-about-repo-info'), mkEl('span', 'font-medium text-foreground', U('storageHealthTitle', 'DB')), storageChip), archiveBtn));
+          ap(aboutBox, ap(mkEl('div', 'ag-cs-about-repo-row'), ap(mkEl('div', 'ag-cs-about-repo-info'), mkEl('span', 'font-medium text-foreground', U('storageHealthTitle')), storageChip), archiveBtn));
 
           const creditsGrid = mkEl('div', 'ag-cs-about-credits');
           for (const item of UPSTREAM_CREDITS) {
@@ -1137,9 +1230,9 @@
           }
           ap(
             aboutBox,
-            mkEl('div', 'ag-cs-about-credits-title', U('aboutCreditsTitle', 'Credits')),
+            mkEl('div', 'ag-cs-about-credits-title', U('aboutCreditsTitle')),
             creditsGrid,
-            ap(mkEl('details', 'ag-cs-about-license'), mkEl('summary', '', U('aboutLicenseTitle', 'GPL-3.0')), mkEl('pre', 'ag-cs-license-pre', LICENSE_SUMMARY_TEXT))
+            ap(mkEl('details', 'ag-cs-about-license'), mkEl('summary', '', U('aboutLicenseTitle')), mkEl('pre', 'ag-cs-license-pre', LICENSE_SUMMARY_TEXT))
           );
 
           const mkTB = (txt, attr, danger) => {
@@ -1150,7 +1243,7 @@
           const uChip = mkEl('span', 'ag-cs-repo-chip', '');
           setVis(uChip, false);
           sa(uChip, 'data-ag-cs-uninstall-status');
-          const uBtn = mkTB(U('uninstallBtn', 'Uninstall'), 'data-ag-cs-uninstall', 1);
+          const uBtn = mkTB(U('uninstallBtn'), 'data-ag-cs-uninstall', 1);
           ap(aboutBox, ap(mkEl('div', 'ag-cs-about-repo-row'), ap(mkEl('div', 'ag-cs-about-repo-info'), uChip), uBtn));
 
           const uBox = mkEl('div', 'ag-cs-thought-cfg-box');
@@ -1160,19 +1253,21 @@
           uCb.type = 'checkbox';
           uCb.checked = false;
           sa(uCb, 'data-ag-cs-uninstall-purge', '1');
-          const uCancel = mkTB(U('uninstallCancelBtn', 'Cancel'), 'data-ag-cs-uninstall-cancel');
-          const uConfirm = mkTB(U('uninstallConfirmBtn', 'Confirm'), 'data-ag-cs-uninstall-confirm', 1);
+          const uCancel = mkTB(U('uninstallCancelBtn'), 'data-ag-cs-uninstall-cancel');
+          const uConfirm = mkTB(U('uninstallConfirmBtn'), 'data-ag-cs-uninstall-confirm', 1);
           ap(
             aboutBox,
             ap(
               uBox,
-              ap(mkEl('label', 'ag-cs-about-repo-info'), uCb, mkEl('span', '', U('uninstallPurge', 'Purge'))),
+              ap(mkEl('label', 'ag-cs-about-repo-info'), uCb, mkEl('span', '', U('uninstallPurge'))),
               mkEl('p', 'ag-cs-thought-hint', U('uninstallKeepNote')),
               ap(mkEl('div', 'ag-cs-thought-actions'), ap(mkEl('div', 'ag-cs-thought-btn-group'), uCancel, uConfirm))
             ),
-            mkEl('p', 'ag-cs-about-disclaimer', U('aboutDisclaimer', 'Obsidian Prism is an independent open-source project and is not affiliated with or endorsed by Google LLC.'))
+            mkEl('p', 'ag-cs-about-disclaimer', U('aboutDisclaimer'))
           );
-          ap(groupsWrap, ap(aboutGrp, mkEl('div', 'ag-cs-settings-subhead', U('aboutGroupTitle', 'About')), aboutBox));
+          const langBlk = ap(mkEl('div', 'ag-blk'), mkEl('div', 'ag-cs-settings-subhead', U('appSecLang')), mkCard(['language', 'hostLocalization']));
+          sa(langBlk, 'data-ag-cs-app-sec', 'lang');
+          ap(groupsWrap, ap(aboutGrp, langBlk, mkEl('div', 'ag-cs-settings-subhead', U('aboutGroupTitle')), aboutBox));
           ap(foldBody, groupsWrap);
           mountThoughtUiIfReady();
 
@@ -1224,7 +1319,7 @@
             pendingCfgToast = null;
           }
 
-          const exportBtn = mkB('ag-cs-cfg-btn', U('cfgExportBtn', 'Export JSON'), 'data-ag-cs-cfg-action', 'export');
+          const exportBtn = mkB('ag-cs-cfg-btn', U('cfgExportBtn'), 'data-ag-cs-cfg-action', 'export');
           onClk(exportBtn, async () => {
             const lNow = getLang(), uNow = uiText(lNow), cur = {};
             for (const k of SCHEMA_KEYS) cur[k] = effVal(k, lNow);
@@ -1248,6 +1343,13 @@
             setCfgStatus(uNow.cfgExportOk || 'OK', 'ok');
           });
 
+          const finishCfg = (toastKey) => {
+            const rl = getLang(), ru = uiText(rl);
+            if (!sec[K_IC]) return;
+            pendingCfgToast = null;
+            runGuardedMut(() => syncRootState(sec, rl, ru));
+            setCfgStatus(ru[toastKey] || 'OK', 'ok');
+          };
           const handleImportRaw = (rawText) => {
             const lNow = getLang(), uNow = uiText(lNow), res = validateImportedConfigJson(rawText);
             if (!res.ok) {
@@ -1280,12 +1382,7 @@
               } catch {}
               getThoughtUiHandle()?.reloadConfig?.();
             }
-            const rl = getLang(), ru = uiText(rl);
-            if (sec[K_IC]) {
-              pendingCfgToast = null;
-              runGuardedMut(() => syncRootState(sec, rl, ru));
-              setCfgStatus(ru.cfgImportOk || 'OK', 'ok');
-            }
+            finishCfg('cfgImportOk');
             return true;
           };
           on(fileInput, 'change', () => {
@@ -1300,10 +1397,10 @@
             fileInput.value = '';
           });
 
-          const importBtn = mkB('ag-cs-cfg-btn', U('cfgImportBtn', 'Import JSON'), 'data-ag-cs-cfg-action', 'import');
+          const importBtn = mkB('ag-cs-cfg-btn', U('cfgImportBtn'), 'data-ag-cs-cfg-action', 'import');
           onClk(importBtn, () => fileInput.click?.());
 
-          const resetBtn = mkB('ag-cs-cfg-btn', U('cfgResetBtn', 'Reset Defaults'), 'data-ag-cs-cfg-action', 'reset');
+          const resetBtn = mkB('ag-cs-cfg-btn', U('cfgResetBtn'), 'data-ag-cs-cfg-action', 'reset');
           onClk(resetBtn, () => {
             const defs = getDefaultSettingsPatch();
             pendingCfgToast = { key: 'cfgResetOk', fallback: 'OK', tone: 'ok', exp: Date.now() + 2500 };
@@ -1313,15 +1410,10 @@
               curTh.onModeSwitched?.(defs.thoughtTranslate);
               curTh.onViewSwitched?.(defs.thoughtView);
             }
-            const rl = getLang(), ru = uiText(rl);
-            if (sec[K_IC]) {
-              pendingCfgToast = null;
-              runGuardedMut(() => syncRootState(sec, rl, ru));
-              setCfgStatus(ru.cfgResetOk || 'OK', 'ok');
-            }
+            finishCfg('cfgResetOk');
           });
 
-          ap(foldBody, ap(cfgFooter, ap(mkEl('div', 'ag-cs-cfg-meta'), mkEl('span', 'ag-cs-cfg-title', U('cfgToolbarTitle', 'Config')), cfgHint), ap(mkEl('div', 'ag-cs-cfg-actions'), exportBtn, importBtn, resetBtn)));
+          ap(foldBody, ap(cfgFooter, ap(mkEl('div', 'ag-cs-cfg-meta'), mkEl('span', 'ag-cs-cfg-title', U('cfgToolbarTitle')), cfgHint), ap(mkEl('div', 'ag-cs-cfg-actions'), exportBtn, importBtn, resetBtn)));
 
           applySubTab(activeSubTab);
           sec.__lastSyncSig = '';

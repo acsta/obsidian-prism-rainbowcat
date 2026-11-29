@@ -445,6 +445,11 @@
     mirrorLive: false,
     prismCfg: {
       palette: urlParams.get('palette') || 'obsidian',
+      cosmicStyle: urlParams.get('cosmicStyle') || 'nova',
+      cosmicPixelSize: urlParams.get('cosmicPixelSize') || '4',
+      cosmicBgMode: urlParams.get('cosmicBgMode') || 'horizon',
+      mascot: urlParams.get('mascot') || (urlParams.get('palette') === 'cosmic' ? 'cosmic' : 'crab'),
+      catCount: urlParams.get('catCount') || '4',
       lightPreset: urlParams.get('lightPreset') || 'crystal',
       corners: urlParams.get('corners') || 'balanced',
       scrollBottomMotion: urlParams.get('scroll') === 'instant' ? 'instant' : 'smooth',

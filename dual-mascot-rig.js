@@ -1566,7 +1566,10 @@
     let popoverRightWidth = Number(options.popoverRightWidth || 0);
     let miniPileEnabled = Boolean(options.miniPileEnabled);
     let catOnly = Boolean(options.catOnly);
+    let mascotMode = options.mascotMode === 'cosmic' ? 'cosmic' : 'cat';
+    let cosmicStyle = options.cosmicStyle === 'violet' || options.cosmicStyle === 'cobalt' ? options.cosmicStyle : 'nova';
     let catCount = options.catCount === '1' || options.catCount === '2' ? options.catCount : '4';
+    let mascotSize = options.mascotSize === 'sm' || options.mascotSize === 'lg' ? options.mascotSize : 'md';
     let catProps = options.catProps === 'off' ? 'off' : 'on';
     let catQuietMode = options.catQuietMode === 'nap' ? 'nap' : 'auto';
     let sanctuaryDragging = false;
@@ -1752,7 +1755,7 @@
           getIsThinking: () => isThinking,
           getHasError: () => hasError,
           getPeekHidden: () => yieldMode === "peek",
-          getConfig: () => ({ catCount, catProps, catQuietMode }),
+          getConfig: () => ({ catCount, mascotSize, catProps, catQuietMode, mascotMode, cosmicStyle }),
           onDragStateChange: (d) => {
             sanctuaryDragging = Boolean(d);
             syncMascotDragRootAttr();
@@ -5125,7 +5128,10 @@
         const prevLeapOffset = leapOffsetY;
         const prevMiniPile = miniPileEnabled;
         const prevCatOnly = catOnly;
+        const prevMascotMode = mascotMode;
+        const prevCosmicStyle = cosmicStyle;
         const prevCatCount = catCount;
+        const prevMascotSize = mascotSize;
         const prevCatProps = catProps;
         const prevCatQuiet = catQuietMode;
         const prevOrch = orchestrator;
@@ -5142,7 +5148,10 @@
         if (next.popoverRightWidth !== undefined) popoverRightWidth = Number(next.popoverRightWidth || 0);
         if (next.miniPileEnabled !== undefined) miniPileEnabled = Boolean(next.miniPileEnabled);
         if (next.catOnly !== undefined) catOnly = Boolean(next.catOnly);
+        if (next.mascotMode !== undefined) mascotMode = next.mascotMode === 'cosmic' ? 'cosmic' : 'cat';
+        if (next.cosmicStyle !== undefined) cosmicStyle = next.cosmicStyle === 'violet' || next.cosmicStyle === 'cobalt' ? next.cosmicStyle : 'nova';
         if (next.catCount !== undefined) catCount = next.catCount === '1' || next.catCount === '2' ? next.catCount : '4';
+        if (next.mascotSize !== undefined) mascotSize = next.mascotSize === 'sm' || next.mascotSize === 'lg' ? next.mascotSize : 'md';
         if (next.catProps !== undefined) catProps = next.catProps === 'off' ? 'off' : 'on';
         if (next.catQuietMode !== undefined) catQuietMode = next.catQuietMode === 'nap' ? 'nap' : 'auto';
         if (next.orchestrator !== undefined) orchestrator = Boolean(next.orchestrator);
@@ -5164,7 +5173,10 @@
           popoverRightWidth !== prevRight ||
           miniPileEnabled !== prevMiniPile ||
           catOnly !== prevCatOnly ||
+          mascotMode !== prevMascotMode ||
+          cosmicStyle !== prevCosmicStyle ||
           catCount !== prevCatCount ||
+          mascotSize !== prevMascotSize ||
           catProps !== prevCatProps ||
           catQuietMode !== prevCatQuiet ||
           orchestrator !== prevOrch ||
@@ -5172,7 +5184,8 @@
 
         if (!changed) return;
 
-        if (catOnly !== prevCatOnly) {
+        if (catOnly !== prevCatOnly || (catOnly && mascotMode !== prevMascotMode)) {
+          if (catOnly && mascotMode !== prevMascotMode) disposeSanctuaryInst();
           syncSanctuaryMode();
           syncHeartbeat();
         }
@@ -5188,8 +5201,8 @@
           syncPeekInteractivity();
         }
         if (sanctuary) {
-          if (catCount !== prevCatCount || catProps !== prevCatProps || catQuietMode !== prevCatQuiet) {
-            sanctuary.updateConfig?.({ catCount, catProps, catQuietMode });
+          if (catCount !== prevCatCount || mascotSize !== prevMascotSize || catProps !== prevCatProps || catQuietMode !== prevCatQuiet || cosmicStyle !== prevCosmicStyle) {
+            sanctuary.updateConfig?.({ catCount, mascotSize, catProps, catQuietMode, mascotMode, cosmicStyle });
           }
           if (streaming !== prevStreaming) sanctuary.onSemanticEvent?.('streaming', { on: streaming });
           if (isThinking !== prevThinking) sanctuary.onSemanticEvent?.('isThinking', { on: isThinking });

@@ -534,6 +534,16 @@
         vec3 crit = mix(CRIT_DEEP, CRIT_SYS, smoothstep(0.0, 0.36, h));
         crit = mix(crit, CRIT_CONV, smoothstep(0.30, 0.76, h));
         crit = mix(crit, CRIT_TOOL, smoothstep(0.68, 1.00, h));
+        if (u_accent > 4.5) {
+          vec3 a = u_accent < 5.5 ? vec3(.22,.07,.38) : u_accent < 6.5 ? vec3(.13,.08,.35) : u_accent < 7.5 ? vec3(.06,.16,.38) : u_accent < 8.5 ? vec3(.24,.13,.40) : u_accent < 9.5 ? vec3(.18,.11,.45) : vec3(.05,.22,.41);
+          vec3 b = u_accent < 5.5 ? vec3(.66,.33,.97) : u_accent < 6.5 ? vec3(.49,.23,.93) : u_accent < 7.5 ? vec3(.15,.39,.92) : u_accent < 8.5 ? vec3(.75,.52,.99) : u_accent < 9.5 ? vec3(.50,.55,.97) : vec3(.01,.52,.78);
+          vec3 c = u_accent < 5.5 ? vec3(.96,.45,.71) : u_accent < 6.5 ? vec3(.51,.55,.97) : u_accent < 7.5 ? vec3(.22,.74,.97) : u_accent < 8.5 ? vec3(.96,.82,.66) : u_accent < 9.5 ? vec3(.77,.80,1.) : vec3(.13,.83,.93);
+          vec3 d = u_accent < 5.5 ? vec3(.49,.83,.99) : u_accent < 6.5 ? vec3(.87,.84,1.) : u_accent < 7.5 ? vec3(.73,.90,.99) : u_accent < 8.5 ? vec3(1.,.96,.86) : u_accent < 9.5 ? vec3(.88,.91,1.) : vec3(.81,.98,1.);
+          vec3 cs = mix(a, b, smoothstep(0.0, 0.36, h));
+          cs = mix(cs, c, smoothstep(0.32, 0.72, h));
+          cs = mix(cs, d, smoothstep(0.68, 1.0, h));
+          return mix(cs, crit, u_critical);
+        }
         if (u_accent > 3.5) {
           vec3 rbSea = mix(vec3(0.984, 0.443, 0.522), vec3(0.984, 0.749, 0.141), smoothstep(0.0, 0.25, h));
           rbSea = mix(rbSea, vec3(0.204, 0.827, 0.600), smoothstep(0.22, 0.54, h));
@@ -1138,8 +1148,14 @@
     const raySlopeArr = new Float32Array(WAVE_NODES);
     const snapBuf = {};
 
+    const readCosmicVialTag = () => {
+      const h = typeof document !== 'undefined' ? document.documentElement : null;
+      if (!h || h.getAttribute?.('data-ag-cs-palette') !== 'cosmic') return '';
+      const s = h.getAttribute('data-ag-cosmic-style') || 'nova';
+      return s + (h.getAttribute('data-ag-wave-decision') === '1' ? ':d' : '');
+    };
     const buildVisualSig = (st) =>
-      `${st.isDark ? 1 : 0}|${st.lightPreset}|${st.camp}|${st.critical ? 1 : 0}|${st.hoveredSlice}|${st.maxTokens}|${st.fill.toFixed(4)}|${st.accentTone}`;
+      `${st.isDark ? 1 : 0}|${st.lightPreset}|${st.camp}|${st.critical ? 1 : 0}|${st.hoveredSlice}|${st.maxTokens}|${st.fill.toFixed(4)}|${st.accentTone}|${readCosmicVialTag()}`;
 
     const notifyWake = () => {
       dirtyRender = true;
@@ -1677,7 +1693,10 @@
         gl.uniform1f(u.tilt, snap.tiltAngle);
         gl.uniform3fv(u.tint, tintVec);
         gl.uniform1f(u.camp, st.camp === 'claude' ? 1.0 : 0.0);
-        const accentNum = st.accentTone === 'rainbow' ? 4.0 : st.accentTone === 'mono' ? 3.0 : st.accentTone === 'amber' ? 2.0 : st.accentTone === 'iris' ? 1.0 : 0.0;
+        const cosTag = readCosmicVialTag();
+        const accentNum = cosTag
+          ? (cosTag.startsWith('violet') ? (cosTag.endsWith(':d') ? 9.0 : 6.0) : cosTag.startsWith('cobalt') ? (cosTag.endsWith(':d') ? 10.0 : 7.0) : (cosTag.endsWith(':d') ? 8.0 : 5.0))
+          : st.accentTone === 'rainbow' ? 4.0 : st.accentTone === 'mono' ? 3.0 : st.accentTone === 'amber' ? 2.0 : st.accentTone === 'iris' ? 1.0 : 0.0;
         if (u.accent !== null && u.accent !== undefined) gl.uniform1f(u.accent, accentNum);
         gl.uniform1f(u.critical, st.critical ? 1.0 : 0.0);
         gl.uniform1f(u.pendant, snap.streaming ? snap.pendantSize : 0.0);

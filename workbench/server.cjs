@@ -116,8 +116,13 @@ function parseReplicaPrismConfig(searchParams) {
     omniViewer: 'off',
   };
   const allow = {
-    palette: ['obsidian', 'warm', 'host'],
+    palette: ['obsidian', 'warm', 'host', 'silk', 'champagne', 'rainbow', 'cosmic'],
     lightPreset: ['crystal', 'alabaster'],
+    cosmicStyle: ['nova', 'violet', 'cobalt'],
+    cosmicPixelSize: ['4', '6', '8'],
+    cosmicBgMode: ['horizon', 'scrim'],
+    mascot: ['crab', 'minis', 'cat', 'cosmic', 'off'],
+    catCount: ['1', '2', '4'],
     cornerStyle: ['sharp', 'balanced', 'soft'],
     sidebarNavFold: ['off', 'on'],
     scrollBottomMotion: ['smooth', 'instant'],
@@ -738,6 +743,10 @@ function createWorkbenchServer(options = {}) {
           if (typeof cdpMod.buildInlineDiffInjectExpression === 'function') {
             const ch6 = cdpMod.buildInlineDiffInjectExpression(cfg);
             if (ch6) expr = `${expr};\n${ch6}`;
+          }
+          if (typeof cdpMod.shouldEnableCatSanctuary === 'function' && cdpMod.shouldEnableCatSanctuary(cfg) && typeof cdpMod.buildCatSanctuaryExpression === 'function') {
+            const ch8 = cdpMod.buildCatSanctuaryExpression(cfg);
+            if (ch8) expr = `${expr};\n${ch8}`;
           }
           putPrismCache(cache, cacheKey, expr);
         }
