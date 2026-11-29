@@ -69,6 +69,9 @@
       'Check / Sync Git Updates',
       'Git 更新を確認・同期',
     ],
+    aboutRepoPushBtn: ['提交并推送', '提交並推送', '提交同推送', 'Commit & Push', 'コミット＆プッシュ'],
+    aboutRepoPushing: ['正在提交并推送…', '正在提交並推送…', '提交同推送緊…', 'Committing & pushing…', 'コミット＆プッシュ中…'],
+    aboutRepoPushed: ['已提交并推送到远端', '已提交並推送至遠端', '已提交並推送去遠端', 'Committed & pushed to remote', 'リモートへプッシュ完了'],
     aboutRepoChecking: [
       '正在检查 Git 状态…',
       '正在檢查 Git 狀態…',

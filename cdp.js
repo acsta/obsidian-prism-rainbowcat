@@ -5888,11 +5888,12 @@ function getInjectWrapperTemplate() {
               remoteUrl: '', hasUpdates: false, upToDate: true, updated: false, message: 'Sidecar daemon offline',
             });
           }
-          return core.send((id) => ({ id, action: act, input: payload }), 16000).then((r) => (r && !r.action ? { ...r, action: act } : r));
+          return core.send((id) => ({ id, action: act, input: payload }), act === 'push' ? 30000 : 16000).then((r) => (r && !r.action ? { ...r, action: act } : r));
         };
         Object.assign(callRepo, {
           __prismBridgeReady: true, call: callRepo, request: callRepo,
           status: () => callRepo({ action: 'status' }), pull: () => callRepo({ action: 'pull' }), sync: () => callRepo({ action: 'pull' }),
+          push: (o) => callRepo({ ...(o && typeof o === 'object' ? o : null), action: 'push' }),
           resolve: core.resolve, dispose: core.dispose,
         });
         window.__agPrismRepoBridge = callRepo;

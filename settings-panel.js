@@ -235,7 +235,7 @@
   let pendingCfgToast = null;
 
   const invokePrismRepoAction = (action, ver, extra) => {
-    const act = ['pull', 'storage-health', 'prepare-archive', 'uninstall', 'update-status', 'check-update', 'apply-update'].includes(action) ? action : 'status';
+    const act = ['pull', 'push', 'storage-health', 'prepare-archive', 'uninstall', 'update-status', 'check-update', 'apply-update'].includes(action) ? action : 'status';
     const vObj = isObj(ver);
     const ext = vObj ? { ...ver, ...(isObj(extra) ? extra : null) } : isObj(extra) ? extra : null;
     try {
@@ -1044,10 +1044,15 @@
           const repoChip = mkChip(U('aboutRepoSyncTitle'), 'data-ag-cs-repo-status');
           const repoInfo = ap(mkEl('div', 'ag-cs-about-repo-info'), mkEl('span', 'font-medium text-foreground', `Obsidian Prism v${version}`), repoChip);
           const syncBtn = mkB('ag-cs-repo-sync-btn', U('aboutRepoSyncBtn'), 'data-ag-cs-repo-sync');
+          const pushBtn = mkB('ag-cs-repo-sync-btn', U('aboutRepoPushBtn'), 'data-ag-cs-repo-push');
 
           let repoProbedOnce = false;
           let repoSyncBusy = false;
-          const applyRepoStatusView = (res, isPull) => {
+          const setRepoBtnsDisabled = (dis) => {
+            if (syncBtn[K_IC]) syncBtn.disabled = dis;
+            if (pushBtn[K_IC]) pushBtn.disabled = dis;
+          };
+          const applyRepoStatusView = (res, mode) => {
             if (!repoChip[K_IC]) return;
             runGuardedMut(() => {
               const branch = res?.branch || 'local';
@@ -1055,8 +1060,9 @@
               const ref = hash && hash !== branch ? `${branch} @ ${hash}` : branch;
               const hasRemote = !!(res && !res.noRemote && res.hasRemote !== false && res.remoteUrl);
               if (!hasRemote) setChip(repoChip, 'warn', `${ref} · ${U('aboutRepoNoRemote')}`);
-              else if (isPull && res?.updated) setChip(repoChip, 'updated', `${ref} · ${U('aboutRepoUpdated')}`);
               else if (res?.ok === false && res?.error) setChip(repoChip, 'error', `${ref} · ${res.error}`);
+              else if (mode === 'push' && res?.pushed) setChip(repoChip, 'updated', `${ref} · ${U('aboutRepoPushed')}`);
+              else if (mode === true && res?.updated) setChip(repoChip, 'updated', `${ref} · ${U('aboutRepoUpdated')}`);
               else setChip(repoChip, 'ok', `${ref} · ${U('aboutRepoUpToDate')}`);
             });
           };
@@ -1072,7 +1078,7 @@
             repoSyncBusy = true;
             repoProbedOnce = true;
             runGuardedMut(() => {
-              syncBtn.disabled = true;
+              setRepoBtnsDisabled(true);
               setChip(repoChip, 'idle', U('aboutRepoChecking', '...'));
             });
             void invokePrismRepoAction('status', version)
@@ -1088,10 +1094,28 @@
               })
               .finally(() => {
                 repoSyncBusy = false;
-                runGuardedMut(() => { if (syncBtn[K_IC]) syncBtn.disabled = false; });
+                runGuardedMut(() => setRepoBtnsDisabled(false));
               });
           });
-          ap(aboutBox, ap(mkEl('div', 'ag-cs-about-repo-row'), repoInfo, syncBtn));
+          onClk(pushBtn, () => {
+            if (repoSyncBusy) return;
+            repoSyncBusy = true;
+            repoProbedOnce = true;
+            runGuardedMut(() => {
+              setRepoBtnsDisabled(true);
+              setChip(repoChip, 'idle', U('aboutRepoPushing', '...'));
+            });
+            void invokePrismRepoAction('push', version)
+              .then((p) => {
+                applyRepoStatusView(p || { ok: false, error: 'Push failed' }, 'push');
+                return p;
+              })
+              .finally(() => {
+                repoSyncBusy = false;
+                runGuardedMut(() => setRepoBtnsDisabled(false));
+              });
+          });
+          ap(aboutBox, ap(mkEl('div', 'ag-cs-about-repo-row'), repoInfo, ap(mkEl('div', 'ag-cs-thought-btn-group'), syncBtn, pushBtn)));
 
           const updRow = mkEl('div', 'ag-cs-about-repo-row');
           sa(updRow, 'data-ag-cs-update-row', '1');

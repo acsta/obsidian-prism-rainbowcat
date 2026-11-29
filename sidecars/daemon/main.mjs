@@ -2921,7 +2921,12 @@ export class PrismDaemon {
       };
     }
 
-    const action = rawInput?.action === 'pull' || rawInput?.action === 'sync' ? 'pull' : 'status';
+    const action =
+      rawInput?.action === 'pull' || rawInput?.action === 'sync'
+        ? 'pull'
+        : rawInput?.action === 'push'
+          ? 'push'
+          : 'status';
     const gitState = await this._inspectGitRepoState({ fetchRemote: action === 'status' });
     if (!gitState.isGitRepo) {
       return {
@@ -3005,7 +3010,129 @@ export class PrismDaemon {
         message: gitState.behind > 0 ? `${gitState.behind} commit(s) available from ${gitState.remoteName}` : 'Already up to date',
       };
     }
+    if (action === 'push') {
+      return this._executeGitCommitAndPush(gitState, rawInput);
+    }
     return this._executeGitPullHotReload(gitState, 'pull');
+  }
+
+  async _executeGitCommitAndPush(gitState, rawInput = null) {
+    const { repoDir, repoPath, branch, commit: prevCommit, remoteName, remoteUrl, netGitCfg } = gitState;
+    if (!branch || branch === 'HEAD') {
+      return {
+        ok: false,
+        action: 'push',
+        isGitRepo: true,
+        repoPath,
+        branch: branch || 'HEAD',
+        commit: prevCommit,
+        shortHash: prevCommit,
+        remoteName,
+        remoteUrl,
+        hasRemote: true,
+        noRemote: false,
+        error: 'Detached HEAD cannot be pushed',
+        message: 'Detached HEAD cannot be pushed',
+      };
+    }
+    try {
+      const statusOut = await execGit(['status', '--porcelain'], repoDir, 8000).catch(() => '');
+      let committed = false;
+      if (statusOut.trim().length > 0) {
+        await execGit(['add', '-A'], repoDir, 10000);
+        const stagedOut = await execGit(['diff', '--cached', '--name-only'], repoDir, 5000).catch(() => '');
+        const stagedFiles = stagedOut.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        if (stagedFiles.length > 0) {
+          const customMsg = typeof rawInput?.message === 'string' ? rawInput.message.trim().slice(0, 160) : '';
+          const stamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
+          const commitMsg = customMsg || `chore(sync): update ${stagedFiles.length} file(s) (${stamp})`;
+          await execGit(['commit', '-m', commitMsg], repoDir, 15000);
+          committed = true;
+        }
+      }
+
+      let ahead = Number(gitState.ahead) || 0;
+      try {
+        const cntOut = await execGit(['rev-list', '--count', `@{u}..HEAD`], repoDir, 5000);
+        const parsed = Number.parseInt(cntOut.trim(), 10);
+        if (Number.isFinite(parsed)) ahead = parsed;
+      } catch {
+        if (committed) ahead = Math.max(1, ahead);
+      }
+
+      if (!committed && ahead === 0) {
+        return {
+          ok: true,
+          action: 'push',
+          isGitRepo: true,
+          repoPath,
+          branch,
+          prevCommit,
+          commit: prevCommit,
+          shortHash: prevCommit,
+          dirty: false,
+          remoteName,
+          remoteUrl,
+          hasRemote: true,
+          noRemote: false,
+          ahead: 0,
+          behind: gitState.behind || 0,
+          hasUpdates: (gitState.behind || 0) > 0,
+          upToDate: true,
+          committed: false,
+          pushed: false,
+          updated: false,
+          version: this.cdp.PLUGIN_VERSION,
+          message: 'Already up to date (nothing to commit or push)',
+        };
+      }
+
+      const pushOut = await execGit(['push', remoteName, branch], repoDir, 25000, netGitCfg);
+      const nextCommit = await execGit(['rev-parse', '--short', 'HEAD'], repoDir, 5000).catch(() => prevCommit);
+      return {
+        ok: true,
+        action: 'push',
+        isGitRepo: true,
+        repoPath,
+        branch,
+        prevCommit,
+        commit: nextCommit,
+        shortHash: nextCommit,
+        dirty: false,
+        remoteName,
+        remoteUrl,
+        hasRemote: true,
+        noRemote: false,
+        ahead: 0,
+        behind: 0,
+        hasUpdates: false,
+        upToDate: true,
+        committed,
+        pushed: true,
+        updated: true,
+        version: this.cdp.PLUGIN_VERSION,
+        message: sanitizeSecretText(pushOut || `Pushed ${nextCommit} to ${remoteName}/${branch}`),
+      };
+    } catch (err) {
+      const safeErr = sanitizeSecretText(err?.message || 'git commit/push failed');
+      const curCommit = await execGit(['rev-parse', '--short', 'HEAD'], repoDir, 5000).catch(() => prevCommit);
+      return {
+        ok: false,
+        action: 'push',
+        isGitRepo: true,
+        repoPath,
+        branch,
+        commit: curCommit,
+        shortHash: curCommit,
+        remoteName,
+        remoteUrl,
+        hasRemote: true,
+        noRemote: false,
+        pushed: false,
+        error: safeErr,
+        message: safeErr,
+      };
+    }
   }
 
   _readCdpFileSig() {
