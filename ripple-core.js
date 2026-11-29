@@ -1569,6 +1569,9 @@ color = vec4(rgb * a, a);
     'cosmic-nova': 9,
     'cosmic-violet': 10,
     'cosmic-cobalt': 11,
+    'cosmic-dawn': 12,
+    'cosmic-honey': 13,
+    'cosmic-verdant': 14,
   });
 
   const HORIZON_SEMANTIC_MODES = Object.freeze({
@@ -1583,7 +1586,7 @@ color = vec4(rgb * a, a);
 
   function resolveHorizonSpectrumCode(mode) {
     if (typeof mode === 'number' && Number.isFinite(mode)) {
-      return Math.max(0, Math.min(11, Math.round(mode)));
+      return Math.max(0, Math.min(14, Math.round(mode)));
     }
     const key = String(mode || '').trim().toLowerCase();
     return Object.prototype.hasOwnProperty.call(HORIZON_SPECTRUM_MODES, key)
@@ -1616,7 +1619,7 @@ color = vec4(rgb * a, a);
       const pal = String(html.getAttribute('data-ag-cs-palette') || '').trim().toLowerCase();
       if (pal === 'cosmic') {
         const cs = String(html.getAttribute('data-ag-cosmic-style') || 'nova').trim().toLowerCase();
-        return cs === 'violet' ? 10 : cs === 'cobalt' ? 11 : 9;
+        return ({ violet: 10, cobalt: 11, dawn: 12, honey: 13, verdant: 14 })[cs] || 9;
       }
       if (pal === 'champagne') return 8;
       if (pal === 'silk') return 7;
@@ -1719,7 +1722,7 @@ vec3 blueLoop(float x){float t=fract(x)*4.,f=smoothstep(0.,1.,fract(t));vec3 ind
 vec3 prismLoop(float x){float t=fract(x)*5.,f=smoothstep(0.,1.,fract(t));return t<1.?mix(PRISM_COBALT,PRISM_IRIS,f):t<2.?mix(PRISM_IRIS,PRISM_CORAL,f):t<3.?mix(PRISM_CORAL,PRISM_AMBER,f):t<4.?mix(PRISM_AMBER,SKY_BLUE,f):mix(SKY_BLUE,PRISM_COBALT,f);}
 vec3 daylightInkLoop(float x){float t=fract(x)*5.,f=smoothstep(0.,1.,fract(t));return t<1.?mix(DAY_COBALT,DAY_IRIS,f):t<2.?mix(DAY_IRIS,DAY_CORAL,f):t<3.?mix(DAY_CORAL,DAY_AMBER,f):t<4.?mix(DAY_AMBER,DAY_CERULEAN,f):mix(DAY_CERULEAN,DAY_COBALT,f);}
 vec3 rainbowLoop(float x,float l){float t=fract(x)*6.,f=smoothstep(0.,1.,fract(t));vec3 r0=l>.5?vec3(.965,.545,.695):vec3(.984,.443,.522),r1=l>.5?vec3(.985,.695,.545):vec3(.984,.749,.141),r2=l>.5?vec3(.30,.81,.78):vec3(.204,.827,.6),r3=l>.5?vec3(.32,.66,.98):vec3(.22,.741,.973),r4=l>.5?vec3(.59,.46,.97):vec3(.659,.333,.969),r5=l>.5?vec3(.89,.53,.90):vec3(.957,.447,.714);return t<1.?mix(r0,r1,f):t<2.?mix(r1,r2,f):t<3.?mix(r2,r3,f):t<4.?mix(r3,r4,f):t<5.?mix(r4,r5,f):mix(r5,r0,f);}
-vec3 cosmic6(float s,float x,float dec){float t=clamp(x,0.,1.)*5.,f=smoothstep(0.,1.,fract(t));int i=int(min(4.,floor(t)));vec3 c0,c1,c2,c3,c4,c5;if(s<9.5){c0=mix(vec3(.055,.027,.118),vec3(.063,.039,.133),dec);c1=mix(vec3(.220,.071,.376),vec3(.243,.133,.400),dec);c2=mix(vec3(.494,.149,.729),vec3(.541,.329,.651),dec);c3=mix(vec3(.792,.259,.651),vec3(.855,.620,.682),dec);c4=mix(vec3(.439,.729,.973),vec3(.961,.816,.663),dec);c5=mix(vec3(.957,.871,1.),vec3(1.,.965,.878),dec);}else if(s<10.5){c0=mix(vec3(.039,.031,.110),vec3(.047,.039,.133),dec);c1=mix(vec3(.133,.078,.345),vec3(.180,.110,.447),dec);c2=mix(vec3(.298,.141,.659),vec3(.376,.243,.800),dec);c3=mix(vec3(.486,.227,.929),vec3(.580,.525,.980),dec);c4=mix(vec3(.612,.573,.988),vec3(.769,.800,1.),dec);c5=mix(vec3(.910,.886,1.),vec3(.949,.957,1.),dec);}else{c0=mix(vec3(.024,.055,.133),vec3(.024,.071,.141),dec);c1=mix(vec3(.055,.157,.376),vec3(.047,.220,.408),dec);c2=mix(vec3(.110,.337,.722),vec3(.055,.455,.682),dec);c3=mix(vec3(.173,.596,.910),vec3(.133,.761,.886),dec);c4=mix(vec3(.455,.839,.988),vec3(.533,.933,.973),dec);c5=mix(vec3(.894,.973,1.),vec3(.918,.996,.996),dec);}return i==0?mix(c0,c1,f):i==1?mix(c1,c2,f):i==2?mix(c2,c3,f):i==3?mix(c3,c4,f):mix(c4,c5,f);}
+vec3 cosmic6(float s,float x,float dec){float t=clamp(x,0.,1.)*5.,f=smoothstep(0.,1.,fract(t));int i=int(min(4.,floor(t)));vec3 c0,c1,c2,c3,c4,c5,dt;if(s<9.5){c0=vec3(.06,.03,.12);c1=vec3(.22,.07,.38);c2=vec3(.49,.15,.73);c3=vec3(.79,.26,.65);c4=vec3(.44,.73,.97);c5=vec3(.96,.87,1.);dt=vec3(.96,.82,.66);}else if(s<10.5){c0=vec3(.04,.03,.11);c1=vec3(.13,.08,.35);c2=vec3(.30,.14,.66);c3=vec3(.49,.23,.93);c4=vec3(.61,.57,.99);c5=vec3(.91,.89,1.);dt=vec3(.77,.80,1.);}else if(s<11.5){c0=vec3(.02,.06,.13);c1=vec3(.06,.16,.38);c2=vec3(.11,.34,.72);c3=vec3(.17,.60,.91);c4=vec3(.46,.84,.99);c5=vec3(.89,.97,1.);dt=vec3(.53,.93,.97);}else if(s<12.5){c0=vec3(.97,.88,.72);c1=vec3(.98,.76,.42);c2=vec3(.96,.57,.20);c3=vec3(.93,.37,.20);c4=vec3(.85,.22,.35);c5=vec3(.60,.16,.09);dt=vec3(.98,.78,.36);}else if(s<13.5){c0=vec3(1.,.96,.78);c1=vec3(1.,.91,.53);c2=vec3(.98,.81,.25);c3=vec3(.96,.70,.22);c4=vec3(.45,.68,.97);c5=vec3(.23,.51,.96);dt=vec3(.98,.75,.38);}else{c0=vec3(.85,.94,.86);c1=vec3(.66,.88,.70);c2=vec3(.36,.78,.53);c3=vec3(.14,.65,.48);c4=vec3(.60,.82,.27);c5=vec3(.06,.46,.34);dt=vec3(.88,.82,.28);}vec3 r=i==0?mix(c0,c1,f):i==1?mix(c1,c2,f):i==2?mix(c2,c3,f):i==3?mix(c3,c4,f):mix(c4,c5,f);return mix(r,dt,dec*smoothstep(.22,.92,x)*.58);}
 vec3 cosmicLoop(float s,float x){return cosmic6(s,x,0.);}
 vec3 spectrumBaseDark(float s,float ph){float w=.5+.5*sin(ph*6.2831853);return s>8.5?cosmicLoop(s,w*.88+.08):s>7.5?mix(vec3(.549,.353,.169),vec3(.847,.675,.447),w):s>6.5?mix(vec3(.192,.361,.922),vec3(.22,.741,.973),w):s>5.5?rainbowLoop(ph,0.):s>4.5?mix(MONO_DARK_LO,MONO_DARK_HI,w):s>3.5?mix(vec3(.82,.545,.2),SEM_AMBER_D,w):s>2.5?mix(vec3(.44,.36,.82),PRISM_IRIS,w):s>1.5?blueLoop(ph):s>.5?mix(WARM_DARK_A,WARM_DARK_B,.35+.65*w):blueLoop(ph);}
 vec3 spectrumPrismDark(float s,float ph){float w=.5+.5*sin(ph*6.2831853+1.1);return s>8.5?cosmicLoop(s,.25+w*.75):s>7.5?mix(vec3(.847,.675,.447),vec3(.957,.871,.753),w):s>6.5?mix(vec3(.545,.361,.965),vec3(.729,.902,.992),w):s>5.5?rainbowLoop(ph+.16,0.):s>4.5?mix(MONO_DARK_LO,MONO_DARK_HI,w):s>3.5?mix(SEM_AMBER_D,WARM_DARK_C,w):s>2.5?mix(PRISM_IRIS,vec3(.71,.56,.96),w):s>1.5?mix(PRISM_COBALT,SKY_BLUE,w):s>.5?mix(WARM_DARK_B,WARM_DARK_C,w):prismLoop(ph);}
@@ -1730,7 +1733,9 @@ if (sem < 1.5) {
 if (uSpectrum > 8.5) {
 return uSpectrum < 9.5 ? mix(vec3(.69,.416,.96), vec3(.961,.816,.663), w)
   : uSpectrum < 10.5 ? mix(vec3(.486,.227,.929), vec3(.77,.80,1.), w)
-  : mix(vec3(.008,.518,.78), vec3(.533,.933,.973), w);
+  : uSpectrum < 11.5 ? mix(vec3(.008,.518,.78), vec3(.533,.933,.973), w)
+  : uSpectrum < 13.5 ? mix(vec3(.85,.46,.08), vec3(.98,.80,.28), w)
+  : mix(vec3(.06,.54,.34), vec3(.65,.84,.22), w);
 }
 if (uSpectrum > 5.5 && uSpectrum < 6.5) return dark > 0.5 ? mix(vec3(.957,.447,.714),vec3(.506,.549,.973),w) : mix(vec3(.925,.282,.6),vec3(.486,.227,.929),w);
 return dark > 0.5
@@ -1759,7 +1764,7 @@ vec2 pCell = floor(pxRaw / ps);
 float b4 = bayer4(pCell);
 vec2 px = mix(pxRaw, (pCell + 0.5) * ps, isPxR);
 vec2 uv = mix(gl_FragCoord.xy / max(uRes, vec2(1.0)), px / max(res, vec2(1.0)), isPxR);
-if(isCos>.5){float t=uTime,dprC=max(uDpr,1.),psD=max(2.,floor(ps*dprC+.5)),mW=step(7.5,psD)+1.,ct=(psD-mW)*.5;vec2 pC=floor(gl_FragCoord.xy/psD),ci=gl_FragCoord.xy-pC*psD,uvC=((pC+.5)*psD)/max(uRes,vec2(1.));float b4c=bayer4(pC),id=step(ci.x,psD-mW)*step(ci.y,psD-mW),si=floor(uSpectrum>0.?uSemantic+.001:0.),sw=si>.5?clamp(1.-(uSemantic-si)/.98,0.,1.):0.,decW=(si>.5&&si<1.5)?sw:0.,v=0.,st=0.,wvHit=0.,sh=hash(pC*1.37+7.1),pin=step(max(abs(ci.x-ct),abs(ci.y-ct)),.85*dprC),ca=uOptB.y,asp=uRes.x/max(uRes.y,1.);if(uReach>.72){float sp=.15+uvC.x*.70+.095*sin(uvC.x*4.2+t*.22),d=abs(uvC.y-sp),nn=fbm(vec2(uvC.x*4.5+t*.12,uvC.y*3.4-t*.08)),nf=noise(vec2(uvC.x*9.5-t*.14,uvC.y*7.2+t*.10)),body=exp(-pow(d/(.19+nn*.12),1.95))*(.42+nn*.68),core=exp(-pow(abs(d+(nn-.5)*.06)/.072,2.))*(.38+nf*.42),rift=exp(-pow(abs(d-.046)/.038,2.))*.26;v=max(0.,body+core-rift)*mix(.68,1.08,uIntensity);if(ca>=0.&&ca<1.26){float cp=clamp(ca/1.25,0.,1.),cE=smoothstep(0.,.045,cp)*pow(1.-cp,1.32),rad=.02+.54*(1.-pow(1.-cp,2.35));vec2 dd=vec2((uvC.x-uOptB.x)*asp,uvC.y-uOptA.y);float rD=length(dd),r1=exp(-pow((rD-rad)/(.046+.036*cp),2.)),r2=exp(-pow((rD-rad*.62)/(.032+.024*cp),2.))*.62,wk=smoothstep(rad+.022,rad-.022,rD)*exp(-max(0.,rad-rD)/(.12+.08*cp))*.24,f0=exp(-rD*rD*300.)*(1.-smoothstep(0.,.32,cp))*1.08,crx=(exp(-abs(dd.x)*74.)*exp(-abs(dd.y)*12.)+exp(-abs(dd.y)*74.)*exp(-abs(dd.x)*12.))*(1.-smoothstep(0.,.38,cp))*.80;wvHit=(r1*1.10+r2+wk+f0+crx)*cE;v+=wvHit;}if(uSurge>.001){float rD=length(vec2((uvC.x-uOptB.x)*asp,uvC.y-.38)),rk=(rD-uSurge*.62)/.075;v+=exp(-rk*rk)*sin(clamp(uSurge,0.,1.)*3.14159)*.48;}v/=(1.+v*.26);float crs=step(.9994,sh)*(step(abs(ci.y-ct),.65*dprC)*step(abs(ci.x-ct),psD*.48)+step(abs(ci.x-ct),.65*dprC)*step(abs(ci.y-ct),psD*.48));st=clamp(step(.9982,sh)*pin+crs,0.,1.)*(.42+.58*(.5+.5*sin(t*(1.1+fract(sh*19.)*1.4)+sh*41.)))*uPresence;}else{float yH=uvC.y/.34;bool hasClk=ca>=0.&&ca<1.26;if(yH>1.08&&!hasClk){outColor=vec4(0.);return;}float rH=max(.76,min(1.,uReach*1.95)),hy=0.,tfH=0.;if(yH<1.08){hy=clamp(1.-yH/rH,0.,1.);float wv=sin(uvC.x*5.2+t*.68)*.14+cos(uvC.x*9.5-t*.45)*.08,nn=fbm(vec2(uvC.x*5.2+t*.22,yH*2.4-t*.12)),en=mix(.96,1.48,clamp(uIntensity,0.,1.)),cr=exp(-pow((yH-(.14+wv*.14))/.14,2.))*.24;tfH=1.-smoothstep(.56,1.06,yH);v=(pow(max(0.,hy+wv*.30),1.32)*(.50+nn*.66)+cr)*en*tfH;}if(hasClk){float cp=clamp(ca/1.25,0.,1.),rad=.018+.44*(1.-pow(1.-cp,2.28));vec2 dd=vec2((uvC.x-uOptB.x)*asp,uvC.y-uOptA.y);float rD=length(dd);if(yH>=1.08&&rD>rad+.18&&rD>.16){outColor=vec4(0.);return;}float cE=smoothstep(0.,.045,cp)*pow(1.-cp,1.30),r1=exp(-pow((rD-rad)/(.042+.032*cp),2.)),r2=exp(-pow((rD-rad*.60)/(.028+.020*cp),2.))*.58,wk=smoothstep(rad+.018,rad-.018,rD)*exp(-max(0.,rad-rD)/(.09+.06*cp))*.18,f0=exp(-rD*rD*280.)*(1.-smoothstep(0.,.34,cp))*.95,crx=(exp(-abs(dd.x)*68.)*exp(-abs(dd.y)*14.)+exp(-abs(dd.y)*68.)*exp(-abs(dd.x)*14.))*(1.-smoothstep(0.,.36,cp))*.68,gY=mix(1.,.74,smoothstep(.22,.56,uvC.y));wvHit=(r1*1.05+r2+wk+f0+crx)*cE*gY;v+=wvHit;}if(uSurge>.001&&yH<1.08){float sp=clamp(uSurge,0.,1.),env=sin(sp*3.14159)*(1.-.28*sp),rx=(abs(uvC.x-uOptB.x)-sp*.48)/.14,ry=(yH-sp*.55)/.26;v+=exp(-rx*rx)*exp(-ry*ry)*env*.54*tfH;}v/=(1.+v*.24);st=tfH>.001?step(.9988,sh)*pin*smoothstep(.06,.45,hy)*tfH*(.45+.55*(.5+.5*sin(t*(1.2+fract(sh*17.)*1.5)+sh*37.)))*uPresence:0.;}float vs=step(.048,v)*mix(step(b4c,v*4.1),1.,step(.24,v))*id,na=clamp(v*.94*uPresence,0.,.94)*vs,colT=clamp((uReach>.72?(pow(v,.94)+.07*sin(uvC.x*3.4+t*.32)):(pow(v,.82)+.15*(.5+.5*sin(uvC.x*4.2+t*.36))))+min(.32,wvHit*.42),0.,.98);vec3 nc=cosmic6(uSpectrum,colT,decW);if(si>1.5)nc=sm(nc,1.,uvC.x*.9+t*.12,si,sw);vec3 sc=uSpectrum<9.5?vec3(.96,.86,1.):uSpectrum<10.5?vec3(.87,.84,1.):vec3(.8,.95,1.);float oa=clamp(na+st*(1.-na),0.,1.);outColor=clamp(vec4(nc*na*(1.-st)+sc*st,oa),0.,1.);return;}
+if(isCos>.5){float t=uTime,dc=max(uDpr,1.),pd=max(2.,floor(ps*dc+.5)),mw=step(7.5,pd)+1.,ct=(pd-mw)*.5,us=uSpectrum,il=step(11.5,us),ih=step(12.5,us)*step(us,13.5),iv=step(13.5,us),hs=0.;vec2 pc=floor(gl_FragCoord.xy/pd),ci=gl_FragCoord.xy-pc*pd,u=((pc+.5)*pd)/max(uRes,vec2(1.));float b4c=bayer4(pc),id=ih>.5?(1.-smoothstep(ct-.65*dc,ct+.15*dc,length(ci-ct))):step(ci.x,pd-mw)*step(ci.y,pd-mw),si=floor(us>0.?uSemantic+.001:0.),sw=si>.5?clamp(1.-(uSemantic-si)/.98,0.,1.):0.,dw=(si>.5&&si<1.5)?sw:0.,v=0.,st=0.,wh=0.,sh=hash(pc*1.37+7.1),pin=step(max(abs(ci.x-ct),abs(ci.y-ct)),.85*dc),ca=uOptB.y,asp=uRes.x/max(uRes.y,1.),yH=u.y/(il>.5?.40:.34),hy=0.,tf=0.;bool hm=uReach>.72,hasClk=ca>=0.&&ca<1.26;if(hm){if(ih>.5){float nn=fbm(vec2(u.x*3.1+t*.07,u.y*3.1-t*.05));vec2 q1=(u-vec2(.24,.78))*vec2(1.15,1.65),q2=(u-vec2(.76,.24))*vec2(1.05,1.55),q3=(u-vec2(.52,.14))*vec2(1.3,2.1);float b1=exp(-dot(q1,q1)*5.2)*(.58+nn*.56),b2=exp(-dot(q2,q2)*4.4)*(.62+nn*.54),b3=exp(-dot(q3,q3)*6.)*(.48+nn*.44);v=(b1+b2+b3)*mix(.66,1.02,uIntensity);hs=(b1>b2?.14:-.05)+.08*sin(u.x*5.+t*.4);}else if(iv>.5){float s1=abs(u.x*.82+u.y*.58-(.76+.06*sin(u.y*4.5+t*.22))),s2=abs(u.x*.74+u.y*.68-(1.16+.05*cos(u.x*5.-t*.18))),nn=fbm(vec2(u.x*5.4+t*.09,u.y*4.6-t*.06)),dp=noise(vec2(u.x*11.-t*.14,u.y*9.5+t*.1));v=(exp(-pow(s1/(.18+nn*.09),2.))*(.46+dp*.64)+exp(-pow(s2/(.16+nn*.08),2.))*(.42+nn*.58)+exp(-pow(u.y/.28,2.))*(.28+nn*.36))*mix(.68,1.04,uIntensity);hs=(dp-.45)*.28;}else{float sp=.15+u.x*.70+.095*sin(u.x*4.2+t*.22),d=abs(u.y-sp),nn=fbm(vec2(u.x*4.5+t*.12,u.y*3.4-t*.08)),nf=noise(vec2(u.x*9.5-t*.14,u.y*7.2+t*.10)),body=exp(-pow(d/(.19+nn*.12),1.95))*(.42+nn*.68),core=exp(-pow(abs(d+(nn-.5)*.06)/.072,2.))*(.38+nf*.42),rift=exp(-pow(abs(d-.046)/.038,2.))*.26;v=max(0.,body+core-rift)*mix(.68,1.08,uIntensity);}if(uSurge>.001){float rd=length(vec2((u.x-uOptB.x)*asp,u.y-.38)),rk=(rd-uSurge*.62)/.075;v+=exp(-rk*rk)*sin(clamp(uSurge,0.,1.)*3.14159)*.48;}float crs=step(.9994,sh)*(step(abs(ci.y-ct),.65*dc)*step(abs(ci.x-ct),pd*.48)+step(abs(ci.x-ct),.65*dc)*step(abs(ci.y-ct),pd*.48));st=clamp(step(.9982,sh)*pin+crs,0.,1.)*(.42+.58*(.5+.5*sin(t*(1.1+fract(sh*19.)*1.4)+sh*41.)))*uPresence;}else{if(yH>1.08&&!hasClk){outColor=vec4(0.);return;}float rh=max(.76,min(1.,uReach*1.95));if(yH<1.08){hy=clamp(1.-yH/rh,0.,1.);float wv=ih>.5?(abs(sin(u.x*7.2+t*.35))*.18+cos(u.x*3.6-t*.28)*.09):(sin(u.x*5.2+t*.68)*.14+cos(u.x*9.5-t*.45)*.08),nn=fbm(vec2(u.x*5.2+t*.22,yH*2.4-t*.12)),dp=iv>.5?noise(vec2(u.x*12.-t*.22,yH*5.)):.5,en=mix(.96,1.48,clamp(uIntensity,0.,1.)),cr=exp(-pow((yH-(.14+wv*.14))/.14,2.))*.24;tf=1.-smoothstep(.56,1.06,yH);v=(pow(max(0.,hy+wv*.30),1.32)*(.50+nn*.66+(iv>.5?(dp-.5)*.38:0.))+cr)*en*tf;if(ih>.5)hs=.16*sin(u.x*6.+t*.45);else if(iv>.5)hs=(dp-.48)*.30;}if(uSurge>.001&&yH<1.08){float sp=clamp(uSurge,0.,1.),env=sin(sp*3.14159)*(1.-.28*sp),rx=(abs(u.x-uOptB.x)-sp*.48)/.14,ry=(yH-sp*.55)/.26;v+=exp(-rx*rx)*exp(-ry*ry)*env*.54*tf;}st=tf>.001?step(.9988,sh)*pin*smoothstep(.06,.45,hy)*tf*(.45+.55*(.5+.5*sin(t*(1.2+fract(sh*17.)*1.5)+sh*37.)))*uPresence:0.;}if(hasClk){float cp=clamp(ca/1.25,0.,1.),rad=hm?.02+.54*(1.-pow(1.-cp,2.35)):.018+.44*(1.-pow(1.-cp,2.28));vec2 dd=vec2((u.x-uOptB.x)*asp,u.y-uOptA.y);float rd=length(dd);if(!hm&&yH>=1.08&&rd>rad+.18&&rd>.16){outColor=vec4(0.);return;}float ce=smoothstep(0.,.045,cp)*pow(1.-cp,1.31),r1=exp(-pow((rd-rad)/(.044+.034*cp),2.)),r2=exp(-pow((rd-rad*.61)/(.030+.022*cp),2.))*.60,wk=smoothstep(rad+.02,rad-.02,rd)*exp(-max(0.,rad-rd)/(.10+.07*cp))*.21,f0=exp(-rd*rd*290.)*(1.-smoothstep(0.,.33,cp))*1.02,crx=(exp(-abs(dd.x)*70.)*exp(-abs(dd.y)*13.)+exp(-abs(dd.y)*70.)*exp(-abs(dd.x)*13.))*(1.-smoothstep(0.,.37,cp))*.74,gy=hm?1.:mix(1.,.74,smoothstep(.22,.56,u.y));wh=(r1*1.08+r2+wk+f0+crx)*ce*gy;v+=wh;}v/=(1.+v*(hm?.26:.24));float vs=step(.048,v)*mix(step(b4c,v*4.1),1.,step(.24,v))*id,ac=mix(.94,ih>.5?.74:.84,il),na=clamp(v*ac*uPresence,0.,ac)*vs,ct2=clamp((hm?(pow(v,.94)+.07*sin(u.x*3.4+t*.32)):(pow(v,.82)+.15*(.5+.5*sin(u.x*4.2+t*.36))))+hs+min(.32,wh*.42),0.,.98);vec3 nc=cosmic6(us,ct2,dw);if(si>1.5)nc=sm(nc,1.-il,u.x*.9+t*.12,si,sw);vec3 sc=us<9.5?vec3(.96,.86,1.):us<10.5?vec3(.87,.84,1.):us<11.5?vec3(.8,.95,1.):us<12.5?vec3(.76,.25,.05):us<13.5?vec3(.15,.39,.92):vec3(.06,.54,.34);st*=mix(1.,.74,il);float oa=clamp(na+st*(1.-na),0.,1.);outColor=clamp(vec4(nc*na*(1.-st)+sc*st,oa),0.,1.);return;}
 if(isOpt>.5){
 float H=min(res.y,340.),y01=pxRaw.y/max(H,1.);
 if(y01>1.08){outColor=vec4(0.);return;}
@@ -2022,94 +2027,52 @@ outColor = clamp(vec4(premulRgb, outAlpha), 0.0, 1.0);
       },
     };
   }
+  const COSMIC_HEX_2D = [
+    '0e071e3812607e26baca42a670baf8f4deff',
+    '0a081c2214584c24a87c3aed9c92fce8e2ff',
+    '060e220e28601c56b82c98e874d6fce4f8ff',
+    'f8e0b8fac26cf69234ec5e34da38589a2a16',
+    'fef5c6fee886face40f4b23874aef83b82f6',
+    'daf0dca8e0b25cc68824a67a9ad0440f7656',
+  ];
+  const COSMIC_DEC_2D = [0xf5d0a9, 0xc4ccff, 0x88eef8, 0xfac75c, 0xfabf60, 0xe0d148];
   function sampleHorizonTone2D(spectrumCode, semanticCode, dark, phase, out) {
     const w = 0.5 + 0.5 * Math.sin(phase * TAU);
+    const set = (r, g, b) => ((out[0] = r), (out[1] = g), (out[2] = b), out);
     if (spectrumCode >= 9 && semanticCode <= 1) {
-      const dec = semanticCode === 1;
-      const st = spectrumCode === 9
-        ? (dec ? [[16, 10, 34], [62, 34, 102], [138, 84, 166], [218, 158, 174], [245, 208, 169], [255, 246, 224]]
-          : [[14, 7, 30], [56, 18, 96], [126, 38, 186], [202, 66, 166], [112, 186, 248], [244, 222, 255]])
-        : spectrumCode === 10
-        ? (dec ? [[12, 10, 34], [46, 28, 114], [96, 62, 204], [148, 134, 250], [196, 204, 255], [242, 244, 255]]
-          : [[10, 8, 28], [34, 20, 88], [76, 36, 168], [124, 58, 237], [156, 146, 252], [232, 226, 255]])
-        : (dec ? [[6, 18, 36], [12, 56, 104], [14, 116, 174], [34, 194, 226], [136, 238, 248], [234, 254, 255]]
-          : [[6, 14, 34], [14, 40, 96], [28, 86, 184], [44, 152, 232], [116, 214, 252], [228, 248, 255]]);
+      const ci = Math.min(5, Math.max(0, spectrumCode - 9));
+      const hx = COSMIC_HEX_2D[ci];
       const t = Math.max(0, Math.min(1, phase)) * 5;
       const idx = Math.min(4, Math.floor(t)), f = smooth(t - idx);
-      out[0] = st[idx][0] + (st[idx + 1][0] - st[idx][0]) * f;
-      out[1] = st[idx][1] + (st[idx + 1][1] - st[idx][1]) * f;
-      out[2] = st[idx][2] + (st[idx + 1][2] - st[idx][2]) * f;
+      const a = parseInt(hx.slice(idx * 6, idx * 6 + 6), 16);
+      const b = parseInt(hx.slice((idx + 1) * 6, (idx + 1) * 6 + 6), 16);
+      out[0] = ((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * f;
+      out[1] = ((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * f;
+      out[2] = (a & 255) + ((b & 255) - (a & 255)) * f;
+      if (semanticCode === 1) {
+        const d = COSMIC_DEC_2D[ci], k = Math.max(0, Math.min(1, (phase - 0.2) / 0.7)) * 0.55;
+        out[0] += (((d >> 16) & 255) - out[0]) * k;
+        out[1] += (((d >> 8) & 255) - out[1]) * k;
+        out[2] += ((d & 255) - out[2]) * k;
+      }
       return out;
     }
     if (semanticCode >= 1) {
       if (semanticCode === 1) {
-        if (spectrumCode === 6) {
-          out[0] = dark ? 244 - 115 * w : 236 - 112 * w;
-          out[1] = dark ? 114 + 26 * w : 72 - 14 * w;
-          out[2] = dark ? 182 + 66 * w : 153 + 84 * w;
-          return out;
-        }
-        out[0] = dark ? 242 + 8 * w : 217 - 37 * w;
-        out[1] = dark ? 184 + 28 * w : 119 - 36 * w;
-        out[2] = dark ? 75 + 47 * w : 6 + 3 * w;
-        return out;
+        if (spectrumCode === 6) return set(dark ? 244 - 115 * w : 236 - 112 * w, dark ? 114 + 26 * w : 72 - 14 * w, dark ? 182 + 66 * w : 153 + 84 * w);
+        return set(dark ? 242 + 8 * w : 217 - 37 * w, dark ? 184 + 28 * w : 119 - 36 * w, dark ? 75 + 47 * w : 6 + 3 * w);
       }
-      if (semanticCode === 2) {
-        out[0] = dark ? 217 - 41 * w : 220 - 62 * w;
-        out[1] = dark ? 88 - 28 * w : 38 - 10 * w;
-        out[2] = dark ? 93 - 25 * w : 38 - 8 * w;
-        return out;
-      }
-      out[0] = dark ? 80 + 12 * w : 5 - 3 * w;
-      out[1] = dark ? 190 + 8 * w : 150 - 18 * w;
-      out[2] = dark ? 147 + 105 * w : 105 + 94 * w;
-      return out;
+      if (semanticCode === 2) return set(dark ? 217 - 41 * w : 220 - 62 * w, dark ? 88 - 28 * w : 38 - 10 * w, dark ? 93 - 25 * w : 38 - 8 * w);
+      return set(dark ? 80 + 12 * w : 5 - 3 * w, dark ? 190 + 8 * w : 150 - 18 * w, dark ? 147 + 105 * w : 105 + 94 * w);
     }
-    if (spectrumCode === 8) {
-      out[0] = dark ? 140 + 76 * w : 180 - 40 * w;
-      out[1] = dark ? 90 + 82 * w : 129 - 39 * w;
-      out[2] = dark ? 43 + 71 * w : 69 - 26 * w;
-      return out;
-    }
-    if (spectrumCode === 7) {
-      out[0] = 49 + 7 * w;
-      out[1] = 92 + 97 * w;
-      out[2] = 235 + 13 * w;
-      return out;
-    }
-    if (spectrumCode === 6) {
-      return spectrumRgb(phase, out, dark, 6);
-    }
-    if (spectrumCode === 5) {
-      out[0] = dark ? 158 + 58 * w : 68 + 38 * w;
-      out[1] = dark ? 168 + 56 * w : 81 + 40 * w;
-      out[2] = dark ? 185 + 52 * w : 102 + 43 * w;
-      return out;
-    }
-    if (spectrumCode === 4) {
-      out[0] = dark ? 209 + 33 * w : 217 - 37 * w;
-      out[1] = dark ? 139 + 45 * w : 119 - 36 * w;
-      out[2] = dark ? 51 + 24 * w : 6 + 3 * w;
-      return out;
-    }
-    if (spectrumCode === 3) {
-      out[0] = dark ? 112 + 69 * w : 124 - 45 * w;
-      out[1] = dark ? 92 + 51 * w : 58 + 12 * w;
-      out[2] = dark ? 209 + 36 * w : 237 - 8 * w;
-      return out;
-    }
-    if (spectrumCode === 2) {
-      out[0] = dark ? 49 + 43 * w : 37 - 35 * w;
-      out[1] = dark ? 134 + 64 * w : 99 + 33 * w;
-      out[2] = dark ? 255 - 3 * w : 235 - 36 * w;
-      return out;
-    }
-    if (spectrumCode === 1) {
-      out[0] = dark ? 168 + 64 * w : 194 - 28 * w;
-      out[1] = dark ? 86 + 72 * w : 89 + 16 * w;
-      out[2] = dark ? 58 + 35 * w : 52 - 22 * w;
-      return out;
-    }
+    if (spectrumCode === 8) return set(dark ? 140 + 76 * w : 180 - 40 * w, dark ? 90 + 82 * w : 129 - 39 * w, dark ? 43 + 71 * w : 69 - 26 * w);
+    if (spectrumCode === 7) return set(49 + 7 * w, 92 + 97 * w, 235 + 13 * w);
+    if (spectrumCode === 6) return spectrumRgb(phase, out, dark, 6);
+    if (spectrumCode === 5) return set(dark ? 158 + 58 * w : 68 + 38 * w, dark ? 168 + 56 * w : 81 + 40 * w, dark ? 185 + 52 * w : 102 + 43 * w);
+    if (spectrumCode === 4) return set(dark ? 209 + 33 * w : 217 - 37 * w, dark ? 139 + 45 * w : 119 - 36 * w, dark ? 51 + 24 * w : 6 + 3 * w);
+    if (spectrumCode === 3) return set(dark ? 112 + 69 * w : 124 - 45 * w, dark ? 92 + 51 * w : 58 + 12 * w, dark ? 209 + 36 * w : 237 - 8 * w);
+    if (spectrumCode === 2) return set(dark ? 49 + 43 * w : 37 - 35 * w, dark ? 134 + 64 * w : 99 + 33 * w, dark ? 255 - 3 * w : 235 - 36 * w);
+    if (spectrumCode === 1) return set(dark ? 168 + 64 * w : 194 - 28 * w, dark ? 86 + 72 * w : 89 + 16 * w, dark ? 58 + 35 * w : 52 - 22 * w);
     return horizonPrismRgb(phase, out, dark);
   }
   function bayer4D(cx, cy) {
@@ -2149,336 +2112,200 @@ outColor = clamp(vec4(premulRgb, outAlpha), 0.0, 1.0);
         if (!w || !h) return;
         ensureImage(w, h);
         pixels.fill(0);
-        const rEff = Math.max(0.01, reach);
-        const stretchScale = 1 + 0.08 * (speed - 1);
-        const surgeUp = Math.max(0, surge);
-        const effPrism = spectrumCode === 5 ? prism * 0.28 : prism;
-        const hasPrism = effPrism > 0.0001;
-        const hasSurge = Math.abs(surge) > 0.0001;
-        const customMode = spectrumCode > 0 || semanticCode > 0;
-        const cssW = w / Math.max(0.5, dpr);
-        const cssH = h / Math.max(0.5, dpr);
-        const effPresL = dark ? presence : Math.pow(Math.max(0, Math.min(1, presence)), 0.68);
-        const washGainL = dark ? 1 : (1.08 + 0.32 * Math.max(0, Math.min(1, intensity)));
-        const darkBreathMod = dark ? (0.68 + 0.56 * Math.max(0, Math.min(1, intensity))) : 1;
+        const M = Math, E = M.exp, S = M.sin, C = M.cos, P = M.pow, N = valueNoise, t = timeSec;
+        const c8 = (v) => M.round(M.min(255, M.max(0, v))) & 255;
+        const pkC = (r, g, b, a) => (LITTLE_ENDIAN ? ((a << 24) | (b << 16) | (g << 8) | r) : ((r << 24) | (g << 16) | (b << 8) | a)) >>> 0;
+        const rEff = M.max(0.01, reach), sSc = 1 + 0.08 * (speed - 1), sUp = M.max(0, surge);
+        const ePr = spectrumCode === 5 ? prism * 0.28 : prism, hPr = ePr > 0.0001, hSg = M.abs(surge) > 0.0001, cMd = spectrumCode > 0 || semanticCode > 0;
+        const cssW = w / M.max(0.5, dpr), cssH = h / M.max(0.5, dpr);
+        const ePL = dark ? presence : P(M.max(0, M.min(1, presence)), 0.68);
+        const wGL = dark ? 1 : (1.08 + 0.32 * M.max(0, M.min(1, intensity)));
+        const dBM = dark ? (0.68 + 0.56 * M.max(0, M.min(1, intensity))) : 1;
         if ((spectrumCode === 6 || spectrumCode >= 9) && pixelSize > 0) {
-          const block = Math.max(1, Math.round(pixelSize * Math.max(0.5, dpr)));
-          const dotSpan = Math.max(1, block - 1);
+          const block = M.max(1, M.round(pixelSize * M.max(0.5, dpr)));
           if (spectrumCode >= 9) {
-            const blockC = Math.max(2, Math.round(pixelSize * Math.max(1, dpr)));
-            const dotSpanC = Math.max(1, blockC - (blockC >= 8 ? 2 : 1));
-            const fullMode = rEff > 0.72;
-            const rH = Math.max(0.76, Math.min(1, rEff * 1.95));
-            const en = 0.96 + 0.52 * Math.max(0, Math.min(1, intensity));
-            const clkX = optVec ? optVec[2] : 0.5;
-            const clkY = optVec ? optVec[1] : (fullMode ? 0.42 : 0.24);
-            const clkA = optVec ? optVec[3] : -1;
-            const hasClk = clkA >= 0 && clkA < 1.26;
-            const cp = hasClk ? Math.max(0, Math.min(1, clkA / 1.25)) : 0;
-            const cEnv = hasClk ? smooth(cp / 0.055) * Math.pow(1 - cp, fullMode ? 1.32 : 1.30) : 0;
-            const asp = w / Math.max(1, h);
-            const rad = fullMode ? (0.02 + 0.54 * (1 - Math.pow(1 - cp, 2.35))) : (0.018 + 0.44 * (1 - Math.pow(1 - cp, 2.28)));
-            const w1 = fullMode ? (0.046 + 0.036 * cp) : (0.042 + 0.032 * cp);
-            const w2 = fullMode ? (0.032 + 0.024 * cp) : (0.028 + 0.020 * cp);
-            const fFade = hasClk ? (1 - smooth(cp / 0.34)) : 0;
-            for (let py = 0, cy = 0; py < h; py += blockC, cy++) {
-              const uvY = 1 - Math.min(h - 0.5, py + blockC * 0.5) / h;
-              const yH = uvY / 0.34;
-              const tfH = fullMode ? 1 : 1 - smooth((yH - 0.56) / 0.50);
-              if (!fullMode && tfH <= 0.002 && !hasClk) continue;
-              const gY = fullMode ? 1 : (1 - 0.26 * smooth((uvY - 0.22) / 0.34));
-              for (let px = 0, cx = 0; px < w; px += blockC, cx++) {
-                const uvX = Math.min(w - 0.5, px + blockC * 0.5) / w;
-                let v = 0;
-                let wvHit = 0;
-                if (fullMode) {
-                  const d = Math.abs(uvY - (0.15 + uvX * 0.70 + 0.095 * Math.sin(uvX * 4.2 + timeSec * 0.22)));
-                  const nn = valueNoise(uvX * 4.5 + timeSec * 0.12, uvY * 3.4 - timeSec * 0.08);
-                  const nf = valueNoise(uvX * 9.5 - timeSec * 0.14, uvY * 7.2 + timeSec * 0.10);
-                  const body = Math.exp(-Math.pow(d / (0.19 + nn * 0.12), 1.95)) * (0.42 + nn * 0.68);
-                  const core = Math.exp(-Math.pow((d + (nn - 0.5) * 0.06) / 0.072, 2)) * (0.38 + nf * 0.42);
-                  const rift = Math.exp(-Math.pow((d - 0.046) / 0.038, 2)) * 0.26;
-                  v = Math.max(0, body + core - rift) * (0.68 + 0.40 * intensity);
-                  if (hasClk) {
-                    const dx = (uvX - clkX) * asp, dy = uvY - clkY, rD = Math.hypot(dx, dy);
-                    const r1 = Math.exp(-Math.pow((rD - rad) / w1, 2));
-                    const r2 = Math.exp(-Math.pow((rD - rad * 0.62) / w2, 2)) * 0.62;
-                    const f0 = Math.exp(-rD * rD * 300) * fFade * 1.05;
-                    wvHit = (r1 * 1.05 + r2 + f0) * cEnv;
-                    v += wvHit;
+            const bC = M.max(2, M.round(pixelSize * M.max(1, dpr))), dS = M.max(1, bC - (bC >= 8 ? 2 : 1));
+            const fm = rEff > 0.72, iL = spectrumCode >= 12, iH = spectrumCode === 13, iV = spectrumCode === 14;
+            const aC = iL ? (iH ? 0.74 : 0.84) : 0.94, rH = M.max(0.76, M.min(1, rEff * 1.95)), en = 0.96 + 0.52 * M.max(0, M.min(1, intensity));
+            const cX = optVec ? optVec[2] : 0.5, cY = optVec ? optVec[1] : (fm ? 0.42 : 0.24), cA = optVec ? optVec[3] : -1;
+            const hC = cA >= 0 && cA < 1.26, cp = hC ? M.max(0, M.min(1, cA / 1.25)) : 0;
+            const cE = hC ? smooth(cp / 0.055) * P(1 - cp, fm ? 1.32 : 1.3) : 0, ap = w / M.max(1, h);
+            const rd = fm ? (0.02 + 0.54 * (1 - P(1 - cp, 2.35))) : (0.018 + 0.44 * (1 - P(1 - cp, 2.28)));
+            const w1 = fm ? (0.046 + 0.036 * cp) : (0.042 + 0.032 * cp), w2 = fm ? (0.032 + 0.024 * cp) : (0.028 + 0.02 * cp);
+            const fF = hC ? (1 - smooth(cp / 0.34)) : 0, rDot = iH && dS >= 3;
+            for (let py = 0, cy = 0; py < h; py += bC, cy++) {
+              const uY = 1 - M.min(h - 0.5, py + bC * 0.5) / h, yH = uY / (iL ? 0.4 : 0.34);
+              const tf = fm ? 1 : 1 - smooth((yH - 0.56) / 0.5);
+              if (!fm && tf <= 0.002 && !hC) continue;
+              const gY = fm ? 1 : (1 - 0.26 * smooth((uY - 0.22) / 0.34));
+              for (let px = 0, cx = 0; px < w; px += bC, cx++) {
+                const uX = M.min(w - 0.5, px + bC * 0.5) / w;
+                let v = 0, wh = 0, hs = 0;
+                if (fm) {
+                  if (iH) {
+                    const nn = N(uX * 3.1 + t * 0.07, uY * 3.1 - t * 0.05);
+                    const q1x = (uX - 0.24) * 1.15, q1y = (uY - 0.78) * 1.65, q2x = (uX - 0.76) * 1.05, q2y = (uY - 0.24) * 1.55, q3x = (uX - 0.52) * 1.3, q3y = (uY - 0.14) * 2.1;
+                    const b1 = E(-(q1x * q1x + q1y * q1y) * 5.2) * (0.58 + nn * 0.56), b2 = E(-(q2x * q2x + q2y * q2y) * 4.4) * (0.62 + nn * 0.54);
+                    v = (b1 + b2 + E(-(q3x * q3x + q3y * q3y) * 6) * (0.48 + nn * 0.44)) * (0.66 + 0.36 * intensity);
+                    hs = (b1 > b2 ? 0.14 : -0.05) + 0.08 * S(uX * 5 + t * 0.4);
+                  } else if (iV) {
+                    const s1 = M.abs(uX * 0.82 + uY * 0.58 - (0.76 + 0.06 * S(uY * 4.5 + t * 0.22))), s2 = M.abs(uX * 0.74 + uY * 0.68 - (1.16 + 0.05 * C(uX * 5 - t * 0.18)));
+                    const nn = N(uX * 5.4 + t * 0.09, uY * 4.6 - t * 0.06), dp = N(uX * 11 - t * 0.14, uY * 9.5 + t * 0.1);
+                    v = (E(-P(s1 / (0.18 + nn * 0.09), 2)) * (0.46 + dp * 0.64) + E(-P(s2 / (0.16 + nn * 0.08), 2)) * (0.42 + nn * 0.58) + E(-P(uY / 0.28, 2)) * (0.28 + nn * 0.36)) * (0.68 + 0.36 * intensity);
+                    hs = (dp - 0.45) * 0.28;
+                  } else {
+                    const d = M.abs(uY - (0.15 + uX * 0.7 + 0.095 * S(uX * 4.2 + t * 0.22))), nn = N(uX * 4.5 + t * 0.12, uY * 3.4 - t * 0.08), nf = N(uX * 9.5 - t * 0.14, uY * 7.2 + t * 0.1);
+                    v = M.max(0, E(-P(d / (0.19 + nn * 0.12), 1.95)) * (0.42 + nn * 0.68) + E(-P((d + (nn - 0.5) * 0.06) / 0.072, 2)) * (0.38 + nf * 0.42) - E(-P((d - 0.046) / 0.038, 2)) * 0.26) * (0.68 + 0.4 * intensity);
                   }
-                  v /= 1 + v * 0.26;
-                } else {
-                  if (tfH > 0.002) {
-                    const hy = Math.max(0, Math.min(1, 1 - yH / rH));
-                    const wv = Math.sin(uvX * 5.2 + timeSec * 0.68) * 0.14 + Math.cos(uvX * 9.5 - timeSec * 0.45) * 0.08;
-                    const nn = valueNoise(uvX * 5.2 + timeSec * 0.22, yH * 2.4 - timeSec * 0.12);
-                    const cr = Math.exp(-Math.pow((yH - (0.14 + wv * 0.14)) / 0.14, 2)) * 0.24;
-                    v = (Math.pow(Math.max(0, hy + wv * 0.30), 1.32) * (0.50 + nn * 0.66) + cr) * en * tfH;
-                  }
-                  if (hasClk) {
-                    const dx = (uvX - clkX) * asp, dy = uvY - clkY, rD = Math.hypot(dx, dy);
-                    const r1 = Math.exp(-Math.pow((rD - rad) / w1, 2));
-                    const r2 = Math.exp(-Math.pow((rD - rad * 0.60) / w2, 2)) * 0.58;
-                    const f0 = Math.exp(-rD * rD * 280) * fFade * 0.92;
-                    wvHit = (r1 * 1.02 + r2 + f0) * cEnv * gY;
-                    v += wvHit;
-                  }
-                  v /= 1 + v * 0.24;
+                } else if (tf > 0.002) {
+                  const hy = M.max(0, M.min(1, 1 - yH / rH));
+                  const wv = iH ? (M.abs(S(uX * 7.2 + t * 0.35)) * 0.18 + C(uX * 3.6 - t * 0.28) * 0.09) : (S(uX * 5.2 + t * 0.68) * 0.14 + C(uX * 9.5 - t * 0.45) * 0.08);
+                  const nn = N(uX * 5.2 + t * 0.22, yH * 2.4 - t * 0.12), dp = iV ? N(uX * 12 - t * 0.22, yH * 5) : 0.5;
+                  v = (P(M.max(0, hy + wv * 0.3), 1.32) * (0.5 + nn * 0.66 + (iV ? (dp - 0.5) * 0.38 : 0)) + E(-P((yH - (0.14 + wv * 0.14)) / 0.14, 2)) * 0.24) * en * tf;
+                  hs = iH ? 0.16 * S(uX * 6 + t * 0.45) : (iV ? (dp - 0.48) * 0.3 : 0);
                 }
+                if (hC) {
+                  const rD = M.hypot((uX - cX) * ap, uY - cY);
+                  wh = (E(-P((rD - rd) / w1, 2)) * 1.04 + E(-P((rD - rd * 0.61) / w2, 2)) * 0.6 + E(-rD * rD * 290) * fF * 0.98) * cE * gY;
+                  v += wh;
+                }
+                v /= 1 + v * (fm ? 0.26 : 0.24);
                 if (v < 0.048 || (v < 0.24 && v * 4.1 < bayer4D(cx, cy))) continue;
-                const A = Math.round(Math.min(0.94, v * 0.94 * presence) * 255) & 255;
+                const A = M.round(M.min(aC, v * aC * presence) * 255) & 255;
                 if (!A) continue;
-                const baseColT = fullMode ? (Math.pow(v, 0.94) + 0.07 * Math.sin(uvX * 3.4 + timeSec * 0.32)) : (Math.pow(v, 0.82) + 0.15 * (0.5 + 0.5 * Math.sin(uvX * 4.2 + timeSec * 0.36)));
-                const colT = Math.max(0, Math.min(0.98, baseColT + Math.min(0.32, wvHit * 0.42)));
-                sampleHorizonTone2D(spectrumCode, semanticCode, true, colT, toneRgb);
-                const R = toneRgb[0] & 255, G = toneRgb[1] & 255, B = toneRgb[2] & 255;
-                const pk = LITTLE_ENDIAN ? ((A << 24) | (B << 16) | (G << 8) | R) >>> 0 : ((R << 24) | (G << 16) | (B << 8) | A) >>> 0;
-                for (let sy = 0; sy < dotSpanC && py + sy < h; sy++) for (let sx = 0; sx < dotSpanC && px + sx < w; sx++) pixels[(py + sy) * w + px + sx] = pk;
+                const cT = M.max(0, M.min(0.98, (fm ? (P(v, 0.94) + 0.07 * S(uX * 3.4 + t * 0.32)) : (P(v, 0.82) + 0.15 * (0.5 + 0.5 * S(uX * 4.2 + t * 0.36)))) + hs + M.min(0.32, wh * 0.42)));
+                sampleHorizonTone2D(spectrumCode, semanticCode, !iL, cT, toneRgb);
+                const pk = pkC(toneRgb[0] & 255, toneRgb[1] & 255, toneRgb[2] & 255, A);
+                for (let sy = 0; sy < dS && py + sy < h; sy++) for (let sx = 0; sx < dS && px + sx < w; sx++) {
+                  if (rDot && (sx === 0 || sx === dS - 1) && (sy === 0 || sy === dS - 1)) continue;
+                  pixels[(py + sy) * w + px + sx] = pk;
+                }
               }
             }
             ctx.putImageData(image, 0, 0);
             return;
           }
-          const lStart = Math.min(0.03, 18 / Math.max(cssW, 1));
-          const lPad = Math.min(0.22, Math.max(64 / Math.max(cssW, 1), 0.14));
-          const rStart = Math.max(0.84, 1 - 52 / Math.max(cssW, 1));
+          const lS = M.min(0.03, 18 / M.max(cssW, 1)), lP = M.min(0.22, M.max(64 / M.max(cssW, 1), 0.14)), rS = M.max(0.84, 1 - 52 / M.max(cssW, 1));
           for (let py = 0, cy = 0; py < h; py += block, cy++) {
-            const uvY = 1 - Math.min(h - 0.5, py + block * 0.5) / h;
-            const topSafe = uvY > 0.86 ? 1 - smooth((uvY - 0.86) / 0.14) : 1;
-            if (topSafe <= 0.002) continue;
+            const uY = 1 - M.min(h - 0.5, py + block * 0.5) / h, tS = uY > 0.86 ? 1 - smooth((uY - 0.86) / 0.14) : 1;
+            if (tS <= 0.002) continue;
             for (let px = 0, cx = 0; px < w; px += block, cx++) {
-              const uvX = Math.min(w - 0.5, px + block * 0.5) / w;
-              const yNorm = uvY / rEff - 0.10 * Math.sin(uvX * Math.PI);
-              if (yNorm > 1.55 + 0.25 * surgeUp) continue;
-              const lFade = smooth((uvX - lStart) / Math.max(0.01, lPad - lStart));
-              const rFade = 1 - smooth((uvX - rStart) / Math.max(0.01, 1 - rStart));
-              if (lFade * rFade <= 0.002) continue;
-              const cssX = uvX * cssW;
-              const waveA = Math.sin(uvX * 5.2 - timeSec * 0.68);
-              const waveB = Math.sin(uvX * 8.6 + timeSec * 0.46 + 1.4);
-              const curtain = 0.5 + 0.32 * waveA + 0.18 * waveB;
-              const jut = (valueNoise(cssX / 220 + timeSec * 0.18, timeSec * 0.11) - 0.5) * 0.68 + (waveA * 0.65 + waveB * 0.35) * 0.24;
-              const hJut = Math.max(0, yNorm + 0.25 * stretchScale * jut);
-              const gVal = Math.exp(-hJut * hJut * 4.0) * (0.76 + 0.42 * curtain) * lFade * rFade * topSafe;
-              const field = Math.min(1, gVal * 1.12);
-              const rawA = dark
-                ? Math.min(1, field * 0.56 * darkBreathMod * presence)
-                : Math.min(0.68, field * 0.66 * washGainL * effPresL);
-              const b4 = bayer4D(cx, cy);
-              const dens = Math.min(1, rawA * (dark ? 1.25 : 1.32));
-              const q = Math.floor(dens * 3 + b4) / 3;
-              let outA = q < 0.01 ? 0 : q * (dark ? 0.74 : 0.76);
+              const uX = M.min(w - 0.5, px + block * 0.5) / w, yN = uY / rEff - 0.1 * S(uX * M.PI);
+              if (yN > 1.55 + 0.25 * sUp) continue;
+              const lF = smooth((uX - lS) / M.max(0.01, lP - lS)), rF = 1 - smooth((uX - rS) / M.max(0.01, 1 - rS));
+              if (lF * rF <= 0.002) continue;
+              const wA = S(uX * 5.2 - t * 0.68), wB = S(uX * 8.6 + t * 0.46 + 1.4), cu = 0.5 + 0.32 * wA + 0.18 * wB;
+              const ju = (N(uX * cssW / 220 + t * 0.18, t * 0.11) - 0.5) * 0.68 + (wA * 0.65 + wB * 0.35) * 0.24;
+              const hJ = M.max(0, yN + 0.25 * sSc * ju), fl = M.min(1, E(-hJ * hJ * 4) * (0.76 + 0.42 * cu) * lF * rF * tS * 1.12);
+              const rA = dark ? M.min(1, fl * 0.56 * dBM * presence) : M.min(0.68, fl * 0.66 * wGL * ePL);
+              const b4 = bayer4D(cx, cy), q = M.floor(M.min(1, rA * (dark ? 1.25 : 1.32)) * 3 + b4) / 3;
+              let oA = q < 0.01 ? 0 : q * (dark ? 0.74 : 0.76);
               const sh = hash(cx * 37 + 11, cy * 53 + 7);
-              const tw = sh > 0.962 ? (0.5 + 0.5 * Math.sin(timeSec * 2.2 + sh * 31)) * smooth((field - 0.18) / 0.4) * (dark ? 0.5 : 0.34) * presence : 0;
-              outA = Math.min(1, outA + tw * (1 - outA));
-              const A = Math.round(outA * 255) & 255;
-              if (A === 0) continue;
-              const bPh = uvX * 0.9 + timeSec * 0.12 + 0.18 * valueNoise(uvX * 3 + timeSec * 0.16, yNorm * 1.4);
-              const qPh = Math.floor((((bPh % 1) + 1) % 1) * 6 + (b4 - 0.5) * 0.72) / 6;
-              sampleHorizonTone2D(spectrumCode, semanticCode, dark, qPh, toneRgb);
+              const tw = sh > 0.962 ? (0.5 + 0.5 * S(t * 2.2 + sh * 31)) * smooth((fl - 0.18) / 0.4) * (dark ? 0.5 : 0.34) * presence : 0;
+              oA = M.min(1, oA + tw * (1 - oA));
+              const A = M.round(oA * 255) & 255;
+              if (!A) continue;
+              const bP = uX * 0.9 + t * 0.12 + 0.18 * N(uX * 3 + t * 0.16, yN * 1.4);
+              sampleHorizonTone2D(spectrumCode, semanticCode, dark, M.floor((((bP % 1) + 1) % 1) * 6 + (b4 - 0.5) * 0.72) / 6, toneRgb);
               let r = toneRgb[0], g = toneRgb[1], b = toneRgb[2];
-              if (!dark) {
-                r = Math.pow(Math.max(0.001, r / 255), 1.16) * 255;
-                g = Math.pow(Math.max(0.001, g / 255), 1.16) * 255;
-                b = Math.pow(Math.max(0.001, b / 255), 1.16) * 255;
-              }
+              if (!dark) { r = P(M.max(0.001, r / 255), 1.16) * 255; g = P(M.max(0.001, g / 255), 1.16) * 255; b = P(M.max(0.001, b / 255), 1.16) * 255; }
               if (tw > 0.01) {
-                const tr = dark ? Math.min(255, r * 1.35 + 38) : r * 0.78;
-                const tg = dark ? Math.min(255, g * 1.35 + 38) : g * 0.78;
-                const tb = dark ? Math.min(255, b * 1.35 + 38) : b * 0.78;
-                const wf = tw / Math.max(0.001, outA);
-                r = r * (1 - wf) + tr * wf;
-                g = g * (1 - wf) + tg * wf;
-                b = b * (1 - wf) + tb * wf;
+                const wf = tw / M.max(0.001, oA);
+                r += ((dark ? M.min(255, r * 1.35 + 38) : r * 0.78) - r) * wf;
+                g += ((dark ? M.min(255, g * 1.35 + 38) : g * 0.78) - g) * wf;
+                b += ((dark ? M.min(255, b * 1.35 + 38) : b * 0.78) - b) * wf;
               }
-              const R = Math.round(Math.min(255, Math.max(0, r))) & 255;
-              const G = Math.round(Math.min(255, Math.max(0, g))) & 255;
-              const B = Math.round(Math.min(255, Math.max(0, b))) & 255;
-              const packed = LITTLE_ENDIAN ? ((A << 24) | (B << 16) | (G << 8) | R) >>> 0 : ((R << 24) | (G << 16) | (B << 8) | A) >>> 0;
-              for (let sy = 0; sy < block && py + sy < h; sy++) {
-                const rowOff = (py + sy) * w + px;
-                for (let sx = 0; sx < block && px + sx < w; sx++) pixels[rowOff + sx] = packed;
-              }
+              const pk = pkC(c8(r), c8(g), c8(b), A);
+              for (let sy = 0; sy < block && py + sy < h; sy++) for (let sx = 0, ro = (py + sy) * w + px; sx < block && px + sx < w; sx++) pixels[ro + sx] = pk;
             }
           }
           ctx.putImageData(image, 0, 0);
           return;
         }
-        const step = Math.max(1, Math.round(dpr));
+        const step = M.max(1, M.round(dpr));
         for (let py = 0; py < h; py += step) {
-          const uvY = 1 - py / h;
-          const topSafe = uvY > 0.86 ? 1 - smooth((uvY - 0.86) / 0.14) : 1;
-          if (topSafe <= 0.002) continue;
-          const yNorm = uvY / rEff;
-          if (yNorm > 1.48 + 0.25 * surgeUp) continue;
-          const persp = 1 / (0.55 + uvY);
-          const gyBase = cssH * Math.log(0.55 + uvY);
+          const uY = 1 - py / h, tS = uY > 0.86 ? 1 - smooth((uY - 0.86) / 0.14) : 1;
+          if (tS <= 0.002) continue;
+          const yN = uY / rEff;
+          if (yN > 1.48 + 0.25 * sUp) continue;
+          const persp = 1 / (0.55 + uY), gyB = cssH * M.log(0.55 + uY);
           for (let px = 0; px < w; px += step) {
-            const uvX = px / w;
-            const cssX = px / Math.max(0.5, dpr);
-            const waveA = Math.sin(uvX * 5.2 - timeSec * 0.68);
-            const waveB = Math.sin(uvX * 8.6 + timeSec * 0.46 + 1.4);
-            const curtain = 0.5 + 0.32 * waveA + 0.18 * waveB;
-            const jut = (valueNoise(cssX / 220 + timeSec * 0.18, timeSec * 0.11) - 0.5) * 0.68 + (waveA * 0.65 + waveB * 0.35) * 0.24;
-            const hJut = Math.max(0, yNorm + 0.25 * stretchScale * jut);
-            const edgeFade = spectrumCode === 6
-              ? (uvX < 0.015 ? 0 : uvX < 0.18 ? smooth((uvX - 0.015) / 0.165) : uvX > 0.86 ? smooth((1 - uvX) / 0.14) : 1)
-              : (uvX < 0.14 ? smooth(uvX / 0.14) : uvX > 0.86 ? smooth((1 - uvX) / 0.14) : 1);
-            const gVal = Math.exp(-hJut * hJut * 4.0) * (0.76 + 0.42 * curtain) * edgeFade * topSafe;
-            let field = dark
-              ? Math.min(1, gVal * 1.12 * darkBreathMod * presence)
-              : Math.min(1, gVal * 1.12);
-            if (!hasSurge && (dark ? field < 0.008 : field * effPresL < 0.008)) continue;
-            const mixSky = 0.5 + 0.5 * Math.sin(uvX * 3.2 + timeSec * 0.48);
-            const pPhase = uvX * 1.18 - timeSec * 0.18 + 0.28 * valueNoise(uvX * 3.1 + 1.7, yNorm * 1.6 - timeSec * 0.12) + 0.14 * yNorm;
-            let baseR;
-            let baseG;
-            let baseB;
-            let dotR = 0;
-            let dotG = 0;
-            let dotB = 0;
+            const uX = px / w, cssX = px / M.max(0.5, dpr);
+            const wA = S(uX * 5.2 - t * 0.68), wB = S(uX * 8.6 + t * 0.46 + 1.4), cu = 0.5 + 0.32 * wA + 0.18 * wB;
+            const ju = (N(cssX / 220 + t * 0.18, t * 0.11) - 0.5) * 0.68 + (wA * 0.65 + wB * 0.35) * 0.24;
+            const hJ = M.max(0, yN + 0.25 * sSc * ju);
+            const eF = spectrumCode === 6 ? (uX < 0.015 ? 0 : uX < 0.18 ? smooth((uX - 0.015) / 0.165) : uX > 0.86 ? smooth((1 - uX) / 0.14) : 1) : (uX < 0.14 ? smooth(uX / 0.14) : uX > 0.86 ? smooth((1 - uX) / 0.14) : 1);
+            const gV = E(-hJ * hJ * 4) * (0.76 + 0.42 * cu) * eF * tS;
+            let fl = dark ? M.min(1, gV * 1.12 * dBM * presence) : M.min(1, gV * 1.12);
+            if (!hSg && (dark ? fl < 0.008 : fl * ePL < 0.008)) continue;
+            const mS = 0.5 + 0.5 * S(uX * 3.2 + t * 0.48), pP = uX * 1.18 - t * 0.18 + 0.28 * N(uX * 3.1 + 1.7, yN * 1.6 - t * 0.12) + 0.14 * yN;
+            let bR, bG, bB, dR = 0, dG = 0, dB = 0;
             if (dark) {
-              if (customMode) {
-                sampleHorizonTone2D(spectrumCode, semanticCode, true, uvX * 0.8 + timeSec * 0.12, toneRgb);
-                baseR = toneRgb[0];
-                baseG = toneRgb[1];
-                baseB = toneRgb[2];
-              } else {
-                baseR = 49 + (92 - 49) * mixSky;
-                baseG = 134 + (198 - 134) * mixSky;
-                baseB = 255 + (252 - 255) * mixSky;
-              }
-            } else if (customMode) {
-              sampleHorizonTone2D(spectrumCode, semanticCode, false, pPhase, prismRgb);
-              sampleHorizonTone2D(spectrumCode, semanticCode, false, uvX * 0.5 + timeSec * 0.08, toneRgb);
-              const causticsL = 0.48 + 0.52 * smooth((jut + 0.24) / 0.5);
-              const dichroicW = Math.min(0.94, (0.48 + 0.46 * effPrism) * (0.58 + 0.42 * causticsL));
-              baseR = toneRgb[0] + (prismRgb[0] - toneRgb[0]) * dichroicW;
-              baseG = toneRgb[1] + (prismRgb[1] - toneRgb[1]) * dichroicW;
-              baseB = toneRgb[2] + (prismRgb[2] - toneRgb[2]) * dichroicW;
-              const dotMix = Math.min(0.9, 0.26 + effPrism * 0.64);
-              dotR = toneRgb[0] * 0.86 * (1 - dotMix) + prismRgb[0] * 0.92 * dotMix;
-              dotG = toneRgb[1] * 0.86 * (1 - dotMix) + prismRgb[1] * 0.92 * dotMix;
-              dotB = toneRgb[2] * 0.86 * (1 - dotMix) + prismRgb[2] * 0.92 * dotMix;
+              if (cMd) { sampleHorizonTone2D(spectrumCode, semanticCode, true, uX * 0.8 + t * 0.12, toneRgb); bR = toneRgb[0]; bG = toneRgb[1]; bB = toneRgb[2]; }
+              else { bR = 49 + 43 * mS; bG = 134 + 64 * mS; bB = 255 - 3 * mS; }
             } else {
-              // 白昼高透水彩棱镜折射（2D 分支镜像：Royal Cobalt #2563EB + 四色宝石彩墨，零泛白）
-              horizonPrismRgb(pPhase, prismRgb, false);
-              const cobR = 37 + (2 - 37) * mixSky;
-              const cobG = 99 + (132 - 99) * mixSky;
-              const cobB = 235 + (199 - 235) * mixSky;
-              const causticsL = 0.48 + 0.52 * smooth((jut + 0.24) / 0.5);
-              const dichroicW = Math.min(0.94, (0.48 + 0.46 * prism) * (0.58 + 0.42 * causticsL));
-              baseR = cobR + (prismRgb[0] - cobR) * dichroicW;
-              baseG = cobG + (prismRgb[1] - cobG) * dichroicW;
-              baseB = cobB + (prismRgb[2] - cobB) * dichroicW;
-              const dotMix = Math.min(0.9, 0.26 + prism * 0.64);
-              dotR = 32 * (1 - dotMix) + prismRgb[0] * 0.92 * dotMix;
-              dotG = 85 * (1 - dotMix) + prismRgb[1] * 0.92 * dotMix;
-              dotB = 202 * (1 - dotMix) + prismRgb[2] * 0.92 * dotMix;
+              const cL = 0.48 + 0.52 * smooth((ju + 0.24) / 0.5), dW = M.min(0.94, (0.48 + 0.46 * (cMd ? ePr : prism)) * (0.58 + 0.42 * cL)), dM = M.min(0.9, 0.26 + (cMd ? ePr : prism) * 0.64);
+              let t0, t1, t2;
+              if (cMd) { sampleHorizonTone2D(spectrumCode, semanticCode, false, pP, prismRgb); sampleHorizonTone2D(spectrumCode, semanticCode, false, uX * 0.5 + t * 0.08, toneRgb); t0 = toneRgb[0]; t1 = toneRgb[1]; t2 = toneRgb[2]; }
+              else { horizonPrismRgb(pP, prismRgb, false); t0 = 37 - 35 * mS; t1 = 99 + 33 * mS; t2 = 235 - 36 * mS; }
+              bR = t0 + (prismRgb[0] - t0) * dW; bG = t1 + (prismRgb[1] - t1) * dW; bB = t2 + (prismRgb[2] - t2) * dW;
+              dR = (cMd ? t0 * 0.86 : 32) * (1 - dM) + prismRgb[0] * 0.92 * dM; dG = (cMd ? t1 * 0.86 : 85) * (1 - dM) + prismRgb[1] * 0.92 * dM; dB = (cMd ? t2 * 0.86 : 202) * (1 - dM) + prismRgb[2] * 0.92 * dM;
             }
-            let dotBoost = 0;
-            if (hasPrism || hasSurge) {
-              if (dark && hasPrism) {
-                sampleHorizonTone2D(spectrumCode, semanticCode, true, pPhase + 0.18, prismRgb);
-                const wing = smooth((field - 0.04) / 0.32) * (1 - 0.5 * smooth((field - 0.68) / 0.28));
-                const caustics = 0.52 + 0.48 * smooth((jut + 0.24) / 0.5);
-                const wPrism = Math.min(0.68, effPrism * 1.2 * wing * caustics);
-                baseR += (prismRgb[0] - baseR) * wPrism;
-                baseG += (prismRgb[1] - baseG) * wPrism;
-                baseB += (prismRgb[2] - baseB) * wPrism;
+            let dBo = 0;
+            if (hPr || hSg) {
+              if (dark && hPr) {
+                sampleHorizonTone2D(spectrumCode, semanticCode, true, pP + 0.18, prismRgb);
+                const wP = M.min(0.68, ePr * 1.2 * smooth((fl - 0.04) / 0.32) * (1 - 0.5 * smooth((fl - 0.68) / 0.28)) * (0.52 + 0.48 * smooth((ju + 0.24) / 0.5)));
+                bR += (prismRgb[0] - bR) * wP; bG += (prismRgb[1] - bG) * wP; bB += (prismRgb[2] - bB) * wP;
               }
               if (surge > 0.0001) {
-                const sp = Math.min(1, surge);
-                const sEnv = Math.sin(sp * Math.PI) * (1 - 0.32 * sp);
-                const xRel = (uvX - 0.5) * 2;
-                const xSpan = smooth(uvX / 0.22) * (1 - smooth((uvX - 0.78) / 0.22));
-                const frontY = 1.15 * (1 - Math.pow(1 - sp, 1.45)) - 0.15 * xRel * xRel + 0.06 * jut;
-                const dy = yNorm - frontY;
-                const arc = (dy >= 0 ? Math.exp(-dy * dy * 24) : Math.exp(-dy * dy * 5.2)) * sEnv * xSpan;
-                field = Math.min(1, field + arc * 0.52 * (dark ? presence : 1));
-                sampleHorizonTone2D(spectrumCode, semanticCode, dark, pPhase + dy * 1.3 - sp * 0.35, surgeRgb);
-                const leadR = customMode ? surgeRgb[0] : (dark ? 92 : 37);
-                const leadG = customMode ? surgeRgb[1] : (dark ? 198 : 99);
-                const leadB = customMode ? surgeRgb[2] : (dark ? 252 : 235);
-                const sr = leadR * 0.34 + surgeRgb[0] * 0.66;
-                const sg = leadG * 0.34 + surgeRgb[1] * 0.66;
-                const sb = leadB * 0.34 + surgeRgb[2] * 0.66;
-                const wArc = Math.min(0.88, arc * 0.82);
-                baseR += (sr - baseR) * wArc;
-                baseG += (sg - baseG) * wArc;
-                baseB += (sb - baseB) * wArc;
-                dotBoost += arc * 0.58 * (dark ? presence : 1);
+                const sp = M.min(1, surge), sE = S(sp * M.PI) * (1 - 0.32 * sp), xR = (uX - 0.5) * 2;
+                const dy = yN - (1.15 * (1 - P(1 - sp, 1.45)) - 0.15 * xR * xR + 0.06 * ju);
+                const arc = E(-dy * dy * (dy >= 0 ? 24 : 5.2)) * sE * smooth(uX / 0.22) * (1 - smooth((uX - 0.78) / 0.22));
+                fl = M.min(1, fl + arc * 0.52 * (dark ? presence : 1));
+                sampleHorizonTone2D(spectrumCode, semanticCode, dark, pP + dy * 1.3 - sp * 0.35, surgeRgb);
+                const wA2 = M.min(0.88, arc * 0.82);
+                bR += (((cMd ? surgeRgb[0] : (dark ? 92 : 37)) * 0.34 + surgeRgb[0] * 0.66) - bR) * wA2;
+                bG += (((cMd ? surgeRgb[1] : (dark ? 198 : 99)) * 0.34 + surgeRgb[1] * 0.66) - bG) * wA2;
+                bB += (((cMd ? surgeRgb[2] : (dark ? 252 : 235)) * 0.34 + surgeRgb[2] * 0.66) - bB) * wA2;
+                dBo += arc * 0.58 * (dark ? presence : 1);
               } else if (surge < -0.0001) {
-                const cp = Math.min(1, -surge);
-                const cEnv = Math.sin(cp * Math.PI) * (1 - 0.28 * cp);
-                const rx = Math.abs(uvX - 0.5);
-                const ringR = 0.04 + 0.43 * (1 - Math.pow(1 - cp, 1.35));
-                const dr = (rx - ringR) / 0.135;
-                const hRip = Math.exp(-dr * dr) + 0.32 * (1 - cp) * expClamp(rx * rx * 18);
-                const setY = 0.70 * Math.pow(1 - cp, 1.35) + 0.04;
-                const dsy = yNorm - setY;
-                const vSet = Math.exp(-dsy * dsy * 13.5) * (1 - smooth((yNorm - 1.05) / 0.3));
-                const chime = hRip * vSet * cEnv;
-                field = Math.min(1, field + chime * 0.46 * (dark ? presence : 1));
-                sampleHorizonTone2D(spectrumCode, semanticCode, dark, uvX * 1.5 + rx * 2 - cp * 0.35, surgeRgb);
-                const cr = customMode ? surgeRgb[0] : (dark ? (214 * 0.78 + surgeRgb[0] * 0.22) : (2 * 0.55 + surgeRgb[0] * 0.45));
-                const cg = customMode ? surgeRgb[1] : (dark ? (238 * 0.78 + surgeRgb[1] * 0.22) : (132 * 0.55 + surgeRgb[1] * 0.45));
-                const cb = customMode ? surgeRgb[2] : (dark ? (255 * 0.78 + surgeRgb[2] * 0.22) : (199 * 0.55 + surgeRgb[2] * 0.45));
-                const wChime = Math.min(0.88, chime * 0.84);
-                baseR += (cr - baseR) * wChime;
-                baseG += (cg - baseG) * wChime;
-                baseB += (cb - baseB) * wChime;
-                dotBoost += chime * 0.42 * (dark ? presence : 1);
+                const cp = M.min(1, -surge), cE = S(cp * M.PI) * (1 - 0.28 * cp), rx = M.abs(uX - 0.5);
+                const dr = (rx - (0.04 + 0.43 * (1 - P(1 - cp, 1.35)))) / 0.135, dsy = yN - (0.7 * P(1 - cp, 1.35) + 0.04);
+                const ch = (E(-dr * dr) + 0.32 * (1 - cp) * expClamp(rx * rx * 18)) * E(-dsy * dsy * 13.5) * (1 - smooth((yN - 1.05) / 0.3)) * cE;
+                fl = M.min(1, fl + ch * 0.46 * (dark ? presence : 1));
+                sampleHorizonTone2D(spectrumCode, semanticCode, dark, uX * 1.5 + rx * 2 - cp * 0.35, surgeRgb);
+                const wC = M.min(0.88, ch * 0.84);
+                bR += ((cMd ? surgeRgb[0] : (dark ? (214 * 0.78 + surgeRgb[0] * 0.22) : (2 * 0.55 + surgeRgb[0] * 0.45))) - bR) * wC;
+                bG += ((cMd ? surgeRgb[1] : (dark ? (238 * 0.78 + surgeRgb[1] * 0.22) : (132 * 0.55 + surgeRgb[1] * 0.45))) - bG) * wC;
+                bB += ((cMd ? surgeRgb[2] : (dark ? (255 * 0.78 + surgeRgb[2] * 0.22) : (199 * 0.55 + surgeRgb[2] * 0.45))) - bB) * wC;
+                dBo += ch * 0.42 * (dark ? presence : 1);
               }
             }
-            if (dark ? field < 0.008 : field * effPresL < 0.008) continue;
-            const gx = (cssX - cssW * 0.5) * persp;
-            const gy = gyBase + 10 * Math.sin(gx * 0.007 + timeSec * 0.42) - timeSec * 1.4;
-            const cellX = gx / 7 - Math.floor(gx / 7) - 0.5;
-            const cellY = gy / 7 - Math.floor(gy / 7) - 0.5;
-            const dist = Math.sqrt(cellX * cellX + cellY * cellY);
-            const band = Math.min(1, smooth((field - 0.25) / 0.25) * (1 - smooth((field - 0.72) / 0.26)) + dotBoost);
-            let fillA;
-            let dotA;
-            let R;
-            let G;
-            let B;
+            if (dark ? fl < 0.008 : fl * ePL < 0.008) continue;
+            const gx = (cssX - cssW * 0.5) * persp, gy = gyB + 10 * S(gx * 0.007 + t * 0.42) - t * 1.4;
+            const di = M.hypot(gx / 7 - M.floor(gx / 7) - 0.5, gy / 7 - M.floor(gy / 7) - 0.5);
+            const bn = M.min(1, smooth((fl - 0.25) / 0.25) * (1 - smooth((fl - 0.72) / 0.26)) + dBo);
+            let fA, dA, R, G, B;
             if (dark) {
-              dotA = dist < 0.26 ? (1 - smooth((dist - 0.12) / 0.14)) * band * 0.65 : 0;
-              fillA = field * 0.48;
-              const dLift = spectrumCode === 5 ? 36 : 56;
-              R = Math.round(Math.min(255, Math.max(0, baseR + dotA * (spectrumCode === 5 ? 36 : 72)))) & 255;
-              G = Math.round(Math.min(255, Math.max(0, baseG + dotA * dLift))) & 255;
-              B = Math.round(Math.min(255, Math.max(0, baseB + dotA * (spectrumCode === 5 ? 38 : 24)))) & 255;
+              dA = di < 0.26 ? (1 - smooth((di - 0.12) / 0.14)) * bn * 0.65 : 0;
+              fA = fl * 0.48;
+              const dL = spectrumCode === 5 ? 36 : 56;
+              R = c8(bR + dA * (spectrumCode === 5 ? 36 : 72)); G = c8(bG + dA * dL); B = c8(bB + dA * (spectrumCode === 5 ? 38 : 24));
             } else {
-              fillA = Math.min(0.68, field * 0.66 * washGainL * effPresL);
-              dotA = dist < 0.24 ? Math.min(0.58, (1 - smooth((dist - 0.14) / 0.1)) * band * (0.44 + 0.36 * Math.sqrt(fillA)) * effPresL) : 0;
-              const hotL = 0.24 * smooth((field - 0.65) / 0.35);
-              const ancR = customMode ? baseR * 0.85 : 46;
-              const ancG = customMode ? baseG * 0.85 : 92;
-              const ancB = customMode ? baseB * 0.85 : 235;
-              const inkR = baseR * (1 - hotL) + ancR * hotL;
-              const inkG = baseG * (1 - hotL) + ancG * hotL;
-              const inkB = baseB * (1 - hotL) + ancB * hotL;
-              const compA = fillA + dotA * (1 - fillA);
-              if (compA <= 0.002) continue;
-              const wFill = (fillA * (1 - dotA)) / compA;
-              const wDot = dotA / compA;
-              R = Math.round(Math.min(255, Math.max(0, inkR * wFill + dotR * wDot))) & 255;
-              G = Math.round(Math.min(255, Math.max(0, inkG * wFill + dotG * wDot))) & 255;
-              B = Math.round(Math.min(255, Math.max(0, inkB * wFill + dotB * wDot))) & 255;
+              fA = M.min(0.68, fl * 0.66 * wGL * ePL);
+              dA = di < 0.24 ? M.min(0.58, (1 - smooth((di - 0.14) / 0.1)) * bn * (0.44 + 0.36 * M.sqrt(fA)) * ePL) : 0;
+              const hL = 0.24 * smooth((fl - 0.65) / 0.35), cA2 = fA + dA * (1 - fA);
+              if (cA2 <= 0.002) continue;
+              const wF = (fA * (1 - dA)) / cA2, wD = dA / cA2;
+              R = c8((bR * (1 - hL) + (cMd ? bR * 0.85 : 46) * hL) * wF + dR * wD);
+              G = c8((bG * (1 - hL) + (cMd ? bG * 0.85 : 92) * hL) * wF + dG * wD);
+              B = c8((bB * (1 - hL) + (cMd ? bB * 0.85 : 235) * hL) * wF + dB * wD);
             }
-            const outA = Math.max(0, Math.min(1, fillA + dotA * (1 - fillA)));
-            const A = Math.round(outA * 255) & 255;
-            if (A === 0) continue;
-            const packed = LITTLE_ENDIAN ? ((A << 24) | (B << 16) | (G << 8) | R) >>> 0 : ((R << 24) | (G << 16) | (B << 8) | A) >>> 0;
-            for (let sy = 0; sy < step && py + sy < h; sy++) {
-              const rowOff = (py + sy) * w + px;
-              for (let sx = 0; sx < step && px + sx < w; sx++) {
-                pixels[rowOff + sx] = packed;
-              }
-            }
+            const A = M.round(M.max(0, M.min(1, fA + dA * (1 - fA))) * 255) & 255;
+            if (!A) continue;
+            const pk = pkC(R, G, B, A);
+            for (let sy = 0; sy < step && py + sy < h; sy++) for (let sx = 0, ro = (py + sy) * w + px; sx < step && px + sx < w; sx++) pixels[ro + sx] = pk;
           }
         }
         ctx.putImageData(image, 0, 0);

@@ -158,6 +158,9 @@
     'cosmic-nova': { dark: [[0, '#FFF8FF'], [0.3, '#F472B6'], [0.65, '#A855F7'], [1, 'rgba(125,211,252,0)']], light: [[0, '#A855F7'], [1, 'rgba(125,211,252,0)']] },
     'cosmic-violet': { dark: [[0, '#F5F3FF'], [0.3, '#C4B5FD'], [0.65, '#7C3AED'], [1, 'rgba(129,140,248,0)']], light: [[0, '#7C3AED'], [1, 'rgba(196,181,253,0)']] },
     'cosmic-cobalt': { dark: [[0, '#F0F9FF'], [0.3, '#BAE6FD'], [0.65, '#38BDF8'], [1, 'rgba(37,99,235,0)']], light: [[0, '#2563EB'], [1, 'rgba(186,230,253,0)']] },
+    'cosmic-dawn': { dark: [[0, '#F59E0B'], [1, '#0000']], light: [[0, '#EA580C'], [0.5, '#F59E0B'], [1, '#0000']] },
+    'cosmic-honey': { dark: [[0, '#FACC15'], [1, '#0000']], light: [[0, '#D49408'], [0.5, '#FACC15'], [1, '#0000']] },
+    'cosmic-verdant': { dark: [[0, '#10B981'], [1, '#0000']], light: [[0, '#0F8A56'], [0.5, '#22C55E'], [1, '#0000']] },
   };
 
   const parseAmbientScale = (raw) =>
@@ -222,7 +225,7 @@
       const pal = html?.getAttribute?.('data-ag-cs-palette') || 'obsidian';
       if (pal === 'cosmic') {
         const cs = html?.getAttribute?.('data-ag-cosmic-style') || 'nova';
-        return cs === 'violet' ? 'cosmic-violet' : cs === 'cobalt' ? 'cosmic-cobalt' : 'cosmic-nova';
+        return /^(violet|cobalt|dawn|honey|verdant)$/.test(cs) ? 'cosmic-' + cs : 'cosmic-nova';
       }
       if (pal === 'champagne') return 'champagne';
       if (pal === 'silk') return 'silk';

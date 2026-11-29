@@ -118,7 +118,7 @@ function parseReplicaPrismConfig(searchParams) {
   const allow = {
     palette: ['obsidian', 'warm', 'host', 'silk', 'champagne', 'rainbow', 'cosmic'],
     lightPreset: ['crystal', 'alabaster'],
-    cosmicStyle: ['nova', 'violet', 'cobalt'],
+    cosmicStyle: ['nova', 'violet', 'cobalt', 'dawn', 'honey', 'verdant'],
     cosmicPixelSize: ['4', '6', '8'],
     cosmicBgMode: ['horizon', 'scrim'],
     mascot: ['crab', 'minis', 'cat', 'cosmic', 'off'],

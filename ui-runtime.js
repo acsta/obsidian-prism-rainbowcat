@@ -110,7 +110,7 @@
     out.accentTone = pickOf(out.accentTone, 'follow|cobalt|iris|amber|mono|rainbow', 'follow');
     out.rainbowStyle = out.rainbowStyle === 'pixel' ? 'pixel' : 'aurora';
     out.rainbowPixelSize = pickOf(String(out.rainbowPixelSize ?? '6'), '4|6|8', '6');
-    out.cosmicStyle = pickOf(out.cosmicStyle, 'nova|violet|cobalt', 'nova');
+    out.cosmicStyle = pickOf(out.cosmicStyle, 'nova|violet|cobalt|dawn|honey|verdant', 'nova');
     out.cosmicPixelSize = pickOf(String(out.cosmicPixelSize ?? '4'), '4|6|8', '4');
     out.cosmicBgMode = out.cosmicBgMode === 'scrim' ? 'scrim' : 'horizon';
     out.catCount = pickOf(String(out.catCount ?? '4'), '1|2|4', '4');
@@ -354,7 +354,8 @@
   const getEffectivePalette = () => pickOf(cfg.palette === 'claude' ? 'warm' : cfg.palette, 'obsidian|warm|host|silk|champagne|rainbow|cosmic', 'obsidian');
   const isDarkTheme = () => {
     const pal = getEffectivePalette();
-    if (pal === 'champagne' || pal === 'cosmic') return true;
+    if (pal === 'champagne') return true;
+    if (pal === 'cosmic') return !/^(dawn|honey|verdant)$/.test(getCosmicStyle());
     if (pal === 'silk') return false;
     for (const l of [D.body?.[K_CL], de()?.[K_CL]]) {
       if (l?.contains('theme-light') || l?.contains('light-theme') || l?.contains('light')) return false;
@@ -375,7 +376,7 @@
   const getAccentTone = () => pickOf(cfg.accentTone, 'cobalt|iris|amber|mono|rainbow', 'follow');
   const getRainbowStyle = () => (cfg.rainbowStyle === 'pixel' ? 'pixel' : 'aurora');
   const getRainbowPixelSize = () => pickOf(String(cfg.rainbowPixelSize ?? '6'), '4|6|8', '6');
-  const getCosmicStyle = () => pickOf(cfg.cosmicStyle, 'nova|violet|cobalt', 'nova');
+  const getCosmicStyle = () => pickOf(cfg.cosmicStyle, 'nova|violet|cobalt|dawn|honey|verdant', 'nova');
   const getCosmicPixelSize = () => pickOf(String(cfg.cosmicPixelSize ?? '4'), '4|6|8', '4');
   const getCosmicBgMode = () => (cfg.cosmicBgMode === 'scrim' ? 'scrim' : 'horizon');
   const getCatCount = () => pickOf(String(cfg.catCount ?? '4'), '1|2|4', '4');
@@ -1758,11 +1759,7 @@
         : pal === 'rainbow'
         ? ui.optToneRainbow || (isZh() ? '彩虹渐变' : 'Rainbow')
         : pal === 'cosmic'
-        ? (getCosmicStyle() === 'violet'
-            ? ui.optCosmicViolet || (isZh() ? '紫电星渊' : 'Violet Rift')
-            : getCosmicStyle() === 'cobalt'
-            ? ui.optCosmicCobalt || (isZh() ? '冰蓝星河' : 'Cobalt Drift')
-            : ui.optCosmicNova || (isZh() ? '棱镜星辰' : 'Prism Nova'))
+        ? (() => { const s = getCosmicStyle(); return ui['optCosmic' + s[0].toUpperCase() + s.slice(1)] || ui.optCosmicNova || s; })()
         : ui.optObsidian || (isZh() ? 'Obsidian 深空' : 'Obsidian');
     const lp =
       getLightPreset() === 'alabaster'

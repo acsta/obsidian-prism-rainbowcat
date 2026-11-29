@@ -46,7 +46,7 @@
       const pal = html?.getAttribute?.('data-ag-cs-palette') || 'obsidian';
       if (pal === 'cosmic') {
         const cs = html?.getAttribute?.('data-ag-cosmic-style') || 'nova';
-        return cs === 'violet' || cs === 'cobalt' ? 'cosmic-' + cs : 'cosmic-nova';
+        return /^(violet|cobalt|dawn|honey|verdant)$/.test(cs) ? 'cosmic-' + cs : 'cosmic-nova';
       }
       if (pal === 'champagne') return 'champagne';
       if (pal === 'silk') return 'silk';
@@ -690,6 +690,9 @@
         normY = Math.max(0.05, Math.min(0.95, (composerRect.top + composerRect.height * 0.5 - cvRect.top) / cvRect.height));
       }
       try {
+        rippleMount.optClickAt = performance.now();
+        rippleMount.optClickX = normX;
+        rippleMount.optClickY = normY;
         rippleMount.field.triggerLiftoffBurst(normX, normY);
         rippleMount.field.invalidate?.();
         rippleMount.wake?.();

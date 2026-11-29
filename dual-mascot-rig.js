@@ -1567,7 +1567,7 @@
     let miniPileEnabled = Boolean(options.miniPileEnabled);
     let catOnly = Boolean(options.catOnly);
     let mascotMode = options.mascotMode === 'cosmic' ? 'cosmic' : 'cat';
-    let cosmicStyle = options.cosmicStyle === 'violet' || options.cosmicStyle === 'cobalt' ? options.cosmicStyle : 'nova';
+    let cosmicStyle = /^(violet|cobalt|dawn|honey|verdant)$/.test(String(options.cosmicStyle || '')) ? options.cosmicStyle : 'nova';
     let catCount = options.catCount === '1' || options.catCount === '2' ? options.catCount : '4';
     let mascotSize = options.mascotSize === 'sm' || options.mascotSize === 'lg' ? options.mascotSize : 'md';
     let catProps = options.catProps === 'off' ? 'off' : 'on';
@@ -5149,7 +5149,7 @@
         if (next.miniPileEnabled !== undefined) miniPileEnabled = Boolean(next.miniPileEnabled);
         if (next.catOnly !== undefined) catOnly = Boolean(next.catOnly);
         if (next.mascotMode !== undefined) mascotMode = next.mascotMode === 'cosmic' ? 'cosmic' : 'cat';
-        if (next.cosmicStyle !== undefined) cosmicStyle = next.cosmicStyle === 'violet' || next.cosmicStyle === 'cobalt' ? next.cosmicStyle : 'nova';
+        if (next.cosmicStyle !== undefined) cosmicStyle = /^(violet|cobalt|dawn|honey|verdant)$/.test(String(next.cosmicStyle || '')) ? next.cosmicStyle : 'nova';
         if (next.catCount !== undefined) catCount = next.catCount === '1' || next.catCount === '2' ? next.catCount : '4';
         if (next.mascotSize !== undefined) mascotSize = next.mascotSize === 'sm' || next.mascotSize === 'lg' ? next.mascotSize : 'md';
         if (next.catProps !== undefined) catProps = next.catProps === 'off' ? 'off' : 'on';

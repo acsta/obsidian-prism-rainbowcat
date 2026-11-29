@@ -189,7 +189,7 @@
       const pal = ga(html, 'data-ag-cs-palette') || 'obsidian';
       if (pal === 'cosmic') {
         const cs = ga(html, 'data-ag-cosmic-style') || 'nova';
-        return cs === 'cobalt' ? 'cobalt' : 'iris';
+        return cs === 'cobalt' || cs === 'honey' ? 'cobalt' : cs === 'dawn' ? 'amber' : cs === 'verdant' ? 'follow' : 'iris';
       }
       if (pal === 'champagne') return 'amber';
       if (pal === 'silk') return 'cobalt';
