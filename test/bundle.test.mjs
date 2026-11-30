@@ -355,8 +355,8 @@ test('inject expression mounts cleanly without model-button or telemetry conflic
     assert.equal(res.status, 'ok');
     assert.equal(html.getAttribute('data-ag-cs-style'), '1');
     assert.equal(html.getAttribute('data-ag-cs-palette'), 'obsidian');
-    assert.equal(html.getAttribute('data-ag-cs-home'), 'studio');
-    assert.equal(h1.textContent, '接下来做什么？');
+    assert.equal(html.getAttribute('data-ag-cs-home'), 'classic');
+    assert.equal(h1.textContent, 'Welcome back, girl. Where should we pick up?');
     assert.equal(placeholder.getAttribute('data-ag-cs-placeholder'), '描述任务或提出问题');
 
     // Coexistence & zero-interference guarantees
@@ -396,13 +396,13 @@ test('inject expression mounts cleanly without model-button or telemetry conflic
     assert.equal(st.version, '1.0.7');
     assert.equal(html.getAttribute('data-ag-prism'), '1.0.7');
     assert.equal(html.getAttribute('data-ag-cs-light-preset'), 'crystal');
-    assert.equal(html.getAttribute('data-ag-cs-telemetry'), 'auto');
-    assert.equal(html.getAttribute('data-ag-cs-effort-slider'), 'auto');
+    assert.equal(html.getAttribute('data-ag-cs-telemetry'), 'off');
+    assert.equal(html.getAttribute('data-ag-cs-effort-slider'), 'off');
     assert.equal(st.cfg.palette, 'obsidian');
 
-    // Home UI mounts, optical glyph & prism rim mount (without hairline orbital backdrop), and Clawd queued clearance works
+    // Home UI mounts in Classic safe default (no Studio RPC panel), optical glyph & prism rim mount, and Clawd queued clearance works
     assert.ok(head.querySelector('#ag-prism-css'));
-    assert.ok(home.querySelector('.ag-cs-home-panel'));
+    assert.equal(home.querySelector('.ag-cs-home-panel'), null, 'Classic default must not mount Home Studio panel');
     assert.equal(home.querySelector('.ag-cs-orbital-backdrop'), null, 'Home Studio must not inject hairline .ag-cs-orbital-backdrop');
     assert.ok(home.querySelector('.ag-cs-ripple-host'));
     assert.ok(home.querySelector('.ag-cs-brand-glow'));
@@ -586,6 +586,7 @@ test('inject expression mounts cleanly without model-button or telemetry conflic
       assert.equal(placeholder.getAttribute('data-ag-cs-placeholder'), expectedPlaceholder);
     };
 
+    sandbox.window.__agPrism.refreshConfig({ ...cdp.DEFAULT_CONFIG, homeLayout: 'studio' });
     checkLangSwitch('zh-TW', '外觀', '介面語言', '概覽', '接下來做什麼？', '描述任務或提出問題');
     checkLangSwitch('yue', '外觀', '介面語言', '概覽', '跟住想做啲咩？', '寫低你想做嘅任務或者問題');
     checkLangSwitch('en', 'Appearance', 'UI Language', 'Overview', "What's up next?", 'How can I help you today?');
@@ -1432,7 +1433,7 @@ test('v3.5.1 mounts dual mascot stage, brand optical glyphs, Orchestrator crysta
   docRef.defaultView = sandbox;
 
   try {
-    const res = vm.runInNewContext(cdp.buildInjectExpression(cdp.DEFAULT_CONFIG), sandbox);
+    const res = vm.runInNewContext(cdp.buildInjectExpression({ ...cdp.DEFAULT_CONFIG, effortSliderModule: 'auto', telemetryModule: 'auto' }), sandbox);
     assert.equal(res.status, 'ok');
 
     // 1. Dual mascot stage mounts 2 real actor canvases (Clawd & Cat, 96x84)
@@ -1485,7 +1486,8 @@ test('v3.5.1 mounts dual mascot stage, brand optical glyphs, Orchestrator crysta
     claudeMenuItem.className = 'agy-overlay-item text-foreground';
     modelBtn.setAttribute('aria-label', 'Select model, current: Claude Sonnet 4.6');
     modelSpan.textContent = 'Claude Sonnet 4.6';
-    sandbox.window.__agClaudeStyle.refreshConfig(cdp.DEFAULT_CONFIG);
+    const testCfg = { ...cdp.DEFAULT_CONFIG, effortSliderModule: 'auto', telemetryModule: 'auto' };
+    sandbox.window.__agClaudeStyle.refreshConfig(testCfg);
     assert.equal(claudeRowGlyph.getAttribute('data-selected'), 'true');
     assert.equal(claudeRowGlyph.style.getPropertyValue('opacity'), '1');
     assert.ok(claudeRowGlyph.style.getPropertyValue('filter').includes('drop-shadow'));
@@ -1498,7 +1500,7 @@ test('v3.5.1 mounts dual mascot stage, brand optical glyphs, Orchestrator crysta
     hoverHydrogenOpt.setAttribute('data-selected', 'true');
     modelBtn.setAttribute('aria-label', 'Select model, current: Gemini 4 Hydrogen Extra');
     modelSpan.textContent = 'Gemini 4 Hydrogen Extra';
-    sandbox.window.__agClaudeStyle.refreshConfig(cdp.DEFAULT_CONFIG);
+    sandbox.window.__agClaudeStyle.refreshConfig(testCfg);
     assert.equal(glyph.getAttribute('data-brand'), 'gemini');
     assert.equal(glyph.getAttribute('data-tier'), 'xhigh');
     assert.equal(hydrogenRowGlyph.getAttribute('data-selected'), 'true');
@@ -1508,9 +1510,9 @@ test('v3.5.1 mounts dual mascot stage, brand optical glyphs, Orchestrator crysta
     assert.equal(cesRow.getAttribute('data-row-hidden'), 'false');
 
     // Disabling composerRestyle cleanly removes panel row glyphs, and re-enabling restores them idempotently
-    sandbox.window.__agClaudeStyle.refreshConfig({ ...cdp.DEFAULT_CONFIG, composerRestyle: false });
+    sandbox.window.__agClaudeStyle.refreshConfig({ ...testCfg, composerRestyle: false });
     assert.equal(modelPanel.querySelectorAll('.ag-cs-panel-row-glyph').length, 0);
-    sandbox.window.__agClaudeStyle.refreshConfig(cdp.DEFAULT_CONFIG);
+    sandbox.window.__agClaudeStyle.refreshConfig(testCfg);
     assert.equal(modelPanel.querySelectorAll('.ag-cs-panel-row-glyph').length, 3);
 
     // 4. Thinking spark mounts on thinking-collapsible-trigger

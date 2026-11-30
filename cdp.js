@@ -35,13 +35,13 @@ const DEFAULT_CONFIG = {
   lightPreset: 'crystal',
   motionLevel: 'ultra',
   targetFps: '180',
-  telemetryModule: 'auto',
-  effortSliderModule: 'auto',
-  effortMemory: 'on',
+  telemetryModule: 'off',
+  effortSliderModule: 'off',
+  effortMemory: 'off',
   thoughtTranslate: 'off',
   thoughtTrigger: 'preload',
-  homeLayout: 'studio',
-  homeMode: 'studio',
+  homeLayout: 'classic',
+  homeMode: 'classic',
   homeRipple: true,
   ripple: 'on',
   composerRestyle: true,
@@ -63,7 +63,7 @@ const DEFAULT_CONFIG = {
   codeLigatures: false,
   ambientIntensity: '100',
   thoughtView: 'immersive',
-  omniModule: 'on',
+  omniModule: 'off',
   linkTarget: 'builtin',
   sidebarStudio: 'off',
   hostLocalization: 'auto',
@@ -5771,7 +5771,7 @@ function buildConfigRefreshExpression(customConfig, extraMeta = null) {
     codeHash,
     __fromFile: true,
   };
-  return `(()=>{const cfg=${JSON.stringify(bootCfg)},W=window,G=globalThis,D=document,R=D.documentElement,A=W.__agPrism||W.__agClaudeStyle;if(A&&A.version===${JSON.stringify(PLUGIN_VERSION)}&&A.codeHash===${JSON.stringify(codeHash)}&&typeof A.refreshConfig==='function'){if(A.refreshConfig(cfg)===false)return{refreshed:true,skippedStale:true,version:A.version};const c=A.getState?.()?.cfg||cfg;for(const k of['__agPrismTelemetry','__agPrismEffortSlider','__agPrismThought','__agPrismInlineDiff'])try{W[k]?.sync?.(c);}catch{}try{c?.omniModule==='off'?W.__agPrismOmni?.destroy?.():W.__agPrismOmni?.sync?.(c,W.__agPrismOmniServerMeta||null);}catch{}if(c?.sidebarStudio!=='on'){try{W.__agPrismSidebar?.sync?.(c,W.__agPrismSidebarMeta||null);}catch{}try{W.__agPrismSidebar?.destroy?.();}catch{}try{delete W.__agPrismSidebar;}catch{}try{R&&['data-ag-prism-mode','data-ag-prism-chat-kind','data-ag-prism-chat-telemetry','data-ag-cs-space','data-ag-cs-space-palette','data-ag-cs-space-accent'].forEach((a)=>R.removeAttribute(a));}catch{}}else try{W.__agPrismSidebar?.sync?.(c,W.__agPrismSidebarMeta||null);}catch{}try{const m=c?.hostLocalization,l=c?.language,n=String((typeof navigator!=='undefined'&&navigator.language)||'').trim();if(m==='off'||(m!=='on'&&((l&&l!=='zh-CN'&&l!=='auto')||(l==='auto'&&n&&!/^zh(?:$|-(?:cn|hans|sg)(?:-|$))/i.test(n)))))W.__agPrismHostI18n?.destroy?.();}catch{}if(c?.palette!=='cosmic'){try{D.querySelectorAll?.('#ag-prism-cosmic-css')?.forEach?.((e)=>e.remove());}catch{}try{D.querySelectorAll?.('#ag-pulse-status-bar,#ag-prism-pulse-bar,[data-ag-pulse-bar="true"],[data-ag-prism-pulse-bar]')?.forEach?.((h)=>{const s=h?.shadowRoot;if(!s)return;s.querySelector?.('#ag-prism-cosmic-pulse-css')?.remove?.();s.querySelector?.('#usage-dashboard')?.shadowRoot?.querySelector?.('#ag-prism-cosmic-pulse-css')?.remove?.();});}catch{}try{(W.__agCosmicCleanup||G.__agCosmicCleanup)?.();}catch{}}if(c?.mascot!=='cat'&&c?.mascot!=='cosmic'&&c?.palette!=='cosmic'){try{(W.__agCatSanctuaryBridge||G.__agCatSanctuaryBridge)?.dispose?.();}catch{}try{delete W.__agCatSanctuaryFactory;}catch{}try{delete G.__agCatSanctuaryFactory;}catch{}}const sc=c?.chatScene==='sky'||c?.chatScene==='stationery'?c.chatScene:'off';if(sc==='off'){try{(W.__agChatSceneController||G.__agChatSceneController)?.dispose?.();}catch{}try{D.getElementById?.('ag-prism-chat-scene-root')?.remove?.();}catch{}try{D.getElementById?.('ag-prism-chat-scene-css')?.remove?.();}catch{}try{delete W.__agChatSceneController;}catch{}try{delete G.__agChatSceneController;}catch{}}if(R){c?.thoughtTranslate&&c.thoughtTranslate!=='off'?R.setAttribute('data-ag-prism-thought-view',c.thoughtView==='bilingual'?'bilingual':'immersive'):R.removeAttribute('data-ag-prism-thought-view');R.setAttribute('data-ag-prism-sidebar-studio',c?.sidebarStudio==='on'?'on':'off');R.removeAttribute('data-ag-rainbow-style');R.removeAttribute('data-ag-rainbow-px');if(c?.palette==='cosmic'){const cs=/^(violet|cobalt|dawn|honey|verdant)$/.test(String(c.cosmicStyle||''))?c.cosmicStyle:'nova';const cp=String(c.cosmicPixelSize||'4');R.setAttribute('data-ag-cosmic-style',cs);R.setAttribute('data-ag-cosmic-px',cp==='4'||cp==='6'||cp==='8'?cp:'4');R.setAttribute('data-ag-cosmic-bg',c.cosmicBgMode==='scrim'?'scrim':'horizon');}else{R.removeAttribute('data-ag-cosmic-style');R.removeAttribute('data-ag-cosmic-px');R.removeAttribute('data-ag-cosmic-bg');}if(c?.mascot)R.setAttribute('data-ag-cs-mascot',String(c.mascot));if(sc!=='off'){R.setAttribute('data-ag-chat-scene',sc);try{(W.__agChatSceneController||G.__agChatSceneController)?.sync?.(c);}catch{}}else R.removeAttribute('data-ag-chat-scene');}return{refreshed:true,version:A.version};}return{refreshed:false};})()`;
+  return `(()=>{const cfg=${JSON.stringify(bootCfg)},W=window,G=globalThis,D=document,R=D.documentElement,A=W.__agPrism||W.__agClaudeStyle;if(A&&A.version===${JSON.stringify(PLUGIN_VERSION)}&&A.codeHash===${JSON.stringify(codeHash)}&&typeof A.refreshConfig==='function'){if(A.refreshConfig(cfg)===false)return{refreshed:true,skippedStale:true,version:A.version};const c=A.getState?.()?.cfg||cfg;for(const k of['__agPrismTelemetry','__agPrismEffortSlider','__agPrismThought','__agPrismInlineDiff'])try{W[k]?.sync?.(c);}catch{}try{c?.omniModule!=='on'&&c?.omniModule!==true?W.__agPrismOmni?.destroy?.():W.__agPrismOmni?.sync?.(c,W.__agPrismOmniServerMeta||null);}catch{}if(c?.sidebarStudio!=='on'){try{W.__agPrismSidebar?.sync?.(c,W.__agPrismSidebarMeta||null);}catch{}try{W.__agPrismSidebar?.destroy?.();}catch{}try{delete W.__agPrismSidebar;}catch{}try{R&&['data-ag-prism-mode','data-ag-prism-chat-kind','data-ag-prism-chat-telemetry','data-ag-cs-space','data-ag-cs-space-palette','data-ag-cs-space-accent'].forEach((a)=>R.removeAttribute(a));}catch{}}else try{W.__agPrismSidebar?.sync?.(c,W.__agPrismSidebarMeta||null);}catch{}try{const m=c?.hostLocalization,l=c?.language,n=String((typeof navigator!=='undefined'&&navigator.language)||'').trim();if(m==='off'||(m!=='on'&&((l&&l!=='zh-CN'&&l!=='auto')||(l==='auto'&&n&&!/^zh(?:$|-(?:cn|hans|sg)(?:-|$))/i.test(n)))))W.__agPrismHostI18n?.destroy?.();}catch{}if(c?.palette!=='cosmic'){try{D.querySelectorAll?.('#ag-prism-cosmic-css')?.forEach?.((e)=>e.remove());}catch{}try{D.querySelectorAll?.('#ag-pulse-status-bar,#ag-prism-pulse-bar,[data-ag-pulse-bar="true"],[data-ag-prism-pulse-bar]')?.forEach?.((h)=>{const s=h?.shadowRoot;if(!s)return;s.querySelector?.('#ag-prism-cosmic-pulse-css')?.remove?.();s.querySelector?.('#usage-dashboard')?.shadowRoot?.querySelector?.('#ag-prism-cosmic-pulse-css')?.remove?.();});}catch{}try{(W.__agCosmicCleanup||G.__agCosmicCleanup)?.();}catch{}}if(c?.mascot!=='cat'&&c?.mascot!=='cosmic'&&c?.palette!=='cosmic'){try{(W.__agCatSanctuaryBridge||G.__agCatSanctuaryBridge)?.dispose?.();}catch{}try{delete W.__agCatSanctuaryFactory;}catch{}try{delete G.__agCatSanctuaryFactory;}catch{}}const sc=c?.chatScene==='sky'||c?.chatScene==='stationery'?c.chatScene:'off';if(sc==='off'){try{(W.__agChatSceneController||G.__agChatSceneController)?.dispose?.();}catch{}try{D.getElementById?.('ag-prism-chat-scene-root')?.remove?.();}catch{}try{D.getElementById?.('ag-prism-chat-scene-css')?.remove?.();}catch{}try{delete W.__agChatSceneController;}catch{}try{delete G.__agChatSceneController;}catch{}}if(R){c?.thoughtTranslate&&c.thoughtTranslate!=='off'?R.setAttribute('data-ag-prism-thought-view',c.thoughtView==='bilingual'?'bilingual':'immersive'):R.removeAttribute('data-ag-prism-thought-view');R.setAttribute('data-ag-prism-sidebar-studio',c?.sidebarStudio==='on'?'on':'off');R.removeAttribute('data-ag-rainbow-style');R.removeAttribute('data-ag-rainbow-px');if(c?.palette==='cosmic'){const cs=/^(violet|cobalt|dawn|honey|verdant)$/.test(String(c.cosmicStyle||''))?c.cosmicStyle:'nova';const cp=String(c.cosmicPixelSize||'4');R.setAttribute('data-ag-cosmic-style',cs);R.setAttribute('data-ag-cosmic-px',cp==='4'||cp==='6'||cp==='8'?cp:'4');R.setAttribute('data-ag-cosmic-bg',c.cosmicBgMode==='scrim'?'scrim':'horizon');}else{R.removeAttribute('data-ag-cosmic-style');R.removeAttribute('data-ag-cosmic-px');R.removeAttribute('data-ag-cosmic-bg');}if(c?.mascot)R.setAttribute('data-ag-cs-mascot',String(c.mascot));if(sc!=='off'){R.setAttribute('data-ag-chat-scene',sc);try{(W.__agChatSceneController||G.__agChatSceneController)?.sync?.(c);}catch{}}else R.removeAttribute('data-ag-chat-scene');}return{refreshed:true,version:A.version};}return{refreshed:false};})()`;
 }
 
 let _injectWrapperTemplate = null;
@@ -6138,7 +6138,7 @@ function getInjectWrapperTemplate() {
         }
         const liveState = window.__agPrism && typeof window.__agPrism.getState === 'function' ? window.__agPrism.getState() : null;
         const effectiveCfg = (liveState && liveState.cfg) || bootCfg;
-        if (effectiveCfg?.omniModule === 'off') {
+        if (effectiveCfg?.omniModule !== 'on' && effectiveCfg?.omniModule !== true) {
           try { window.__agPrismOmni?.destroy?.(); } catch {}
         } else {
           try { window.__agPrismOmni?.sync?.(effectiveCfg, window.__agPrismOmniServerMeta || null); } catch {}
@@ -7402,8 +7402,8 @@ function buildOmniClientExpression(serverMeta = null, customClientSource = null,
           window.__agPrismOmni.codeHash = omniHash;
         }
       }
-      if (cfg.omniModule === 'off') {
-        try { window.__agPrismOmni?.sync?.(cfg, serverMeta); } catch {}
+      if (cfg.omniModule !== 'on' && cfg.omniModule !== true) {
+        try { window.__agPrismOmni?.sync?.({ ...cfg, omniModule: 'off' }, serverMeta); } catch {}
         omniStatus = 'disabled';
         return;
       }
@@ -8839,9 +8839,14 @@ let _effortSliderAssetsCache = { sig: '', sourceHash: '', minUpstream: '', minCo
 function shouldEnableEffortSlider(config = null) {
   try {
     const cfg = config && typeof config === 'object' ? reconcileConfigAliases(config) : readConfig();
-    return cfg?.effortSliderModule !== 'off' && cfg?.effortSliderModule !== false;
+    return (
+      cfg?.effortSliderModule === 'on' ||
+      cfg?.effortSliderModule === 'auto' ||
+      cfg?.effortMemory === 'on' ||
+      cfg?.effortMemory === true
+    );
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -8941,8 +8946,8 @@ function buildEffortSliderExpression(config = null, opts = null) {
   }
 
   const bootCfg = {
-    effortSliderModule: cfg?.effortSliderModule === 'on' ? 'on' : cfg?.effortSliderModule === 'off' ? 'off' : 'auto',
-    effortMemory: cfg?.effortMemory === 'off' || cfg?.effortMemory === false ? 'off' : 'on',
+    effortSliderModule: cfg?.effortSliderModule === 'on' ? 'on' : cfg?.effortSliderModule === 'auto' ? 'auto' : 'off',
+    effortMemory: cfg?.effortMemory === 'on' || cfg?.effortMemory === true ? 'on' : 'off',
   };
   const bootCfgJson = serializeJsonForEval(bootCfg);
   const hashJson = serializeJsonForEval(codeHash);

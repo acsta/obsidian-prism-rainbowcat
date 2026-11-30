@@ -369,6 +369,13 @@ test('mountOrSyncSettingsSection mounts all 27 settings (including omniModule, l
     const modulesGrp = sec.querySelector('[data-ag-cs-group="modules"]');
     const moduleRowKeys = modulesGrp.querySelectorAll('[data-ag-cs-row]').map((r) => r.getAttribute('data-ag-cs-row'));
     assert.deepEqual(moduleRowKeys, ['telemetryModule', 'effortSliderModule', 'effortMemory', 'omniModule', 'linkTarget']);
+    assert.ok(modulesGrp.querySelector('[data-testid="prism-modules-risk-notice"]'), 'Modules group must render compliance risk notice');
+    assert.ok(sec.querySelector('[data-testid="prism-thought-risk-notice"]'), 'Thought group must render external network risk notice');
+    for (const rk of ['telemetryModule', 'homeLayout', 'effortSliderModule', 'effortMemory', 'omniModule', 'thoughtTranslate', 'sidebarStudio']) {
+      const rEl = sec.querySelector(`[data-ag-cs-row="${rk}"]`);
+      assert.ok(rEl && rEl.querySelector('[data-ag-cs-risk-badge="1"]'), `Expected risk badge on ${rk}`);
+      assert.ok(rEl && rEl.querySelector('[data-ag-cs-risk-note="1"]'), `Expected risk note on ${rk}`);
+    }
     const betaGrp = sec.querySelector('[data-ag-cs-group="beta"]');
     assert.ok(betaGrp, 'Beta features group must mount');
     const betaRowKeys = betaGrp.querySelectorAll('[data-ag-cs-row]').map((r) => r.getAttribute('data-ag-cs-row'));
@@ -435,7 +442,7 @@ test('mountOrSyncSettingsSection mounts all 27 settings (including omniModule, l
     const exportedObj = JSON.parse(clipboardWrites[0]);
     assert.equal(Object.keys(exportedObj.settings).length, 42);
     assert.equal(exportedObj.settings.mascotSize, 'md');
-    assert.equal(exportedObj.settings.effortMemory, 'on');
+    assert.equal(exportedObj.settings.effortMemory, 'off');
     assert.equal(exportedObj.settings.sidebarNavFold, 'off');
     assert.equal(exportedObj.settings.scrollBottomMotion, 'smooth');
     assert.equal(exportedObj.settings.updateChannel, 'stable');
@@ -471,7 +478,11 @@ test('mountOrSyncSettingsSection mounts all 27 settings (including omniModule, l
     sec.querySelector('button[data-ag-cs-cfg-action="reset"]').click();
     sec = doc.getElementById(settingsPanel.SETTINGS_SEC_ID);
     assert.equal(sec.getAttribute('data-ag-cs-lang'), 'zh-CN');
-    assert.equal(state.omniModule, 'on');
+    assert.equal(state.omniModule, 'off');
+    assert.equal(state.telemetryModule, 'off');
+    assert.equal(state.effortSliderModule, 'off');
+    assert.equal(state.effortMemory, 'off');
+    assert.equal(state.homeLayout, 'classic');
     assert.equal(state.linkTarget, 'builtin');
     const statusAfterReset = sec.querySelector('[data-ag-cs-cfg-status]');
     assert.equal(statusAfterReset.getAttribute('data-tone'), 'ok');

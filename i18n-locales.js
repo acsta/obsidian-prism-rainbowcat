@@ -12,7 +12,8 @@
 
   function pick(lang, arr) {
     const idx = Object.prototype.hasOwnProperty.call(LANG_INDEX, lang) ? LANG_INDEX[lang] : 0;
-    return arr[idx] !== undefined ? arr[idx] : arr[0];
+    const v = arr[idx];
+    return v !== undefined && v !== '' ? v : (idx === 2 && arr[1]) || arr[0];
   }
 
   // Unified 5-language table for Obsidian Prism UI [zh-CN, zh-TW, yue, en, ja]
@@ -851,6 +852,15 @@
     out.optClaude = out.optWarm;
     out.optViewImmersive = out.optThoughtImmersive;
     out.optViewBilingual = out.optThoughtBilingual;
+    const en = lang === 'en' || lang === 'ja';
+    out.modulesRiskNotice = en ? '⚠ Host RPC/hook/local modules default Off to lower ToS risk.' : '⚠ 下列模块涉内部RPC/Hook/本地端口，默认关以降ToS风险，主力号慎开。';
+    out.thoughtRiskNotice = en ? '⚠ Default Off: unofficial GTX or external AI.' : '⚠ 默认关：机翻走非公开GTX，AI润色外发第三方。';
+    const dOff = en ? ' (Off)' : '（默认关）';
+    (en ? 'RPC|Studio RPC|Hook|Local|External|Perm' : '内部RPC|Studio RPC|宿主Hook|本地端口|外联|权限Hook').split('|').forEach((v, i) => { out['rb' + i] = '⚠ ' + v; });
+    (en
+      ? 'Quota/status RPC (ToS risk)|Studio pulls usage RPC (Classic default)|Hooks React & menu events|Hooks model effort|127.0.0.1 preview & CDP|Unofficial GTX / external AI|Internal permission API'
+      : '内部配额RPC（ToS灰区）|Studio拉取用量/配额RPC（默认经典）|遍历React模拟菜单事件|监听回填推理档位|127.0.0.1预览与CDP|非公开GTX/外发第三方|内部接口读写项目权限'
+    ).split('|').forEach((v, i) => { out['rn' + i] = v + (i === 1 ? '' : dOff); });
     out.swarmSplitSub = (mainPct, subPct) =>
       lang === 'zh-CN'
         ? `主会话 ${mainPct}% · 子代理 ${subPct}%`

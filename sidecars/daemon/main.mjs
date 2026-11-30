@@ -3357,9 +3357,9 @@ export class PrismDaemon {
   _isOmniEnabled(cfgOverride = null) {
     try {
       const cfg = cfgOverride || this.cdp?.readConfig?.();
-      return cfg?.omniModule !== 'off' && cfg?.omniModule !== false;
+      return cfg?.omniModule === 'on' || cfg?.omniModule === true;
     } catch {
-      return true;
+      return false;
     }
   }
 
@@ -3711,9 +3711,14 @@ export class PrismDaemon {
       if (typeof this.cdp?.shouldEnableEffortSlider === 'function') {
         return Boolean(this.cdp.shouldEnableEffortSlider(cfg));
       }
-      return cfg?.effortSliderModule !== 'off' && cfg?.effortSliderModule !== false;
+      return (
+        cfg?.effortSliderModule === 'on' ||
+        cfg?.effortSliderModule === 'auto' ||
+        cfg?.effortMemory === 'on' ||
+        cfg?.effortMemory === true
+      );
     } catch {
-      return true;
+      return false;
     }
   }
 
@@ -3900,9 +3905,9 @@ export class PrismDaemon {
   _isTelemetryDisabled(cfgOverride = null) {
     try {
       const cfg = cfgOverride || this.cdp?.readConfig?.();
-      return cfg?.telemetryModule === 'off';
+      return cfg?.telemetryModule !== 'on' && cfg?.telemetryModule !== 'auto';
     } catch {
-      return false;
+      return true;
     }
   }
 
@@ -5452,7 +5457,7 @@ export class PrismDaemon {
         let chatSceneSnap = this.chatSceneExpr;
         const currentCfg = typeof this.cdp.readConfig === 'function' ? this.cdp.readConfig() : {};
         this._syncPollIntervalFromConfig(currentCfg);
-        if (currentCfg?.telemetryModule === 'off') {
+        if (this._isTelemetryDisabled(currentCfg)) {
           this._releaseIdleTelemetry(true);
         }
         const { channel: syncedUpdateChannel, changed: updateChannelChanged } = this._syncUpdateServiceChannel(currentCfg);
@@ -7472,8 +7477,8 @@ export class PrismDaemon {
             )
         );
         const st = api && typeof api.getState === 'function' ? api.getState() : null;
-        const telMode = st?.cfg?.telemetryModule || 'auto';
-        const omniMode = st?.cfg?.omniModule || 'on';
+        const telMode = st?.cfg?.telemetryModule || 'off';
+        const omniMode = st?.cfg?.omniModule || 'off';
         const sidebarMode = st?.cfg?.sidebarStudio === 'on' ? 'on' : 'off';
         const needTelCheck = Boolean(api && telMode !== 'off');
         const hasPulseBar = needTelCheck && Boolean(

@@ -400,7 +400,12 @@ test('settings-panel schema, scene presets, strict apiKey-stripping JSON export,
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.catQuietMode.allowed, ['auto', 'nap']);
   assert.equal(PRISM_SETTINGS_SCHEMA.catQuietMode.default, 'auto');
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.effortMemory.allowed, ['on', 'off']);
-  assert.equal(PRISM_SETTINGS_SCHEMA.effortMemory.default, 'on');
+  assert.equal(PRISM_SETTINGS_SCHEMA.effortMemory.default, 'off');
+  assert.deepEqual(PRISM_SETTINGS_SCHEMA.telemetryModule.allowed, ['auto', 'on', 'off']);
+  assert.equal(PRISM_SETTINGS_SCHEMA.telemetryModule.default, 'off');
+  assert.deepEqual(PRISM_SETTINGS_SCHEMA.effortSliderModule.allowed, ['auto', 'on', 'off']);
+  assert.equal(PRISM_SETTINGS_SCHEMA.effortSliderModule.default, 'off');
+  assert.equal(PRISM_SETTINGS_SCHEMA.homeLayout.default, 'classic');
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.sidebarNavFold.allowed, ['off', 'on']);
   assert.equal(PRISM_SETTINGS_SCHEMA.sidebarNavFold.default, 'off');
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.scrollBottomMotion.allowed, ['smooth', 'instant']);
@@ -414,7 +419,7 @@ test('settings-panel schema, scene presets, strict apiKey-stripping JSON export,
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.ambientIntensity.allowed, ['0', '35', '70', '100']);
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.thoughtView.allowed, ['immersive', 'bilingual']);
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.omniModule.allowed, ['on', 'off']);
-  assert.equal(PRISM_SETTINGS_SCHEMA.omniModule.default, 'on');
+  assert.equal(PRISM_SETTINGS_SCHEMA.omniModule.default, 'off');
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.linkTarget.allowed, ['builtin', 'external']);
   assert.equal(PRISM_SETTINGS_SCHEMA.linkTarget.default, 'builtin');
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.sidebarStudio.allowed, ['on', 'off']);
@@ -504,7 +509,11 @@ test('settings-panel schema, scene presets, strict apiKey-stripping JSON export,
   const defaultPatch = getDefaultSettingsPatch();
   assert.equal(Object.keys(defaultPatch).length, 42);
   assert.equal(defaultPatch.mascotSize, 'md');
-  assert.equal(defaultPatch.effortMemory, 'on');
+  assert.equal(defaultPatch.effortMemory, 'off');
+  assert.equal(defaultPatch.telemetryModule, 'off');
+  assert.equal(defaultPatch.effortSliderModule, 'off');
+  assert.equal(defaultPatch.omniModule, 'off');
+  assert.equal(defaultPatch.homeLayout, 'classic');
   assert.equal(defaultPatch.sidebarNavFold, 'off');
   assert.equal(defaultPatch.scrollBottomMotion, 'smooth');
   assert.equal(defaultPatch.chatScene, 'off');

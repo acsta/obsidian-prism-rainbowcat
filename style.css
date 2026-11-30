@@ -605,6 +605,9 @@ display:flex;flex-direction:column;gap:0;margin-top:2px;
 & .ag-cs-cfg-hint{font-size:11px;color:var(--muted-foreground);&[data-tone="ok"]{color:#10b981;}&[data-tone="err"]{color:#ef4444;}}
 & .ag-cs-settings-subhead{font-size:12px;font-weight:600;color:var(--muted-foreground);letter-spacing:.02em;padding:0 2px;}
 & .ag-cs-beta-notice{font-size:12px;line-height:1.45;padding:7px 10px;border-radius:8px;color:color-mix(in srgb,#F59E0B 72%,var(--foreground));background:color-mix(in srgb,#F59E0B 10%,transparent);border:1px solid color-mix(in srgb,#F59E0B 26%,transparent);}
+& :is(.ag-rb,.ag-rn){--_rc:#F59E0B;&[data-rl="h"]{--_rc:#EF4444;}}
+& .ag-rb{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font:600 10.5px/15px inherit;white-space:nowrap;color:color-mix(in srgb,var(--_rc) 78%,var(--foreground));background:color-mix(in srgb,var(--_rc) 13%,transparent);border:1px solid color-mix(in srgb,var(--_rc) 35%,transparent);}
+& .ag-rn{font:11px/1.4 inherit;margin-top:2px;color:color-mix(in srgb,var(--_rc) 74%,var(--foreground));}
 & .divide-y{overflow:hidden;}
 & .py-2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 15px;}
 & .ag-cs-settings-title-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}

@@ -92,10 +92,11 @@
     out.lightPreset = out.lightPreset === 'alabaster' ? 'alabaster' : 'crystal';
     out.motionLevel = pickOf(out.motionLevel, 'off|subtle|standard|ultra', 'ultra');
     out.targetFps = pickOf(out.targetFps, '60|120|180|native', '180');
-    for (const k of ['telemetryModule', 'effortSliderModule', 'hostLocalization']) out[k] = pickOf(out[k], 'on|off', 'auto');
+    for (const k of ['telemetryModule', 'effortSliderModule']) out[k] = pickOf(out[k], 'auto|on', 'off');
+    out.hostLocalization = pickOf(out.hostLocalization, 'on|off', 'auto');
     out.thoughtTranslate = pickOf(out.thoughtTranslate, 'machine|ai', 'off');
     out.thoughtTrigger = out.thoughtTrigger === 'expand' ? 'expand' : 'preload';
-    out.homeLayout = out.homeMode = pickOf(out.homeLayout ?? out.homeMode, 'classic|off', 'studio');
+    out.homeLayout = out.homeMode = pickOf(out.homeLayout ?? out.homeMode, 'studio|off', 'classic');
     for (const [bKey, sKey] of BOOL_ALIAS_PAIRS) {
       const v = out[bKey] !== undefined ? out[bKey] : out[sKey];
       const on = v === undefined ? true : v !== false && v !== 'off';
@@ -121,8 +122,8 @@
     out.codeFont = pickOf(out.codeFont, 'default|jetbrains|cascadia|sfmono', 'default');
     out.ambientIntensity = pickOf(String(out.ambientIntensity ?? '100'), '0|35|70|100', '100');
     out.thoughtView = out.thoughtView === 'bilingual' ? 'bilingual' : 'immersive';
-    out.omniModule = out.omniModule === 'off' || out.omniModule === false ? 'off' : 'on';
-    out.effortMemory = out.effortMemory === 'off' || out.effortMemory === false ? 'off' : 'on';
+    out.omniModule = out.omniModule === 'on' || out.omniModule === true ? 'on' : 'off';
+    out.effortMemory = out.effortMemory === 'on' || out.effortMemory === true ? 'on' : 'off';
     out.linkTarget = out.linkTarget === 'external' ? 'external' : 'builtin';
     out.updateChannel = out.updateChannel === 'beta' ? 'beta' : 'stable';
     const rawLang = (out.language && out.language !== 'auto' ? out.language : '') || (out.lang && out.lang !== 'auto' ? out.lang : '');
@@ -365,9 +366,9 @@
   const getMotionLevel = () => pickOf(cfg.motionLevel, 'off|subtle|standard|ultra', 'ultra');
   const getTargetFps = () => pickOf(String(cfg.targetFps || ''), '60|120|180|native', '180');
   const getMinFrameGapMs = () => ({ native: 0, 60: 15.2, 120: 7.5 })[getTargetFps()] ?? 4.8;
-  const getTelemetryMode = () => pickOf(cfg.telemetryModule, 'on|off', 'auto');
-  const getEffortSliderMode = () => pickOf(cfg.effortSliderModule, 'on|off', 'auto');
-  const getEffortMemoryMode = () => (cfg.effortMemory === 'off' || cfg.effortMemory === false ? 'off' : 'on');
+  const getTelemetryMode = () => pickOf(cfg.telemetryModule, 'auto|on', 'off');
+  const getEffortSliderMode = () => pickOf(cfg.effortSliderModule, 'auto|on', 'off');
+  const getEffortMemoryMode = () => (cfg.effortMemory === 'on' || cfg.effortMemory === true ? 'on' : 'off');
   const getHostLocalizationMode = () => pickOf(cfg.hostLocalization, 'on|off', 'auto');
   const getThoughtTranslateMode = () => pickOf(cfg.thoughtTranslate, 'machine|ai', 'off');
   const getThoughtTriggerTiming = () => (cfg.thoughtTrigger === 'expand' ? 'expand' : 'preload');
@@ -388,7 +389,7 @@
   const getAmbientFloat = () => Number(getAmbientIntensitySetting()) / 100;
   const getAmbientCssValue = () => String(getAmbientFloat());
   const getThoughtView = () => (cfg.thoughtView === 'bilingual' ? 'bilingual' : 'immersive');
-  const getOmniMode = () => (cfg.omniModule === 'off' || cfg.omniModule === false ? 'off' : 'on');
+  const getOmniMode = () => (cfg.omniModule === 'on' || cfg.omniModule === true ? 'on' : 'off');
   const getLinkTarget = () => (cfg.linkTarget === 'external' ? 'external' : 'builtin');
 
   const resolveAuraSpectrumMode = () => {
@@ -1131,7 +1132,7 @@
         'thought-translate': getThoughtTranslateMode(), accent: effAccent, corners: getCornerStyle(),
         'scroll-bottom': cfg.scrollBottomMotion === 'instant' ? 'instant' : 'smooth', 'code-font': getCodeFont(),
         ligatures: isCodeLigaturesEnabled() ? '1' : '0', ambient: getAmbientCssValue(),
-        home: cfg.homeLayout === 'classic' ? 'classic' : cfg.homeLayout === 'off' ? 'off' : 'studio',
+        home: cfg.homeLayout === 'studio' ? 'studio' : cfg.homeLayout === 'off' ? 'off' : 'classic',
         composer: cfg.composerRestyle === false ? 'off' : 'on', 'logo-ink': cfg.logoInk === 'foreground' ? 'foreground' : 'accent',
         sidebar: cfg.sidebarRestyle === false ? 'off' : 'on', 'sidebar-compact': cfg.sidebarCompact === true ? 'on' : 'off',
         'sb-fold': cfg.sidebarNavFold === 'on' ? 'on' : 'off', mascot: cfg.mascot || 'crab', lang,

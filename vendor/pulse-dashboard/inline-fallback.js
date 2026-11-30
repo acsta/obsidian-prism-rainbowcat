@@ -1617,7 +1617,7 @@
     function sync(cfg) {
       if (cfg && typeof cfg.language === 'string' && cfg.language) expLang = cfg.language;
       const raw = cfg && cfg.telemetryModule;
-      mode = raw === 'on' || raw === 'off' ? raw : 'auto';
+      mode = raw === 'on' || raw === 'auto' ? raw : 'off';
       if (srEl && mode !== 'off') {
         syncLbls();
         if (lastSnap) applySnap(lastSnap);
