@@ -334,6 +334,12 @@ test('4. Channel 8 Cosmic Sanctuary mounts 4 companions + 4 distinct sci-fi toys
   assert.ok(mountedCss.textContent.includes('--ag-cos-r-card:22px'));
   assert.ok(mountedCss.textContent.includes('--ag-cos-r-card:16px'));
   assert.ok(mountedCss.textContent.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));
+  assert.ok(mountedCss.textContent.includes('--_fr:color-mix(in srgb,var(--primary) 42%,transparent)!important;'), 'Cosmic base must define focus ring token --_fr');
+  assert.ok(mountedCss.textContent.includes('--ag-cs-tonal-3:#0E1C38!important;'), 'Cosmic cobalt must override tonal-3 so tables/headers stay cobalt blue instead of purple');
+  assert.ok(mountedCss.textContent.includes('--ag-cs-tonal-3:#13112D!important;'), 'Cosmic violet must declare dedicated indigo-violet tonal-3');
+  assert.ok(mountedCss.textContent.includes('--ag-cs-tonal-3:#F2E4CC!important;'), 'Cosmic dawn light must use distinct warm table header tint');
+  assert.ok(mountedCss.textContent.includes('--ag-cs-tonal-3:#FAF0C8!important;'), 'Cosmic honey light must use distinct honey table header tint');
+  assert.ok(mountedCss.textContent.includes('--ag-cs-tonal-3:#E5F2E4!important;'), 'Cosmic verdant light must use distinct sage table header tint');
   assert.equal(mountedCss.textContent.includes('sakura'), false);
   cssPal = 'obsidian';
   catSanctuary.syncCosmicThemeStyle(cssDoc);

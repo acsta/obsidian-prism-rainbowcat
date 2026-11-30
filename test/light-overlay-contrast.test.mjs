@@ -100,6 +100,24 @@ test('light-theme overlays avoid specificity inversion and dark fallback leaks a
   assert.ok(baseSection.includes('[data-testid="section-header"] :is([data-testid="pinned-section-header"],[data-testid="coordinator-section-header"]){border-top:0 !important;'), 'nested pinned/coordinator section headers must not draw duplicate stacked top borders');
   assert.ok(lightSection.includes('& .bg-sidebar{background-color:#F2F4FA !important;}'), 'light rainbow sticky headers must use explicit opaque #F2F4FA matching porcelain mica sidebar');
 
+  // 6b. Rainbow palette must inherit full light/dark tonal & border tokens (including lightPreset=alabaster) so chat tables never render black thead or invisible dividers
+  assert.ok(baseSection.includes('&:is([data-ag-cs-palette="obsidian"],[data-ag-cs-palette="rainbow"]){'), 'palette="rainbow" must inherit obsidian dark/light base tokens');
+  assert.ok(baseSection.includes('&:is([data-ag-cs-palette="obsidian"],[data-ag-cs-palette="warm"],[data-ag-cs-palette="rainbow"]),'), 'palette="rainbow" must inherit derived border/surface tokens');
+  assert.ok(baseSection.includes('&:is(:not([data-ag-cs-light-preset="alabaster"]),[data-ag-cs-palette="rainbow"])[data-ag-cs-theme="light"]'), 'palette="rainbow" light mode must apply light tonal tokens even when lightPreset=alabaster');
+  assert.ok(baseSection.includes('& :is(th+th,td+td){border-left:1px solid '), 'markdown tables must render subtle column dividers');
+  assert.ok(baseSection.includes('& thead th{background-color:var(--ag-cs-tonal-3) !important;') && baseSection.includes('color:var(--foreground) !important;'), 'markdown table header must enforce readable foreground color');
+  assert.ok(baseSection.includes('& tbody tr+tr td{border-top:1px solid ') && baseSection.includes('!important;'), 'markdown table row dividers must enforce visible borders');
+
+  // 6c. Silk, Champagne, and Host light palettes must declare scrollbar (--_s8/--_s9), focus ring (--_fr/--_fh), tooltip (--_tg/--_tc), and light border fallbacks
+  assert.ok(hostLightVarsLine.includes('--ag-cs-border-1:color-mix(in srgb,var(--foreground,#0F172A) 11%,transparent);'), 'host light block must override dark #fff fallback on --ag-cs-border-1');
+  const silkBlock = css.slice(css.indexOf('html[data-ag-cs-style][data-ag-cs-palette="silk"]'), css.indexOf('html[data-ag-cs-style][data-ag-cs-palette="champagne"]'));
+  const champagneBlock = css.slice(css.indexOf('html[data-ag-cs-style][data-ag-cs-palette="champagne"]'));
+  for (const [name, blk] of [['silk', silkBlock], ['champagne', champagneBlock]]) {
+    for (const tok of ['--_s8:', '--_s9:', '--_fr:', '--_fh:', '--_tg:', '--_tc:', '--_aw:']) {
+      assert.ok(blk.includes(tok), `${name} palette must declare ${tok} to avoid invisible scrollbars, focus rings, or tooltips`);
+    }
+  }
+
   // 7. CSS hygiene & Channel 1 budget check
   assert.equal(/:has\(/.test(css), false, 'style.css must have 0 :has() selectors');
   assert.equal(/[^\x00-\x7F]/.test(css), false, 'style.css must remain pure ASCII');
