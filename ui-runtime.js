@@ -2881,6 +2881,8 @@
   };
 
   const triggerOpticalWaveClick = (ev) => {
+    if (typeof ev?.button === 'number' && ev.button !== 0) return;
+    if (homeRippleMod?.shouldSkipClickFx?.(ev)) return;
     const pal = getEffectivePalette();
     if ((pal !== 'silk' && pal !== 'champagne' && pal !== 'cosmic') || !isMotionStandardOrUltra()) return;
     if (Number.isFinite(ev?.clientX)) convAuraCtl.triggerClickRipple?.(undefined, ev.clientX, true, ev.clientY);

@@ -2100,7 +2100,7 @@ function packLzssJsExpr(text, protectFirstList = []) {
   const tokStart = bestStart;
   const tokEnd = bestStart + bestLen;
   const BASE = LZSS_SAFE_ASCII.length; // 89
-  const shortSlots = Math.floor(bestLen * 0.72);
+  const shortSlots = Math.floor(bestLen * 0.44);
   const longBase = tokStart + shortSlots;
   const longSlots = bestLen - shortSlots;
   const shortMaxDist = Math.floor((shortSlots * BASE) / 24);
@@ -5625,7 +5625,12 @@ function compileUnifiedBundle() {
   // Assign 2-byte UTF-8 index slots (0..1791) to entries referenced by the most modules!
   chosenPool.sort((a, b) => b.moduleHits - a.moduleHits || b.totalOccs - a.totalOccs || b.sortScore - a.sortScore);
 
-  const sharedPoolList = chosenPool.map((x) => x.strVal);
+  const sortTier = (a) => a.sort((x, y) => (x.strVal < y.strVal ? -1 : x.strVal > y.strVal ? 1 : 0));
+  const sharedPoolList = [
+    ...sortTier(chosenPool.slice(0, 88)),
+    ...sortTier(chosenPool.slice(88, 1975)),
+    ...sortTier(chosenPool.slice(1975)),
+  ].map((x) => x.strVal);
   const poolIndexMap = new Map();
   for (let idx = 0; idx < sharedPoolList.length; idx++) {
     poolIndexMap.set(sharedPoolList[idx], idx);

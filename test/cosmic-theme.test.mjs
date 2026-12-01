@@ -783,3 +783,130 @@ test('10. Rainbow & Fluid aesthetic overhaul: Rainbow pixel mode removed, Silk/C
   const uiSrc = fs.readFileSync(path.join(ROOT, 'ui-runtime.js'), 'utf8');
   assert.ok(uiSrc.includes('#ag-prism-cosmic-pulse-css'), 'ui-runtime must purge Cosmic Pulse shadow styles when switching away from cosmic');
 });
+
+test('11. Sidebar sticky header opacity & click FX target exclusion (buttons, agent output, user input box)', () => {
+  // 1) Cosmic CSS defines host-proof --ag-sb-surf & --_rb, prevents sticky bleed-through, keeps project action buttons unobstructed, and removes double selected accent bar
+  const cosCss = catSanctuary.COSMIC_THEME_CSS;
+  for (const hex of ['#080612', '#070613', '#050B18', '#EDE0C7', '#FAF1C9', '#E5EFE3']) {
+    assert.ok(cosCss.includes(`--ag-sb-surf:${hex}!important;`), `COSMIC_THEME_CSS must pin explicit --ag-sb-surf:${hex} immune to host --sidebar overrides`);
+  }
+  assert.ok(
+    cosCss.includes('[data-testid="sidebar-split"]>div:first-child [role="navigation"]{position:relative!important;isolation:isolate!important;background-color:transparent!important;background-image:none!important;--sidebar:var(--ag-sb-surf)!important;--color-sidebar:var(--ag-sb-surf)!important;}'),
+    'COSMIC_THEME_CSS must re-pin --sidebar to --ag-sb-surf on navigation and float ambient wash on ::after'
+  );
+  assert.ok(
+    cosCss.includes('[data-testid="sidebar-split"]>div:first-child :is([class*="overflow-y"] .bg-sidebar,[data-testid="section-header"]):not(button):not([data-testid="project-header"]):not([data-testid="conversation-row-sidebar"]):not(.agy-sidebar-row):not([data-selected="true"]){background-color:var(--ag-sb-surf)!important;}'),
+    'COSMIC_THEME_CSS must paint opaque --ag-sb-surf on scrollable .bg-sidebar/section-header while excluding project-header buttons'
+  );
+  assert.ok(
+    cosCss.includes('[data-testid="sidebar-split"]>div:first-child :is([data-testid="pinned-section-header"],[data-testid="coordinator-section-header"]){background-color:var(--ag-sb-surf)!important;z-index:2;}'),
+    'COSMIC_THEME_CSS must keep pinned/coordinator headers opaque at z-index:2 above scrolling rows'
+  );
+  assert.equal(cosCss.includes('z-index:10;'), false, 'COSMIC_THEME_CSS must never force z-index:10 on sticky/bg-sidebar (buries project row +/more action buttons)');
+  assert.equal(cosCss.includes('inset 2.5px 0 0 var(--primary)'), false, 'COSMIC_THEME_CSS must not draw duplicate inset left accent bar colliding with style.css ::after pill');
+  assert.equal(/[^\x00-\x7F]/.test(cosCss), false, 'COSMIC_THEME_CSS must remain pure ASCII');
+  assert.equal(cosCss.includes(':has('), false, 'COSMIC_THEME_CSS must have zero :has() selectors');
+
+  // 2) Target exclusion helpers in both cat-sanctuary-client.js and home-ripple-host.js
+  const homeRippleHost = require(path.join(ROOT, 'home-ripple-host.js'));
+  const checkers = [
+    ['cosmic', catSanctuary.shouldSkipCosmicClickFx],
+    ['homeRipple', homeRippleHost.shouldSkipClickFx],
+  ];
+
+  const makeMockTarget = ({ matchTokens = [], prevTestId = '', contentEditable = false, cursor = 'default' } = {}) => {
+    const tokens = new Set(matchTokens);
+    const matchesSimple = (sel) =>
+      String(sel)
+        .split(',')
+        .map((s) => s.trim())
+        .some((part) => tokens.has(part));
+    const el = {
+      nodeType: 1,
+      isContentEditable: contentEditable,
+      previousElementSibling: prevTestId ? { getAttribute: (k) => (k === 'data-testid' ? prevTestId : null) } : null,
+      parentElement: null,
+      matches: matchesSimple,
+      closest: (sel) => (matchesSimple(sel) ? el : null),
+      _cursor: cursor,
+    };
+    return el;
+  };
+
+  const origGetComputedStyle = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = (el) => ({ cursor: el?._cursor || 'default' });
+  try {
+    for (const [label, fn] of checkers) {
+      assert.equal(typeof fn, 'function', `${label} must export click-FX skip helper`);
+      // Clickable buttons & controls -> skipped
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['button'] }) }), true, `${label}: <button> skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[role="button"]'] }) }), true, `${label}: role=button skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['.cursor-pointer'] }) }), true, `${label}: .cursor-pointer skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[data-testid="conversation-row-sidebar"]'] }) }), true, `${label}: sidebar row skipped`);
+      assert.equal(fn({ target: makeMockTarget({ cursor: 'pointer' }) }), true, `${label}: computed cursor:pointer skipped`);
+      // Shadow DOM button via composedPath -> skipped
+      const shadowHost = makeMockTarget({});
+      const shadowChip = makeMockTarget({ matchTokens: ['.chip'] });
+      assert.equal(
+        fn({ target: shadowHost, composedPath: () => [shadowChip, { nodeType: 11 }, shadowHost] }),
+        true,
+        `${label}: Shadow DOM clickable .chip skipped`
+      );
+      // Agent text output -> skipped
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[data-testid="agent-response"]'] }) }), true, `${label}: agent-response skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[data-testid="planner-response-text"]'] }) }), true, `${label}: planner-response-text skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[data-markdown-root]'] }) }), true, `${label}: data-markdown-root skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[data-testid="artifact-view"]'] }) }), true, `${label}: artifact-view skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['.ag-prism-thought-overlay'] }) }), true, `${label}: thought overlay skipped`);
+      assert.equal(fn({ target: makeMockTarget({ prevTestId: 'thinking-collapsible-trigger' }) }), true, `${label}: expanded thought sibling skipped`);
+      // User input box -> skipped
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[data-testid="agent-input-box"]'] }) }), true, `${label}: agent-input-box skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['.surface-composer-card'] }) }), true, `${label}: surface-composer-card skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[data-lexical-editor="true"]'] }) }), true, `${label}: lexical editor skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['textarea'] }) }), true, `${label}: textarea skipped`);
+      assert.equal(fn({ target: makeMockTarget({ contentEditable: true }) }), true, `${label}: isContentEditable skipped`);
+      // Blank canvas / empty area -> allowed!
+      assert.equal(fn({ target: makeMockTarget({}) }), false, `${label}: blank background allowed`);
+      assert.equal(fn({ button: 0, clientX: 200, clientY: 200 }), false, `${label}: targetless synthetic event allowed`);
+    }
+
+    // 3) syncCosmicClickFx end-to-end: spawns burst on empty background, suppresses on button/agent-output/composer
+    const listeners = new Map();
+    const appended = [];
+    const origWin = globalThis.window;
+    const fakeWin = {
+      addEventListener: (t, cb) => listeners.set(t, cb),
+      removeEventListener: (t) => listeners.delete(t),
+      getComputedStyle: (el) => ({ cursor: el?._cursor || 'default' }),
+      matchMedia: () => ({ matches: false }),
+    };
+    const fakeDoc = {
+      documentElement: {
+        getAttribute: (k) => (k === 'data-ag-cs-palette' ? 'cosmic' : k === 'data-ag-cosmic-style' ? 'dawn' : k === 'data-ag-cs-motion' ? 'ultra' : k === 'data-ag-cs-ambient' ? '1' : null),
+      },
+      body: { appendChild: (el) => { appended.push(el); return el; } },
+      createElement: () => ({ className: '', style: { cssText: '' }, setAttribute() {}, appendChild() {}, remove() {} }),
+    };
+    globalThis.window = fakeWin;
+    try {
+      catSanctuary.syncCosmicClickFx(fakeDoc, true);
+      const onDown = listeners.get('pointerdown');
+      assert.equal(typeof onDown, 'function', 'syncCosmicClickFx must bind pointerdown');
+      onDown({ button: 0, clientX: 120, clientY: 160, target: makeMockTarget({ matchTokens: ['button'] }) });
+      onDown({ button: 0, clientX: 120, clientY: 160, target: makeMockTarget({ matchTokens: ['[data-testid="agent-response"]'] }) });
+      onDown({ button: 0, clientX: 120, clientY: 160, target: makeMockTarget({ matchTokens: ['[data-testid="agent-input-box"]'] }) });
+      assert.equal(appended.length, 0, 'excluded targets must spawn 0 cosmic click bursts');
+      onDown({ button: 0, clientX: 120, clientY: 160, target: makeMockTarget({}) });
+      assert.equal(appended.length, 1, 'empty canvas click must spawn 1 cosmic click burst');
+      catSanctuary.syncCosmicClickFx(fakeDoc, false);
+    } finally {
+      globalThis.window = origWin;
+    }
+
+    // 4) ui-runtime triggerOpticalWaveClick delegates to homeRippleMod.shouldSkipClickFx
+    const uiSrc = fs.readFileSync(path.join(ROOT, 'ui-runtime.js'), 'utf8');
+    assert.ok(uiSrc.includes('homeRippleMod?.shouldSkipClickFx?.(ev)'), 'ui-runtime triggerOpticalWaveClick must apply click-FX target exclusions');
+  } finally {
+    globalThis.getComputedStyle = origGetComputedStyle;
+  }
+});
