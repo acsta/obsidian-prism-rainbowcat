@@ -188,8 +188,8 @@
       const html = getRootHtml();
       const pal = ga(html, 'data-ag-cs-palette') || 'obsidian';
       if (pal === 'cosmic') {
-        const cs = ga(html, 'data-ag-cosmic-style') || 'nova';
-        return cs === 'cobalt' || cs === 'honey' ? 'cobalt' : cs === 'dawn' ? 'amber' : cs === 'verdant' ? 'follow' : 'iris';
+        const reg = G.__agCosmicReg || (typeof require === 'function' ? require('./cosmic-registry.js') : null);
+        return reg ? reg.resolveCrystalMode(ga(html, 'data-ag-cosmic-style')) : 'iris';
       }
       if (pal === 'champagne') return 'amber';
       if (pal === 'silk') return 'cobalt';

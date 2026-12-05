@@ -6,6 +6,31 @@
   const G = root || (typeof globalThis !== 'undefined' ? globalThis : window);
   if (!G) return;
 
+  const A_VIS = 'data-ag-cs-caret-visible';
+  const A_EMP = 'data-ag-cs-caret-empty';
+  const A_TYP = 'data-ag-cs-caret-typing';
+  const A_HST = 'data-ag-cs-caret-host';
+  const A_SM = 'data-ag-cs-smooth-caret';
+  const C_CLS = 'ag-cs-smooth-caret';
+  const C_SEL = '.' + C_CLS;
+  const ED_SEL = '[data-testid="agent-input-box"] [contenteditable="true"]';
+
+  const isFn = (v) => typeof v === 'function';
+  const raf = (fn) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : 0);
+  const caf = (id) => {
+    if (id && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(id);
+  };
+  const st = (fn, ms) => (typeof setTimeout === 'function' ? setTimeout(fn, ms) : null);
+  const clrTm = (id) => {
+    if (id && typeof clearTimeout === 'function') clearTimeout(id);
+  };
+  const okRect = (r) => Boolean(r && r.height > 0 && (r.left > 0 || r.top > 0 || r.right > 0));
+  const rEdge = (r) => (Number.isFinite(r.right) ? r.right : r.left + (r.width || 0));
+  const rmAttr = (el, a) => {
+    if (el.hasAttribute(a)) el.removeAttribute(a);
+  };
+  const getBcr = (n) => (isFn(n?.getBoundingClientRect) ? n.getBoundingClientRect() : null);
+
   function snapDevicePx(value, dpr = 1) {
     const v = Number(value) || 0;
     const d = Number.isFinite(Number(dpr)) && Number(dpr) > 0 ? Math.min(4, Number(dpr)) : 1;
@@ -14,10 +39,13 @@
 
   function createSmoothCaretController({ isDestroyed, isEnabled, setAttrIfChanged, runGuardedMut }) {
     let caretTypingTimer = null;
+    let caretSettleTimer = null;
     let caretRaf = 0;
     let pendingCaretTyping = false;
     let pendingCaretRefreshMetrics = false;
     let pendingCaretScroll = false;
+    let pendingCaretForce = false;
+    let pendingCaretSettle = false;
     let editorMetricsEpoch = 1;
     let cachedEditors = [];
     let lastEditorScanAt = 0;
@@ -27,118 +55,235 @@
     const caretNodeCache = new WeakMap();
     const selectionSigCache = new WeakMap();
 
-    function teardown() {
-      if (caretTypingTimer) {
-        clearTimeout(caretTypingTimer);
-        caretTypingTimer = null;
-      }
-      if (caretRaf && typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(caretRaf);
-        caretRaf = 0;
-      }
-      pendingCaretTyping = false;
-      pendingCaretRefreshMetrics = false;
-      pendingCaretScroll = false;
+    const clrSettle = () => {
+      clrTm(caretSettleTimer);
+      caretSettleTimer = null;
+    };
+
+    const scheduleSettle = () => {
+      caretSettleTimer = st(() => {
+        caretSettleTimer = null;
+        if (!isDestroyed() && isEnabled()) sync(false, false, true, true);
+      }, 48);
+    };
+
+    const cancelRaf = () => {
+      caf(caretRaf);
+      caretRaf = 0;
+    };
+
+    const teardown = () => {
+      clrTm(caretTypingTimer);
+      caretTypingTimer = null;
+      clrSettle();
+      cancelRaf();
+      pendingCaretTyping = pendingCaretRefreshMetrics = pendingCaretScroll = pendingCaretForce = pendingCaretSettle = false;
       cachedEditors = [];
       lastEditorScanAt = 0;
       if (typeof document === 'undefined') return;
-      document.querySelectorAll('.ag-cs-smooth-caret').forEach((n) => n.remove());
-      document.querySelectorAll('[data-ag-cs-smooth-caret]').forEach((n) => n.removeAttribute('data-ag-cs-smooth-caret'));
-      document.querySelectorAll('[data-ag-cs-caret-host]').forEach((n) => n.removeAttribute('data-ag-cs-caret-host'));
-    }
+      document.querySelectorAll(C_SEL).forEach((n) => n.remove());
+      document.querySelectorAll(`[${A_SM}]`).forEach((n) => n.removeAttribute(A_SM));
+      document.querySelectorAll(`[${A_HST}]`).forEach((n) => n.removeAttribute(A_HST));
+    };
 
-    function bumpMetricsEpoch() {
+    const bumpMetricsEpoch = () => {
       editorMetricsEpoch += 1;
       lastEditorScanAt = 0;
       emptyCaretProbeCache = new WeakMap();
-    }
+    };
 
-    function getCachedEditorMetrics(ed, forceRefresh = false) {
+    const getCachedEditorMetrics = (ed, forceRefresh = false) => {
       let rec = editorMetricsCache.get(ed);
-      if (rec && !forceRefresh && rec.epoch === editorMetricsEpoch) return rec;
+      if (rec && !forceRefresh && rec.e === editorMetricsEpoch) return rec;
       const cs = typeof getComputedStyle === 'function' ? getComputedStyle(ed) : null;
       const padL = parseFloat(cs?.paddingLeft || '8') || 8;
       const padT = parseFloat(cs?.paddingTop || '8') || 8;
       const fontSize = parseFloat(cs?.fontSize || '14') || 14;
       const lineH = parseFloat(cs?.lineHeight || '22') || fontSize * 1.5 || 22;
-      const estGlyphH = Math.max(16, Math.min(24, Math.round(fontSize * 1.28)));
-      const defaultH = Math.max(16, Math.min(28, lineH));
-      const estEmptyTopOffset = padT + Math.max(0, Math.round((defaultH - estGlyphH) / 2));
-      rec = { padL, padT, fontSize, lineH, estGlyphH, defaultH, estEmptyTopOffset, epoch: editorMetricsEpoch };
+      const h = Math.max(16, Math.min(24, Math.round(fontSize * 1.28)));
+      const y = padT + Math.max(0, Math.round((Math.max(16, Math.min(28, lineH)) - h) / 2));
+      rec = { l: padL, h, y, r: cs?.direction === 'rtl', e: editorMetricsEpoch };
       editorMetricsCache.set(ed, rec);
       return rec;
-    }
+    };
 
-    function measureEditorCaretBox(ed, refreshMetrics = false) {
+    const probeTextEdge = (node, offset, toRight) => {
+      if (!node || typeof document === 'undefined' || !isFn(document.createRange)) return null;
+      const val = typeof node.nodeValue === 'string' ? node.nodeValue : '';
+      const len = val.length;
+      if (!len) return null;
+      let a;
+      let b;
+      if (toRight) {
+        if (offset <= 0 || offset > len) return null;
+        a = offset - 1;
+        b = offset;
+        const c = val.charCodeAt(a);
+        if (c >= 0xdc00 && c <= 0xdfff && a > 0) a -= 1;
+      } else {
+        if (offset < 0 || offset >= len) return null;
+        a = offset;
+        b = offset + 1;
+        const c = val.charCodeAt(a);
+        if (c >= 0xd800 && c <= 0xdbff && b < len) b += 1;
+      }
+      const code = val.charCodeAt(a);
+      if (code === 10 || code === 13 || code === 8203) return null;
+      try {
+        const rg = document.createRange();
+        rg.setStart(node, a);
+        rg.setEnd(node, b);
+        const rs = isFn(rg.getClientRects) ? rg.getClientRects() : null;
+        const r = rs && rs.length > 0 ? rs[toRight ? rs.length - 1 : 0] : getBcr(rg);
+        return okRect(r) ? r : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const getElEdgeRect = (el, toRight, gh) => {
+      if (!el) return null;
+      const rs = isFn(el.getClientRects) ? el.getClientRects() : null;
+      let r = null;
+      if (rs && rs.length > 0) {
+        for (let i = toRight ? rs.length - 1 : 0; toRight ? i >= 0 : i < rs.length; i += toRight ? -1 : 1) {
+          if (rs[i] && rs[i].height > 0) {
+            r = rs[i];
+            break;
+          }
+        }
+      }
+      if (!r) r = getBcr(el);
+      if (!okRect(r)) return null;
+      const height = Math.min(gh, r.height || gh);
+      return {
+        collapsed: true,
+        left: toRight ? rEdge(r) : r.left,
+        top: r.height > gh + 2 ? r.top + (r.height - gh) / 2 : r.top,
+        height,
+      };
+    };
+
+    const probeChild = (n, toR, gh) => {
+      if (!n || n.nodeName === 'BR') return null;
+      if (n.nodeType === 3) {
+        const pr = probeTextEdge(n, toR ? (n.nodeValue || '').length : 0, toR);
+        return pr ? { collapsed: true, left: toR ? rEdge(pr) : pr.left, top: pr.top, height: pr.height } : null;
+      }
+      return n.nodeType === 1 ? getElEdgeRect(n, toR, gh) : null;
+    };
+
+    const getTextSig = (ed, fNode) => {
+      let nodeSig;
+      if (fNode && typeof fNode.nodeValue === 'string') {
+        const v = fNode.nodeValue;
+        const n = v.length;
+        if (n <= 256) nodeSig = v;
+        else {
+          const mid = (n - 64) >> 1;
+          nodeSig = `${n}:${v.slice(0, 64)}|${v.slice(mid, mid + 64)}|${v.slice(n - 64)}`;
+        }
+      } else {
+        nodeSig = typeof ed.firstChild?.textContent === 'string' ? ed.firstChild.textContent.length : (ed.textContent || '').length;
+      }
+      const p = fNode && fNode !== ed ? fNode.parentNode : null;
+      const g = p && p !== ed ? p.parentNode : null;
+      const blk = g && g !== ed ? g : p;
+      const bLen = typeof blk?.textContent === 'string' ? blk.textContent.length : -1;
+      return `${p?.childNodes?.length ?? -1}:${g?.childNodes?.length ?? -1}:${bLen}:${nodeSig}`;
+    };
+
+    const measureEditorCaretBox = (ed, refreshMetrics = false) => {
       if (!ed) return null;
       const edRect = ed.getBoundingClientRect();
-      const { padL, estGlyphH, estEmptyTopOffset } = getCachedEditorMetrics(ed, refreshMetrics);
+      const { l: padL, h: estGlyphH, y: estEmptyTopOffset, r: isRtl } = getCachedEditorMetrics(ed, refreshMetrics);
 
       const checkScrollBounds = (box) => {
         if (!box || !box.collapsed) return box;
         if ((ed.scrollHeight || 0) > (ed.clientHeight || 0) + 2 && edRect.height > 0) {
-          if (box.top < edRect.top - 4 || box.top + box.height > edRect.bottom + 6) {
-            return { collapsed: false };
-          }
+          if (box.top < edRect.top - 4 || box.top + box.height > edRect.bottom + 6) return { collapsed: false };
         }
         return box;
       };
+      const mkBox = (left, top, height) => checkScrollBounds({ collapsed: true, left, top, height });
 
       const cacheEmptyProbe = (boxRect) => {
         if (boxRect && boxRect.height > 0 && boxRect.height < 36 && edRect.height > 0) {
           emptyCaretProbeCache.set(ed, {
-            dx: boxRect.left - edRect.left,
-            dy: boxRect.top - edRect.top,
-            height: boxRect.height,
-            epoch: editorMetricsEpoch,
+            x: boxRect.left - edRect.left,
+            y: boxRect.top - edRect.top,
+            h: boxRect.height,
+            e: editorMetricsEpoch,
           });
         }
       };
 
-      if (typeof document !== 'undefined' && typeof document.getSelection === 'function') {
+      if (typeof document !== 'undefined' && isFn(document.getSelection)) {
         const sel = document.getSelection();
         if (sel && sel.rangeCount > 0) {
-          const range = typeof sel.getRangeAt === 'function' ? sel.getRangeAt(0) : null;
+          const range = isFn(sel.getRangeAt) ? sel.getRangeAt(0) : null;
           const isCol0 = range && typeof range.collapsed === 'boolean' ? range.collapsed : Boolean(sel.isCollapsed);
           if (!isCol0) return { collapsed: false };
           if (range && ed.contains && ed.contains(range.startContainer)) {
-            const rects = typeof range.getClientRects === 'function' ? range.getClientRects() : [];
-            const r0 =
-              rects && rects.length > 0
-                ? rects[rects.length - 1]
-                : typeof range.getBoundingClientRect === 'function'
-                ? range.getBoundingClientRect()
-                : null;
-            if (r0 && r0.height > 0 && (r0.left > 0 || r0.top > 0)) {
-              return checkScrollBounds({ collapsed: true, left: r0.left, top: r0.top, height: r0.height });
-            }
-
             const sc = range.startContainer;
             const so = range.startOffset;
-            if (sc?.nodeName === 'BR' && typeof sc.getBoundingClientRect === 'function') {
-              const brRect = sc.getBoundingClientRect();
+            const rects = isFn(range.getClientRects) ? range.getClientRects() : [];
+            const r0 = rects && rects.length > 0 ? rects[rects.length - 1] : getBcr(range);
+            if (r0 && r0.height > 0 && (r0.left > 0 || r0.top > 0)) {
+              let left = r0.left;
+              if (!isRtl && sc?.nodeType === 3 && so > 0) {
+                const cc = typeof sc.nodeValue === 'string' ? sc.nodeValue.charCodeAt(so - 1) : 0;
+                if (!(cc >= 0x0590 && cc <= 0x08ff) && !(cc >= 0xfb1d && cc <= 0xfefc)) {
+                  const pr = probeTextEdge(sc, so, true);
+                  if (
+                    pr &&
+                    pr.width > 0 &&
+                    Number.isFinite(pr.right) &&
+                    Math.abs(pr.top + pr.height / 2 - (r0.top + r0.height / 2)) < Math.max(pr.height, r0.height) * 0.6 &&
+                    r0.left >= pr.left - 2 &&
+                    r0.left < pr.right - 0.75
+                  ) {
+                    left = pr.right;
+                  }
+                }
+              }
+              return mkBox(left, r0.top, r0.height);
+            }
+
+            if (sc?.nodeType === 3) {
+              const prPrev = probeTextEdge(sc, so, true);
+              if (prPrev) return mkBox(rEdge(prPrev), prPrev.top, prPrev.height);
+              const prNext = probeTextEdge(sc, so, false);
+              if (prNext) return mkBox(prNext.left, prNext.top, prNext.height);
+              if (sc.parentElement && sc.parentElement !== ed) {
+                const box = getElEdgeRect(sc.parentElement, so > 0, estGlyphH);
+                if (box) return checkScrollBounds(box);
+              }
+            }
+            if (sc?.nodeName === 'BR') {
+              const brRect = getBcr(sc);
               if (brRect && brRect.height > 0 && (brRect.left > 0 || brRect.top > 0)) {
                 if (!ed.textContent) cacheEmptyProbe(brRect);
-                return checkScrollBounds({ collapsed: true, left: brRect.left, top: brRect.top, height: brRect.height });
+                return mkBox(brRect.left, brRect.top, brRect.height);
               }
             }
             if (sc && sc.nodeType === 1) {
               const childAt = sc.childNodes?.[so];
-              if (childAt?.nodeName === 'BR' && typeof childAt.getBoundingClientRect === 'function') {
-                const brRect = childAt.getBoundingClientRect();
+              if (childAt?.nodeName === 'BR') {
+                const brRect = getBcr(childAt);
                 if (brRect && brRect.height > 0 && (brRect.left > 0 || brRect.top > 0)) {
                   if (sc.childNodes.length <= 1 && !ed.textContent) cacheEmptyProbe(brRect);
-                  return checkScrollBounds({ collapsed: true, left: brRect.left, top: brRect.top, height: brRect.height });
+                  return mkBox(brRect.left, brRect.top, brRect.height);
                 }
               }
               const childPrev = so > 0 ? sc.childNodes?.[so - 1] : null;
-              if (childPrev?.nodeName === 'BR' && typeof childPrev.getBoundingClientRect === 'function') {
-                const brRect = childPrev.getBoundingClientRect();
+              if (childPrev?.nodeName === 'BR') {
+                const brRect = getBcr(childPrev);
                 if (brRect && brRect.height > 0 && (brRect.left > 0 || brRect.top > 0)) {
                   const isManagedEmptyLine =
-                    (typeof childPrev.hasAttribute === 'function' && childPrev.hasAttribute('data-lexical-managed-linebreak')) ||
+                    (isFn(childPrev.hasAttribute) && childPrev.hasAttribute('data-lexical-managed-linebreak')) ||
                     sc.childNodes.length === 1;
-                  const scRect = typeof sc.getBoundingClientRect === 'function' ? sc.getBoundingClientRect() : null;
+                  const scRect = getBcr(sc);
                   const lineLeft = scRect && scRect.left > 0 ? scRect.left : brRect.left;
                   const lineTop = isManagedEmptyLine ? brRect.top : brRect.bottom;
                   const box = { collapsed: true, left: lineLeft, top: lineTop, height: brRect.height };
@@ -146,15 +291,12 @@
                   return checkScrollBounds(box);
                 }
               }
-              if (typeof sc.getBoundingClientRect === 'function' && sc !== ed) {
-                const scRect = sc.getBoundingClientRect();
+              const box = probeChild(childPrev, true, estGlyphH) || (so === 0 ? probeChild(childAt, false, estGlyphH) : null);
+              if (box) return checkScrollBounds(box);
+              if (sc !== ed) {
+                const scRect = getBcr(sc);
                 if (scRect && (scRect.left > 0 || scRect.top > 0)) {
-                  return checkScrollBounds({
-                    collapsed: true,
-                    left: scRect.left,
-                    top: scRect.top,
-                    height: Math.min(estGlyphH, scRect.height || estGlyphH),
-                  });
+                  return mkBox(scRect.left, scRect.top, Math.min(estGlyphH, scRect.height || estGlyphH));
                 }
               }
             }
@@ -163,24 +305,14 @@
       }
 
       const cached = emptyCaretProbeCache.get(ed);
-      if (cached && cached.epoch === editorMetricsEpoch) {
-        return checkScrollBounds({
-          collapsed: true,
-          left: edRect.left + cached.dx,
-          top: edRect.top + cached.dy,
-          height: cached.height,
-        });
+      if (cached && cached.e === editorMetricsEpoch) {
+        return mkBox(edRect.left + cached.x, edRect.top + cached.y, cached.h);
       }
 
-      return checkScrollBounds({
-        collapsed: true,
-        left: edRect.left + padL,
-        top: edRect.top + estEmptyTopOffset,
-        height: estGlyphH,
-      });
-    }
+      return mkBox(edRect.left + padL, edRect.top + estEmptyTopOffset, estGlyphH);
+    };
 
-    function resolveComposerEditors(activeEl, refreshMetrics) {
+    const resolveComposerEditors = (activeEl, refreshMetrics) => {
       const now = Date.now();
       const activeIsEditable = Boolean(
         activeEl && (activeEl.isContentEditable || activeEl.getAttribute?.('contenteditable') === 'true')
@@ -192,17 +324,17 @@
         cachedEditors.every((e) => e && e.isConnected !== false) &&
         (!activeIsEditable || cachedEditors.includes(activeEl));
       if (cacheValid) return cachedEditors;
-      cachedEditors = Array.from(document.querySelectorAll('[data-testid="agent-input-box"] [contenteditable="true"]'));
+      cachedEditors = Array.from(document.querySelectorAll(ED_SEL));
       lastEditorScanAt = now;
       return cachedEditors;
-    }
+    };
 
-    function measureSnapshot(refreshMetrics = false, checkScroll = true) {
+    const measureSnapshot = (refreshMetrics = false, checkScroll = true, forceMeasure = false) => {
       if (isDestroyed() || !isEnabled() || typeof document === 'undefined') return null;
       const activeEl = document.activeElement;
       const editors = resolveComposerEditors(activeEl, refreshMetrics);
       if (editors.length === 0) return null;
-      const sel = typeof document.getSelection === 'function' ? document.getSelection() : null;
+      const sel = isFn(document.getSelection) ? document.getSelection() : null;
       const list = [];
       for (const ed of editors) {
         const host = ed.parentElement;
@@ -211,37 +343,35 @@
         if (!isFocused) {
           selectionSigCache.delete(ed);
           const cachedCaret = caretNodeCache.get(host);
-          const caretVis = cachedCaret && cachedCaret.isConnected !== false
-            ? cachedCaret.getAttribute?.('data-ag-cs-caret-visible') === '1'
-            : Boolean(host.querySelector?.('.ag-cs-smooth-caret[data-ag-cs-caret-visible="1"]'));
-          if (!host.hasAttribute?.('data-ag-cs-caret-host') || ed.hasAttribute?.('data-ag-cs-smooth-caret') || caretVis) {
-            list.push({ ed, host, isFocused: false, measured: null, hostRect: null, clientLeft: 0, clientTop: 0, scrollLeft: 0, scrollTop: 0, isNowEmpty: true });
+          const caretVis =
+            cachedCaret && cachedCaret.isConnected !== false
+              ? cachedCaret.getAttribute?.(A_VIS) === '1'
+              : Boolean(host.querySelector?.(`${C_SEL}[${A_VIS}="1"]`));
+          if (!host.hasAttribute?.(A_HST) || ed.hasAttribute?.(A_SM) || caretVis) {
+            list.push({ ed, host, f: false, m: null, hr: null, cl: 0, ct: 0, sl: 0, st: 0, em: true });
           }
           continue;
         }
         let scrolledOnly = false;
         const rc = sel ? sel.rangeCount || 0 : 0;
-        const r0 = rc > 0 && typeof sel.getRangeAt === 'function' ? sel.getRangeAt(0) : null;
+        const r0 = rc > 0 && isFn(sel.getRangeAt) ? sel.getRangeAt(0) : null;
         const isCol = r0 && typeof r0.collapsed === 'boolean' ? r0.collapsed : rc > 0 ? Boolean(sel.isCollapsed) : true;
         const fNode = r0 && r0.endContainer !== undefined ? r0.endContainer : rc > 0 ? sel.focusNode : null;
         const fOff = r0 && typeof r0.endOffset === 'number' ? r0.endOffset : rc > 0 ? sel.focusOffset : -1;
         const childCnt = ed.childNodes ? ed.childNodes.length : 0;
-        const textSig =
-          fNode && typeof fNode.nodeValue === 'string'
-            ? fNode.nodeValue.length
-            : (ed.firstChild && typeof ed.firstChild.textContent === 'string' ? ed.firstChild.textContent.length : (ed.textContent || '').length);
+        const textSig = getTextSig(ed, fNode);
         const prevSig = selectionSigCache.get(ed);
-        const alreadySynced = Boolean(prevSig) && (ed.hasAttribute?.('data-ag-cs-smooth-caret') || prevSig.hidden);
+        const alreadySynced = Boolean(prevSig) && (ed.hasAttribute?.(A_SM) || prevSig.h);
         let sameSelection = false;
-        if (!refreshMetrics && alreadySynced) {
+        if (!refreshMetrics && !forceMeasure && alreadySynced) {
           sameSelection =
-            prevSig.epoch === editorMetricsEpoch &&
-            prevSig.rc === rc &&
-            prevSig.isCollapsed === isCol &&
-            prevSig.focusNode === fNode &&
-            prevSig.focusOffset === fOff &&
-            prevSig.childCnt === childCnt &&
-            prevSig.textSig === textSig;
+            prevSig.e === editorMetricsEpoch &&
+            prevSig.r === rc &&
+            prevSig.c === isCol &&
+            prevSig.n === fNode &&
+            prevSig.o === fOff &&
+            prevSig.k === childCnt &&
+            prevSig.t === textSig;
           // Zero forced-reflow fast path: skip scrollLeft/scrollTop DOM layout reads unless scroll was flagged or selection actually changed!
           if (sameSelection && !checkScroll) continue;
         }
@@ -250,52 +380,55 @@
         const hostScrollLeft = host.scrollLeft || 0;
         const hostScrollTop = host.scrollTop || 0;
         if (!refreshMetrics && alreadySynced && sameSelection) {
-          const sameScroll =
-            prevSig.edScrollLeft === edScrollLeft &&
-            prevSig.edScrollTop === edScrollTop &&
-            prevSig.hostScrollLeft === hostScrollLeft &&
-            prevSig.hostScrollTop === hostScrollTop;
-          if (sameScroll) continue;
+          if (
+            prevSig.el === edScrollLeft &&
+            prevSig.et === edScrollTop &&
+            prevSig.hl === hostScrollLeft &&
+            prevSig.ht === hostScrollTop
+          ) {
+            continue;
+          }
           scrolledOnly = true;
         }
         const measured = measureEditorCaretBox(ed, refreshMetrics);
         const hostRect = measured && measured.collapsed ? host.getBoundingClientRect() : null;
         selectionSigCache.set(ed, {
-          epoch: editorMetricsEpoch,
-          rc,
-          isCollapsed: isCol,
-          focusNode: fNode,
-          focusOffset: fOff,
-          childCnt,
-          textSig,
-          edScrollLeft,
-          edScrollTop,
-          hostScrollLeft,
-          hostScrollTop,
-          hidden: !(measured && measured.collapsed && hostRect),
+          e: editorMetricsEpoch,
+          r: rc,
+          c: isCol,
+          n: fNode,
+          o: fOff,
+          k: childCnt,
+          t: textSig,
+          el: edScrollLeft,
+          et: edScrollTop,
+          hl: hostScrollLeft,
+          ht: hostScrollTop,
+          h: !(measured && measured.collapsed && hostRect),
         });
-        const clientLeft = host.clientLeft || 0;
-        const clientTop = host.clientTop || 0;
         const cleanText = (ed.textContent || '').replace(/\u200b/g, '');
-        const isNowEmpty = cleanText.length === 0 && ed.querySelectorAll('p, div').length <= 1;
+        const isNowEmpty =
+          cleanText.length === 0 &&
+          ed.querySelectorAll('p, div').length <= 1 &&
+          !ed.querySelector?.('[contenteditable="false"], svg, img');
         list.push({
           ed,
           host,
-          isFocused,
-          measured,
-          hostRect,
-          clientLeft,
-          clientTop,
-          scrollLeft: hostScrollLeft,
-          scrollTop: hostScrollTop,
-          isNowEmpty,
-          scrolledOnly,
+          f: isFocused,
+          m: measured,
+          hr: hostRect,
+          cl: host.clientLeft || 0,
+          ct: host.clientTop || 0,
+          sl: hostScrollLeft,
+          st: hostScrollTop,
+          em: isNowEmpty,
+          so: scrolledOnly,
         });
       }
       return list;
-    }
+    };
 
-    function applyMutations(snapshotList, isTypingEvent = false) {
+    const applyMutations = (snapshotList, isTypingEvent = false) => {
       if (isDestroyed() || !isEnabled()) {
         teardown();
         return;
@@ -303,13 +436,13 @@
       if (!snapshotList || snapshotList.length === 0 || typeof document === 'undefined') return;
       runGuardedMut(() => {
         for (const item of snapshotList) {
-          const { ed, host, isFocused, measured, hostRect, clientLeft, clientTop, scrollLeft, scrollTop, isNowEmpty, scrolledOnly } = item;
-          setAttrIfChanged(host, 'data-ag-cs-caret-host', '1');
+          const { ed, host, f: isFocused, m: measured, hr: hostRect, cl: clientLeft, ct: clientTop, sl: scrollLeft, st: scrollTop, em: isNowEmpty, so: scrolledOnly } = item;
+          setAttrIfChanged(host, A_HST, '1');
           let caret = caretNodeCache.get(host);
-          if (!caret || caret.parentElement !== host) caret = host.querySelector('.ag-cs-smooth-caret');
+          if (!caret || caret.parentElement !== host) caret = host.querySelector(C_SEL);
           if (!caret) {
             caret = document.createElement('div');
-            caret.className = 'ag-cs-smooth-caret';
+            caret.className = C_CLS;
             caret.setAttribute('aria-hidden', 'true');
             caret.setAttribute('data-ag-no-i18n', '');
             host.appendChild(caret);
@@ -317,9 +450,9 @@
           caretNodeCache.set(host, caret);
 
           if (!measured || !measured.collapsed || !hostRect) {
-            if (caret.hasAttribute('data-ag-cs-caret-visible')) caret.removeAttribute('data-ag-cs-caret-visible');
-            if (caret.hasAttribute('data-ag-cs-caret-empty')) caret.removeAttribute('data-ag-cs-caret-empty');
-            if (ed.hasAttribute('data-ag-cs-smooth-caret')) ed.removeAttribute('data-ag-cs-smooth-caret');
+            rmAttr(caret, A_VIS);
+            rmAttr(caret, A_EMP);
+            rmAttr(ed, A_SM);
             continue;
           }
 
@@ -327,99 +460,98 @@
           const x = snapDevicePx(measured.left - hostRect.left - clientLeft + scrollLeft, rawDpr);
           const y = snapDevicePx(measured.top - hostRect.top - clientTop + scrollTop, rawDpr);
           const h = Math.max(15, snapDevicePx(measured.height || 18, rawDpr));
-          const wasVisible = caret.getAttribute('data-ag-cs-caret-visible') === '1';
+          const wasVisible = caret.getAttribute(A_VIS) === '1';
           const prev = caretPrevState.get(caret);
-          const clearedToEmpty = Boolean(prev && prev.empty === false && isNowEmpty);
+          const clearedToEmpty = Boolean(prev && prev.em === false && isNowEmpty);
 
           if ((isFocused && !wasVisible) || clearedToEmpty || scrolledOnly) {
             caret.style.transition = 'none';
             caret.style.transform = `translate3d(${x}px, ${y}px, 0)`;
             caret.style.height = `${h}px`;
             if (typeof requestAnimationFrame === 'function') {
-              requestAnimationFrame(() => {
+              raf(() => {
                 if (caret.isConnected) caret.style.transition = '';
               });
             } else {
               caret.style.transition = '';
             }
           } else {
-            if (!prev || prev.x !== x || prev.y !== y) {
-              caret.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-            }
-            if (!prev || prev.h !== h) {
-              caret.style.height = `${h}px`;
-            }
+            if (!prev || prev.x !== x || prev.y !== y) caret.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+            if (!prev || prev.h !== h) caret.style.height = `${h}px`;
           }
-          caretPrevState.set(caret, { x, y, h, empty: isNowEmpty });
+          caretPrevState.set(caret, { x, y, h, em: isNowEmpty });
 
           if (isFocused) {
-            setAttrIfChanged(caret, 'data-ag-cs-caret-visible', '1');
-            if (isNowEmpty) setAttrIfChanged(caret, 'data-ag-cs-caret-empty', '1');
-            else if (caret.hasAttribute('data-ag-cs-caret-empty')) caret.removeAttribute('data-ag-cs-caret-empty');
-            setAttrIfChanged(ed, 'data-ag-cs-smooth-caret', '1');
+            setAttrIfChanged(caret, A_VIS, '1');
+            if (isNowEmpty) setAttrIfChanged(caret, A_EMP, '1');
+            else rmAttr(caret, A_EMP);
+            setAttrIfChanged(ed, A_SM, '1');
             if (isTypingEvent) {
-              setAttrIfChanged(caret, 'data-ag-cs-caret-typing', '1');
-              if (caretTypingTimer) clearTimeout(caretTypingTimer);
-              caretTypingTimer = setTimeout(() => {
+              setAttrIfChanged(caret, A_TYP, '1');
+              clrTm(caretTypingTimer);
+              caretTypingTimer = st(() => {
                 caretTypingTimer = null;
-                if (caret.isConnected) caret.removeAttribute('data-ag-cs-caret-typing');
+                if (caret.isConnected) caret.removeAttribute(A_TYP);
               }, 420);
-            } else if (prev && (prev.x !== x || prev.y !== y) && typeof caret.getAnimations === 'function') {
+            } else if (prev && (prev.x !== x || prev.y !== y) && isFn(caret.getAnimations)) {
               for (const anim of caret.getAnimations()) {
                 if (anim && anim.animationName === 'ag-cs-caret-blink') anim.currentTime = 0;
               }
             }
           } else {
-            if (caret.hasAttribute('data-ag-cs-caret-visible')) caret.removeAttribute('data-ag-cs-caret-visible');
-            if (caret.hasAttribute('data-ag-cs-caret-empty')) caret.removeAttribute('data-ag-cs-caret-empty');
-            if (ed.hasAttribute('data-ag-cs-smooth-caret')) ed.removeAttribute('data-ag-cs-smooth-caret');
+            rmAttr(caret, A_VIS);
+            rmAttr(caret, A_EMP);
+            rmAttr(ed, A_SM);
           }
         }
       });
-    }
+    };
 
-    function sync(isTypingEvent = false, refreshMetrics = false, checkScroll = true) {
+    const sync = (isTypingEvent = false, refreshMetrics = false, checkScroll = true, forceMeasure = false) => {
       if (isDestroyed() || !isEnabled()) {
         teardown();
         return;
       }
-      const snap = measureSnapshot(refreshMetrics, checkScroll);
+      const snap = measureSnapshot(refreshMetrics, checkScroll || isTypingEvent, forceMeasure || isTypingEvent);
       applyMutations(snap, isTypingEvent);
-    }
+    };
 
-    function queue(isTyping = false, immediate = false, refreshMetrics = false, isScroll = false) {
+    const flushPending = (isTyping = false, refreshMetrics = false, isScroll = false, settle = false) => {
+      const t = pendingCaretTyping || isTyping;
+      const r = pendingCaretRefreshMetrics || refreshMetrics;
+      const s = pendingCaretScroll || isScroll;
+      const f = pendingCaretForce;
+      const e = pendingCaretSettle || settle;
+      pendingCaretTyping = pendingCaretRefreshMetrics = pendingCaretScroll = pendingCaretForce = pendingCaretSettle = false;
+      sync(t, r, s, f);
+      return { r, e };
+    };
+
+    const queue = (isTyping = false, immediate = false, refreshMetrics = false, isScroll = false, settle = false) => {
       if (isDestroyed() || !isEnabled()) return;
+      clrSettle();
       if (isTyping) pendingCaretTyping = true;
       if (refreshMetrics) pendingCaretRefreshMetrics = true;
       if (isScroll) pendingCaretScroll = true;
+      if (isTyping || refreshMetrics || settle) pendingCaretForce = true;
+      if (settle) pendingCaretSettle = true;
+      cancelRaf();
       if (immediate) {
-        if (caretRaf && typeof cancelAnimationFrame === 'function') {
-          cancelAnimationFrame(caretRaf);
+        const { r, e } = flushPending(isTyping, refreshMetrics, isScroll, settle);
+        caretRaf = raf(() => {
           caretRaf = 0;
-        }
-        const typingNow = pendingCaretTyping || isTyping;
-        const refreshNow = pendingCaretRefreshMetrics || refreshMetrics;
-        const scrollNow = pendingCaretScroll || isScroll;
-        pendingCaretTyping = false;
-        pendingCaretRefreshMetrics = false;
-        pendingCaretScroll = false;
-        sync(typingNow, refreshNow, scrollNow);
+          if (!isDestroyed() && isEnabled()) sync(false, r, true, true);
+          if (e) scheduleSettle();
+        });
+        if (!caretRaf && e) scheduleSettle();
         return;
       }
-      if (caretRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(caretRaf);
-      if (typeof requestAnimationFrame === 'function') {
-        caretRaf = requestAnimationFrame(() => {
-          caretRaf = 0;
-          const typingNow = pendingCaretTyping;
-          const refreshNow = pendingCaretRefreshMetrics;
-          const scrollNow = pendingCaretScroll;
-          pendingCaretTyping = false;
-          pendingCaretRefreshMetrics = false;
-          pendingCaretScroll = false;
-          sync(typingNow, refreshNow, scrollNow);
-        });
-      }
-    }
+      caretRaf = raf(() => {
+        caretRaf = 0;
+        const { e } = flushPending(false, false, false, false);
+        if (e) scheduleSettle();
+      });
+    };
 
     return {
       teardown,

@@ -138,7 +138,7 @@ function getPrismRootAttr(doc, win, attr) {
 try { var d = doc || (win && win.document) || (typeof document !== "undefined" ? document : null), r = d && d.documentElement; return (r && r.getAttribute && r.getAttribute(attr)) || ""; } catch (e) { return ""; }
 }
 function isPrismMotionOff(doc, win) { return getPrismRootAttr(doc, win, "data-ag-cs-motion") === "off" || prefersReducedMotion(win); }
-function resolvePrismAccentTone(doc, win) { var pal = getPrismRootAttr(doc, win, "data-ag-cs-palette"); if (pal === "cosmic") { var cs = getPrismRootAttr(doc, win, "data-ag-cosmic-style"); return /^(violet|cobalt|dawn|honey|verdant)$/.test(cs || "") ? "cosmic-" + cs : "cosmic-nova"; } if (pal === "champagne" || pal === "silk") return pal; var ac = getPrismRootAttr(doc, win, "data-ag-cs-accent"); return ac === "mono" || ac === "amber" || ac === "iris" || ac === "cobalt" ? ac : "follow"; }
+function resolvePrismAccentTone(doc, win) { var pal = getPrismRootAttr(doc, win, "data-ag-cs-palette"); if (pal === "cosmic") { var cs = getPrismRootAttr(doc, win, "data-ag-cosmic-style"); var cr = (typeof globalThis !== "undefined" && globalThis.__agCosmicReg) || (typeof require === "function" ? (function () { try { return require("../../cosmic-registry.js"); } catch (e) { return null; } })() : null); return cr ? cr.toSpectrum(cs) : (/^(violet|cobalt|emerald|crimson|eclipse|dawn|honey|verdant|sakura|glacier|wisteria)$/.test(cs || "") ? "cosmic-" + cs : "cosmic-nova"); } if (pal === "champagne" || pal === "silk") return pal; var ac = getPrismRootAttr(doc, win, "data-ag-cs-accent"); return ac === "mono" || ac === "amber" || ac === "iris" || ac === "cobalt" ? ac : "follow"; }
 function motionMode(win, explicitSettings, doc) { return isPrismMotionOff(doc, win) ? "quick" : (explicitSettings ? normalizeSettings(explicitSettings) : readSettings(win)).motion || "fast"; }
 function motionParamsForMode(mode) { return mode === "quick" ? MOTION_REDUCED : mode === "full" ? MOTION : MOTION_FAST; }
 // ── 诊断环形缓冲区 ──────────────────────────────────────────────────────────
@@ -462,9 +462,15 @@ silk: ["#0284C7", "#2563EB", "#6366F1", "#2563EB"],
 "cosmic-nova": ["#A855F7", "#F472B6", "#7DD3FC", "#F472B6"],
 "cosmic-violet": ["#4C1D95", "#7C3AED", "#C4B5FD", "#A78BFA"],
 "cosmic-cobalt": ["#1D4ED8", "#38BDF8", "#BAE6FD", "#7DD3FC"],
+"cosmic-emerald": ["#059669", "#34D399", "#5EEAD4", "#34D399"],
+"cosmic-crimson": ["#BE123C", "#FB7185", "#FDBA74", "#FB7185"],
+"cosmic-eclipse": ["#B47B2B", "#F0BE62", "#DCE4F2", "#F0BE62"],
 "cosmic-dawn": ["#F59E0B", "#EA580C", "#E11D48", "#D95B16"],
 "cosmic-honey": ["#FACC15", "#EAB308", "#3B82F6", "#D49408"],
-"cosmic-verdant": ["#22C55E", "#10B981", "#0D9488", "#0F8A56"]
+"cosmic-verdant": ["#22C55E", "#10B981", "#0D9488", "#0F8A56"],
+"cosmic-sakura": ["#FB923C", "#F43F7A", "#06B6D4", "#D6286E"],
+"cosmic-glacier": ["#2DD4BF", "#0284C7", "#7C3AED", "#0369A1"],
+"cosmic-wisteria": ["#F59E0B", "#7C3AED", "#3B82F6", "#6D28D9"]
 };
 function fillColorFor(pct, startOverride, endOverride, isClaude, accentOverride) {
 var p = clamp01(pct);

@@ -1567,7 +1567,8 @@
     let miniPileEnabled = Boolean(options.miniPileEnabled);
     let catOnly = Boolean(options.catOnly);
     let mascotMode = options.mascotMode === 'cosmic' ? 'cosmic' : 'cat';
-    let cosmicStyle = /^(violet|cobalt|dawn|honey|verdant)$/.test(String(options.cosmicStyle || '')) ? options.cosmicStyle : 'nova';
+    const COS_REG = (typeof globalThis !== 'undefined' && globalThis.__agCosmicReg) || (typeof require === 'function' ? require('./cosmic-registry.js') : null);
+    let cosmicStyle = COS_REG ? COS_REG.normStyle(options.cosmicStyle) : 'nova';
     let catCount = options.catCount === '1' || options.catCount === '2' ? options.catCount : '4';
     let mascotSize = options.mascotSize === 'sm' || options.mascotSize === 'lg' ? options.mascotSize : 'md';
     let catProps = options.catProps === 'off' ? 'off' : 'on';
@@ -5149,7 +5150,7 @@
         if (next.miniPileEnabled !== undefined) miniPileEnabled = Boolean(next.miniPileEnabled);
         if (next.catOnly !== undefined) catOnly = Boolean(next.catOnly);
         if (next.mascotMode !== undefined) mascotMode = next.mascotMode === 'cosmic' ? 'cosmic' : 'cat';
-        if (next.cosmicStyle !== undefined) cosmicStyle = /^(violet|cobalt|dawn|honey|verdant)$/.test(String(next.cosmicStyle || '')) ? next.cosmicStyle : 'nova';
+        if (next.cosmicStyle !== undefined) cosmicStyle = COS_REG ? COS_REG.normStyle(next.cosmicStyle) : 'nova';
         if (next.catCount !== undefined) catCount = next.catCount === '1' || next.catCount === '2' ? next.catCount : '4';
         if (next.mascotSize !== undefined) mascotSize = next.mascotSize === 'sm' || next.mascotSize === 'lg' ? next.mascotSize : 'md';
         if (next.catProps !== undefined) catProps = next.catProps === 'off' ? 'off' : 'on';

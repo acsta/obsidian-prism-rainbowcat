@@ -1266,3 +1266,218 @@ test('#257: Velvet stream feathering — Layer A block reveal, Layer B 5-bucket 
     globalThis.cancelAnimationFrame = prevCaf;
   }
 });
+
+test('smooth-caret handles same-length IME commits, collapsed glyph overlap, inline pill boundaries, and compositionend settle', () => {
+  const smoothCaretMod = require('../smooth-caret.js');
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+  const prevGetCs = globalThis.getComputedStyle;
+  const prevRaf = globalThis.requestAnimationFrame;
+  const prevCaf = globalThis.cancelAnimationFrame;
+  const prevSetTimeout = globalThis.setTimeout;
+  const prevClearTimeout = globalThis.clearTimeout;
+
+  let rafIdSeq = 0;
+  let rafQueue = [];
+  let timerIdSeq = 0;
+  const timers = new Map();
+  globalThis.requestAnimationFrame = (fn) => {
+    const id = ++rafIdSeq;
+    rafQueue.push({ id, fn });
+    return id;
+  };
+  globalThis.cancelAnimationFrame = (id) => {
+    rafQueue = rafQueue.filter((entry) => entry.id !== id);
+  };
+  globalThis.setTimeout = (fn, delay) => {
+    const id = ++timerIdSeq;
+    timers.set(id, { fn: () => { timers.delete(id); fn(); }, delay });
+    return id;
+  };
+  globalThis.clearTimeout = (id) => {
+    timers.delete(id);
+  };
+
+  const hostChildren = [];
+  const pillEl = {
+    nodeType: 1,
+    nodeName: 'SPAN',
+    getBoundingClientRect: () => ({ left: 48, right: 168, top: 106, bottom: 132, width: 120, height: 26 }),
+    getClientRects: () => [{ left: 48, right: 168, top: 106, bottom: 132, width: 120, height: 26 }],
+  };
+  const pEl = {
+    nodeType: 1,
+    nodeName: 'P',
+    childNodes: [],
+    textContent: '',
+    parentNode: null,
+    getBoundingClientRect: () => ({ left: 48, right: 320, top: 108, bottom: 130, width: 272, height: 22 }),
+  };
+  const textNode = {
+    nodeType: 3,
+    nodeValue: '这三个风格d',
+    parentNode: pEl,
+    parentElement: pEl,
+  };
+  pEl.childNodes = [textNode];
+  pEl.textContent = textNode.nodeValue;
+
+  const host = {
+    clientLeft: 0,
+    clientTop: 0,
+    scrollLeft: 0,
+    scrollTop: 0,
+    attrs: new Map(),
+    getBoundingClientRect: () => ({ left: 40, top: 100, width: 400, height: 80 }),
+    setAttribute(k, v) { this.attrs.set(k, String(v)); },
+    getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; },
+    hasAttribute(k) { return this.attrs.has(k); },
+    removeAttribute(k) { this.attrs.delete(k); },
+    appendChild(c) { c.isConnected = true; hostChildren.push(c); return c; },
+    querySelector: () => hostChildren[0] || null,
+  };
+
+  const ed = {
+    nodeType: 1,
+    parentElement: host,
+    scrollLeft: 0,
+    scrollTop: 0,
+    scrollHeight: 80,
+    clientHeight: 80,
+    childNodes: [pEl],
+    firstChild: pEl,
+    get textContent() { return pEl.textContent; },
+    attrs: new Map(),
+    setAttribute(k, v) { this.attrs.set(k, String(v)); },
+    getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; },
+    hasAttribute(k) { return this.attrs.has(k); },
+    removeAttribute(k) { this.attrs.delete(k); },
+    contains: (n) => n === ed || n === pEl || n === textNode || n === pillEl,
+    querySelector: (sel) => (sel.includes('contenteditable="false"') && pEl.childNodes.includes(pillEl) ? pillEl : null),
+    querySelectorAll: (sel) => (sel === 'p, div' ? [pEl] : []),
+    getBoundingClientRect: () => ({ left: 40, top: 100, right: 440, bottom: 180, width: 400, height: 80 }),
+  };
+  pEl.parentNode = ed;
+
+  let collapsedRect = { left: 108, right: 108, top: 110, height: 18, width: 0 };
+  let charProbeRect = { left: 100, right: 108, top: 110, height: 18, width: 8 };
+  let activeRange = {
+    collapsed: true,
+    startContainer: textNode,
+    startOffset: 6,
+    endContainer: textNode,
+    endOffset: 6,
+    getClientRects: () => (collapsedRect ? [collapsedRect] : []),
+    getBoundingClientRect: () => collapsedRect || { left: 0, top: 0, width: 0, height: 0 },
+  };
+
+  globalThis.window = { devicePixelRatio: 1 };
+  globalThis.getComputedStyle = () => ({ paddingLeft: '8px', paddingTop: '8px', fontSize: '14px', lineHeight: '22px', direction: 'ltr' });
+  globalThis.document = {
+    activeElement: ed,
+    getSelection: () => ({
+      rangeCount: 1,
+      getRangeAt: () => activeRange,
+    }),
+    createRange: () => ({
+      setStart() {},
+      setEnd() {},
+      getClientRects: () => (charProbeRect ? [charProbeRect] : []),
+      getBoundingClientRect: () => charProbeRect || { left: 0, top: 0, width: 0, height: 0 },
+    }),
+    createElement(tag) {
+      const attrs = new Map();
+      return {
+        tagName: tag.toUpperCase(),
+        className: '',
+        style: {},
+        isConnected: false,
+        setAttribute(k, v) { attrs.set(k, String(v)); },
+        getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+        hasAttribute(k) { return attrs.has(k); },
+        removeAttribute(k) { attrs.delete(k); },
+        remove() { this.isConnected = false; },
+      };
+    },
+    querySelectorAll(sel) {
+      if (sel.includes('[contenteditable="true"]')) return [ed];
+      if (sel === '.ag-cs-smooth-caret') return hostChildren;
+      return [];
+    },
+  };
+
+  try {
+    const ctl = smoothCaretMod.createSmoothCaretController({
+      isDestroyed: () => false,
+      isEnabled: () => true,
+      setAttrIfChanged(el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); },
+      runGuardedMut: (fn) => fn(),
+    });
+
+    // 1) Initial sync: "这三个风格d" at offset 6 -> x = 108 - 40 = 68px
+    ctl.sync(false, false, false);
+    const caret = hostChildren[0];
+    assert.ok(caret);
+    assert.equal(caret.style.transform, 'translate3d(68px, 10px, 0)');
+
+    // 2) Same-length Chinese IME commit ("这三个风格d" -> "这三个风格的") at same offset 6:
+    //    AND collapsed rect slightly overlaps preceding '的' [110..124] at r0.left = 120 -> must snap to pr.right = 124 (x=84px)
+    textNode.nodeValue = '这三个风格的';
+    pEl.textContent = textNode.nodeValue;
+    collapsedRect = { left: 120, right: 120, top: 110, height: 18, width: 0 };
+    charProbeRect = { left: 110, right: 124, top: 110, height: 18, width: 14 };
+    ctl.sync(false, false, false);
+    assert.equal(
+      caret.style.transform,
+      'translate3d(84px, 10px, 0)',
+      'Same-length IME replacement must bust selectionSigCache and snap overlapped collapsed caret to preceding CJK glyph right edge'
+    );
+
+    // 3) Element boundary right after an inline pill chip (contenteditable="false") with empty collapsed rects:
+    //    Must place caret at pillEl.right (168 - 40 = 128px), vertically centered within estGlyphH (18px inside 26px pill -> top 110px -> y=10px), and NOT mark empty
+    pEl.childNodes = [pillEl];
+    pEl.textContent = '';
+    collapsedRect = null;
+    activeRange = {
+      collapsed: true,
+      startContainer: pEl,
+      startOffset: 1,
+      endContainer: pEl,
+      endOffset: 1,
+      getClientRects: () => [],
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }),
+    };
+    ctl.sync(true, false, false);
+    assert.equal(caret.style.transform, 'translate3d(128px, 10px, 0)');
+    assert.equal(caret.hasAttribute('data-ag-cs-caret-empty'), false, 'Editor containing inline pill chip must not be marked caret-empty');
+
+    // 4) compositionend settle re-measures after Lexical reconciles, and teardown() cancels pending settle timer
+    while (rafQueue.length) rafQueue.shift().fn();
+    ctl.queue(true, false, true, false, true);
+    assert.equal(rafQueue.length, 1);
+    rafQueue.shift().fn();
+    assert.equal(timers.size, 2, 'typing timer + compositionend 48ms settle timer must be scheduled');
+    const settleEntry = [...timers.values()].find((t) => t.delay === 48);
+    assert.ok(settleEntry, '48ms settle timer must be registered');
+    // Lexical moves pill right edge from 168 to 176 asynchronously before settle fires
+    pillEl.getBoundingClientRect = () => ({ left: 48, right: 176, top: 106, bottom: 132, width: 128, height: 26 });
+    pillEl.getClientRects = () => [{ left: 48, right: 176, top: 106, bottom: 132, width: 128, height: 26 }];
+    settleEntry.fn();
+    assert.equal(caret.style.transform, 'translate3d(136px, 10px, 0)', 'compositionend settle timer must re-measure post-reconciliation geometry');
+
+    // Schedule another settle and confirm teardown cancels it
+    ctl.queue(true, false, true, false, true);
+    rafQueue.shift().fn();
+    assert.ok(timers.size >= 1);
+    ctl.teardown();
+    assert.equal(timers.size, 0, 'teardown must clear typing and settle timers');
+  } finally {
+    globalThis.document = prevDoc;
+    globalThis.window = prevWin;
+    globalThis.getComputedStyle = prevGetCs;
+    globalThis.requestAnimationFrame = prevRaf;
+    globalThis.cancelAnimationFrame = prevCaf;
+    globalThis.setTimeout = prevSetTimeout;
+    globalThis.clearTimeout = prevClearTimeout;
+  }
+});

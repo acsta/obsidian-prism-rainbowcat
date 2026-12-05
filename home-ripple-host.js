@@ -5,6 +5,7 @@
   'use strict';
   const G = root || (typeof globalThis !== 'undefined' ? globalThis : window);
   if (!G) return;
+  const M = Math, pNow = () => performance.now(), fin = Number.isFinite;
 
   const RIPPLE_INTRO_MS = 1600;
   const AURA_IDLE_SLEEP_MS = 1200;
@@ -14,7 +15,7 @@
       ? G.__agPrismRipple.parseAmbientScale(raw)
       : raw === null || raw === undefined || raw === ''
       ? 1
-      : Math.max(0, Math.min(1, Number(raw) > 1 ? Number(raw) / 100 : Number.isFinite(Number(raw)) ? Number(raw) : 1));
+      : M.max(0, M.min(1, Number(raw) > 1 ? Number(raw) / 100 : fin(Number(raw)) ? Number(raw) : 1));
 
   function createHomeRippleController({
     rippleCore,
@@ -45,8 +46,8 @@
       const html = getRootHtml();
       const pal = html?.getAttribute?.('data-ag-cs-palette') || 'obsidian';
       if (pal === 'cosmic') {
-        const cs = html?.getAttribute?.('data-ag-cosmic-style') || 'nova';
-        return /^(violet|cobalt|dawn|honey|verdant)$/.test(cs) ? 'cosmic-' + cs : 'cosmic-nova';
+        const reg = G.__agCosmicReg || (typeof require === 'function' ? require('./cosmic-registry.js') : null);
+        return reg ? reg.toSpectrum(html?.getAttribute?.('data-ag-cosmic-style')) : 'cosmic-nova';
       }
       if (pal === 'champagne') return 'champagne';
       if (pal === 'silk') return 'silk';
@@ -67,22 +68,7 @@
       const cs = typeof getComputedStyle === 'function' ? getComputedStyle(canvas) : null;
       const dark = isDarkTheme();
       const spec = resolveSpectrumMode(dark);
-      const defaultWaveLight =
-        spec === 'rainbow'
-          ? [124, 58, 237]
-          : spec === 'silk'
-          ? [49, 92, 235]
-          : spec === 'champagne'
-          ? [216, 172, 114]
-          : spec === 'mono'
-          ? [51, 65, 85]
-          : spec === 'iris'
-          ? [124, 58, 237]
-          : spec === 'amber'
-          ? [217, 119, 6]
-          : spec === 'warm'
-          ? [194, 89, 52]
-          : [37, 99, 235];
+      const defaultWaveLight = ({ rainbow: [124, 58, 237], silk: [49, 92, 235], champagne: [216, 172, 114], mono: [51, 65, 85], iris: [124, 58, 237], amber: [217, 119, 6], warm: [194, 89, 52] })[spec] || [37, 99, 235];
       const ink =
         (cs && rippleCore.parseCssColorToRgb(cs.getPropertyValue('--ag-cs-ripple-ink'))) ||
         (dark ? [146, 148, 156] : [104, 114, 134]);
@@ -100,7 +86,7 @@
         dark: isDarkTheme(),
         fontFamily: 'ui-monospace, Consolas, monospace',
       };
-      const amb = Math.max(0, Math.min(1, Number.isFinite(ambientScale) ? ambientScale : 1));
+      const amb = M.max(0, M.min(1, fin(ambientScale) ? ambientScale : 1));
       const auraAllowed = Boolean(auraState && auraState.active && !motionReduced() && amb > 0.001);
       const aura = auraAllowed
         ? { x: auraState.x, y: auraState.y, radius: 230, strength: amb, active: true }
@@ -128,15 +114,16 @@
     }
 
     function parkRipple() {
-      if (!rippleMount) return;
-      if (rippleMount.timer) { clearTimeout(rippleMount.timer); rippleMount.timer = 0; }
-      if (rippleMount.rafId) { cancelAnimationFrame(rippleMount.rafId); rippleMount.rafId = 0; }
-      if (rippleMount.rRaf && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(rippleMount.rRaf); rippleMount.rRaf = 0; }
-      rippleMount.ro?.disconnect();
-      unbindRoot(rippleMount);
-      rippleMount.host.remove();
-      rippleMount.reclaim?.();
-      rippleMount.sleeping = rippleMount.parked = true;
+      const m = rippleMount;
+      if (!m) return;
+      if (m.timer) { clearTimeout(m.timer); m.timer = 0; }
+      if (m.rafId) { cancelAnimationFrame(m.rafId); m.rafId = 0; }
+      if (m.rRaf && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(m.rRaf); m.rRaf = 0; }
+      m.ro?.disconnect();
+      unbindRoot(m);
+      m.host.remove();
+      m.reclaim?.();
+      m.sleeping = m.parked = true;
     }
 
     function unmountRipple() {
@@ -166,18 +153,19 @@
         return;
       }
       if (rippleMount) {
-        if (rippleMount.parked || rippleMount.root !== home || !rippleMount.canvas.isConnected) {
-          rippleMount.ro?.disconnect();
-          if (rippleMount.root && rippleMount.root !== home) unbindRoot(rippleMount);
-          rippleMount.root = home;
-          rippleMount.parked = false;
-          rippleMount.mountedAt = performance.now();
-          home.insertBefore(rippleMount.host, home.firstChild);
-          home.addEventListener('pointerdown', rippleMount.onPress, { passive: true });
-          home.addEventListener('pointermove', rippleMount.onMove, { passive: true });
-          home.addEventListener('pointerleave', rippleMount.onLeave, { passive: true });
-          rippleMount.ro?.observe(home);
-          rippleMount.reattach?.();
+        const m = rippleMount;
+        if (m.parked || m.root !== home || !m.canvas.isConnected) {
+          m.ro?.disconnect();
+          if (m.root && m.root !== home) unbindRoot(m);
+          m.root = home;
+          m.parked = false;
+          m.mountedAt = pNow();
+          home.insertBefore(m.host, home.firstChild);
+          home.addEventListener('pointerdown', m.onPress, { passive: true });
+          home.addEventListener('pointermove', m.onMove, { passive: true });
+          home.addEventListener('pointerleave', m.onLeave, { passive: true });
+          m.ro?.observe(home);
+          m.reattach?.();
         }
         return;
       }
@@ -213,7 +201,7 @@
         width: -1,
         height: -1,
         dpr: 0,
-        mountedAt: performance.now(),
+        mountedAt: pNow(),
         sleeping: false,
         parked: false,
         glowClearedAtZero: false,
@@ -247,31 +235,35 @@
       let shrunk = false;
       const WB = 'data-ag-cs-win-blur';
       const isAB = () => getRootHtml()?.getAttribute?.(WB) === '1';
+      const isCosStr = (s) => String(s || '').startsWith('cosmic-');
+      const isCosNow = () => isCosStr(resolveSpectrumMode(isDarkTheme()));
+      const gR = (el) => el.getBoundingClientRect();
+      const caf = (id) => id && cancelAnimationFrame(id);
       const hP = () => Boolean(document.hidden || wb || isAB());
 
       const isPixelRainbow = () => {
         const html = getRootHtml();
         const sp = resolveSpectrumMode(isDarkTheme());
-        return sp.startsWith('cosmic-') || (sp === 'rainbow' && html?.getAttribute?.('data-ag-rainbow-style') === 'pixel');
+        return isCosStr(sp) || (sp === 'rainbow' && html?.getAttribute?.('data-ag-rainbow-style') === 'pixel');
       };
       const syncG = (w, h) => {
         if (w <= 0 || h <= 0) return;
         const sp = resolveSpectrumMode(isDarkTheme());
         const isOpt = sp === 'silk' || sp === 'champagne';
-        const isCos = sp.startsWith('cosmic-');
+        const isCos = isCosStr(sp);
         const pxMode = isPixelRainbow();
-        const scale = (isOpt || isCos) ? Math.min(window.devicePixelRatio || 1, 2) : pxMode ? 1 : 0.6;
+        const scale = (isOpt || isCos) ? M.min(window.devicePixelRatio || 1, 2) : pxMode ? 1 : 0.6;
         let gw = w, gh = h;
-        if (isCos && Math.abs(scale - Math.round(scale)) > 0.01 && typeof host.getBoundingClientRect === 'function') {
-          const r = host.getBoundingClientRect();
+        if (isCos && M.abs(scale - M.round(scale)) > 0.01 && typeof host.getBoundingClientRect === 'function') {
+          const r = gR(host);
           if (r && r.width > 0 && r.height > 0) { gw = r.width; gh = r.height; }
         }
         if (pxMode && !isCos) setAttrIfChanged(glowCanvas, 'data-ag-rainbow-pixel', '1');
         else if (glowCanvas.hasAttribute?.('data-ag-rainbow-pixel')) glowCanvas.removeAttribute('data-ag-rainbow-pixel');
         state.glow?.resize?.(gw, gh, scale);
         if (!glowCanvas.width || !glowCanvas.height) {
-          glowCanvas.width = Math.max(1, Math.round(gw * scale));
-          glowCanvas.height = Math.max(1, Math.round(gh * scale));
+          glowCanvas.width = M.max(1, M.round(gw * scale));
+          glowCanvas.height = M.max(1, M.round(gh * scale));
         }
       };
       const reclaim = () => {
@@ -287,9 +279,9 @@
       function updateCalmZones() {
         const curHome = state.root;
         if (!curHome || !state.field?.setCalmZones) return;
-        const c = canvas.getBoundingClientRect();
+        const c = gR(canvas);
         cachedCanvasRect = c;
-        cachedCanvasRectAt = performance.now();
+        cachedCanvasRectAt = pNow();
         if (!c.width || !c.height) return state.field.setCalmZones([]);
         const zones = [];
         const addRect = (el, px, py) => {
@@ -302,7 +294,7 @@
         };
         addRect(curHome.querySelector('[data-testid="home-greeting"]'), 28, 14);
         hadHomePanelCalm = addRect(curHome.querySelector('.ag-cs-home-panel'), 22, 16);
-        zones.push({ x: 0, y: Math.max(0, c.height * 0.68), w: c.width, h: c.height * 0.34 });
+        zones.push({ x: 0, y: M.max(0, c.height * 0.68), w: c.width, h: c.height * 0.34 });
         state.field.setCalmZones(zones);
       }
 
@@ -310,45 +302,52 @@
         const curHome = state.root;
         if (!curHome) return;
         if (document.hidden) return reclaim();
-        const w = curHome.clientWidth, h = curHome.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
-        if (w === state.width && h === state.height && dpr === state.dpr) {
+        const w = curHome.clientWidth, h = curHome.clientHeight, dpr = M.min(window.devicePixelRatio || 1, 2), cos = isCosNow();
+        if (w === state.width && h === state.height && dpr === state.dpr && cos === state.cosOnly) {
           cachedCanvasRect = null;
           if (shrunk || (pw > 0 && ph > 0 && (!canvas.width || !canvas.height || !glowCanvas.width || !glowCanvas.height))) {
             shrunk = drawnOnce = false;
             forceSingleDraw = true;
-            canvas.width = pw;
-            canvas.height = ph;
+            canvas.width = cos ? 1 : pw;
+            canvas.height = cos ? 1 : ph;
             syncG(w, h);
             state.field.invalidate?.();
             state.glow?.invalidate?.();
           }
           return;
         }
-        const cols = Math.ceil(w / rippleCore.RIPPLE.cellWidth), rows = Math.ceil(h / rippleCore.RIPPLE.cellHeight);
+        const cols = M.ceil(w / rippleCore.RIPPLE.cellWidth), rows = M.ceil(h / rippleCore.RIPPLE.cellHeight);
         state.width = w;
         state.height = h;
         state.dpr = dpr;
-        pw = Math.round(cols * rippleCore.RIPPLE.cellWidth * dpr);
-        ph = Math.round(rows * rippleCore.RIPPLE.cellHeight * dpr);
+        state.cosOnly = cos;
+        pw = M.round(cols * rippleCore.RIPPLE.cellWidth * dpr);
+        ph = M.round(rows * rippleCore.RIPPLE.cellHeight * dpr);
         shrunk = drawnOnce = false;
         forceSingleDraw = true;
-        canvas.width = pw;
-        canvas.height = ph;
-        canvas.style.width = `${cols * rippleCore.RIPPLE.cellWidth}px`;
-        canvas.style.height = `${rows * rippleCore.RIPPLE.cellHeight}px`;
-        syncG(w, h);
-        state.field.dispose();
-        state.waves = rippleCore.createWaveField(cols, rows);
-        state.field = rippleCore.createGlyphField(canvas, cols, rows, state.waves);
+        if (cos) {
+          canvas.width = canvas.height = 1;
+          syncG(w, h);
+          state.waves?.clear?.();
+        } else {
+          canvas.width = pw;
+          canvas.height = ph;
+          canvas.style.width = `${cols * rippleCore.RIPPLE.cellWidth}px`;
+          canvas.style.height = `${rows * rippleCore.RIPPLE.cellHeight}px`;
+          syncG(w, h);
+          state.field.dispose();
+          state.waves = rippleCore.createWaveField(cols, rows);
+          state.field = rippleCore.createGlyphField(canvas, cols, rows, state.waves);
+        }
         cachedThemeTokens = sampleRippleThemeTokens(canvas);
         cachedCanvasRect = null;
-        updateCalmZones();
+        if (!cos) updateCalmZones();
       }
 
       function enterIdleSleep() {
         if (state.timer) { clearTimeout(state.timer); state.timer = 0; }
-        if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = 0; }
-        if (state.rRaf) { cancelAnimationFrame(state.rRaf); state.rRaf = 0; }
+        caf(state.rafId); state.rafId = 0;
+        caf(state.rRaf); state.rRaf = 0;
         frameWanted = false;
         state.sleeping = true;
         setAttrIfChanged(host, 'data-ripple-sleep', '1');
@@ -362,7 +361,7 @@
         state.sleeping = false;
         if (host.hasAttribute('data-ripple-sleep')) host.removeAttribute('data-ripple-sleep');
         if (hP()) {
-          if (!drawnOnce && canvas.width > 0 && canvas.height > 0) drawFrame(performance.now());
+          if (!drawnOnce && canvas.width > 0 && canvas.height > 0) drawFrame(pNow());
           enterIdleSleep();
           return;
         }
@@ -378,29 +377,29 @@
         const still = motionReduced();
         const spNow = resolveSpectrumMode(isDarkTheme());
         const isOptPal = spNow === 'silk' || spNow === 'champagne';
-        const isCosmic = String(spNow || '').startsWith('cosmic-');
+        const isCosmic = isCosStr(spNow);
         const inCosmicClick = isCosmic && !still && state.optClickAt > 0 && now - state.optClickAt < 1260;
         const vsyncDt = lastRafTs > 0 && now > lastRafTs ? now - lastRafTs : now - lastRippleRenderAt;
         lastRafTs = now;
-        const rawGap = Math.max(0, Number(getMinFrameGapMs?.() ?? 0) || 0);
+        const rawGap = M.max(0, Number(getMinFrameGapMs?.() ?? 0) || 0);
         const minGap = isOptPal || inCosmicClick || state.waves?.active?.() || (auraState.active && lastSkimAt > 0 && now - lastSkimAt < 180) || (state.tideSwellAt > 0 && now - state.tideSwellAt < 480)
-          ? rawGap : Math.max(33, rawGap);
+          ? rawGap : M.max(33, rawGap);
         if (!still && drawnOnce && !forceSingleDraw && minGap > 0 && lastRippleRenderAt > 0 && now - lastRippleRenderAt < minGap && !hP()) {
           const rem = minGap - (now - lastRippleRenderAt);
-          if (typeof setTimeout === 'function' && rem > Math.max(8, vsyncDt + 2)) {
+          if (typeof setTimeout === 'function' && rem > M.max(8, vsyncDt + 2)) {
             if (state.timer) clearTimeout(state.timer);
-            state.timer = setTimeout(() => { state.timer = 0; wake(); }, Math.max(4, Math.ceil(rem)));
+            state.timer = setTimeout(() => { state.timer = 0; wake(); }, M.max(4, M.ceil(rem)));
           } else {
             wake();
           }
           return;
         }
         lastRippleRenderAt = now;
-        const dtS = still ? 0 : Math.min(0.05, Math.max(0, (now - previous) / 1000));
-        if (!isOptPal) state.waves.advance(dtS);
+        const dtS = still ? 0 : M.min(0.05, M.max(0, (now - previous) / 1000));
+        if (!isOptPal && !isCosmic) state.waves.advance(dtS);
         previous = now;
         if (isOptPal) {
-          state.optPtrW = (state.optPtrW || 0) + ((state.optPtrOn ? 1 : 0) - (state.optPtrW || 0)) * Math.min(1, dtS * 6);
+          state.optPtrW = (state.optPtrW || 0) + ((state.optPtrOn ? 1 : 0) - (state.optPtrW || 0)) * M.min(1, dtS * 6);
         }
         const tideElapsed = state.tideSwellAt > 0 ? now - state.tideSwellAt : -1;
         const inTideSwell = !still && tideElapsed >= 0 && tideElapsed < 480;
@@ -410,8 +409,8 @@
           state.aura.strength = 1.0;
           forceSingleDraw = true;
         } else if (inTideSwell) {
-          const p = Math.max(0, Math.min(1, tideElapsed / 480));
-          const ease = 1 - Math.pow(1 - p, 2.2);
+          const p = M.max(0, M.min(1, tideElapsed / 480));
+          const ease = 1 - M.pow(1 - p, 2.2);
           state.aura.reach = +(0.14 + (0.26 - 0.14) * ease).toFixed(4);
           state.aura.strength = +(0.32 + (1.0 - 0.32) * ease).toFixed(4);
         }
@@ -455,14 +454,14 @@
               }
             } else {
               state.glowClearedAtZero = false;
-              const clkDur = spectrumMode.startsWith('cosmic-') ? 1260 : 2400;
-              const optClk = state.optClickAt > 0 && now - state.optClickAt < clkDur ? Math.max(0, (now - state.optClickAt) / 1000) : -1;
+              const clkDur = isCosStr(spectrumMode) ? 1260 : 2400;
+              const optClk = state.optClickAt > 0 && now - state.optClickAt < clkDur ? M.max(0, (now - state.optClickAt) / 1000) : -1;
               if (state.optClickAt > 0 && now - state.optClickAt >= clkDur) state.optClickAt = 0;
               state.glow?.draw?.(now, {
                 dark: pal.dark,
                 still,
                 strength: inTideSwell ? state.aura.strength : 1,
-                reach: spectrumMode.startsWith('cosmic-') ? 0.96 : state.aura.reach,
+                reach: isCosStr(spectrumMode) ? 0.96 : state.aura.reach,
                 ambientIntensity: ambientScale,
                 spectrum: spectrumMode,
                 ptrX: state.optPtrX ?? 0.5,
@@ -473,7 +472,7 @@
               });
             }
           }
-          if (!isOptPal && !spectrumMode.startsWith('cosmic-')) {
+          if (!isOptPal && !isCosStr(spectrumMode)) {
             state.field.draw(now, pal, still);
           }
           drawnOnce = true;
@@ -494,7 +493,7 @@
       state.reclaim = reclaim;
       state.reattach = () => {
         if (state.timer) { clearTimeout(state.timer); state.timer = 0; }
-        previous = performance.now();
+        previous = pNow();
         frameWanted = false;
         forceSingleDraw = true;
         auraState.active = false;
@@ -524,9 +523,9 @@
         if (motionReduced()) return;
         if (!isAB()) wb = false;
         if (hP()) return;
-        const nowRect = performance.now();
+        const nowRect = pNow();
         if (!cachedCanvasRect || cachedCanvasRect.width < 1 || nowRect - cachedCanvasRectAt > 1500) {
-          cachedCanvasRect = typeof host.getBoundingClientRect === 'function' ? host.getBoundingClientRect() : canvas.getBoundingClientRect();
+          cachedCanvasRect = typeof host.getBoundingClientRect === 'function' ? gR(host) : gR(canvas);
           cachedCanvasRectAt = nowRect;
         }
         const rect = cachedCanvasRect;
@@ -544,20 +543,20 @@
           }
           return;
         }
-        state.optPtrX = Math.max(0, Math.min(1, x / Math.max(1, rect.width)));
+        state.optPtrX = M.max(0, M.min(1, x / M.max(1, rect.width)));
         state.optPtrOn = 1;
-        const now = performance.now();
-        if (lastSkimX !== null && lastSkimY !== null) {
-          const stepDist = Math.hypot(x - lastSkimX, y - lastSkimY);
-          const dtSec = Math.max(0.004, (now - lastSkimAt) / 1000);
+        const now = pNow();
+        if (!isCosNow() && lastSkimX !== null && lastSkimY !== null) {
+          const stepDist = M.hypot(x - lastSkimX, y - lastSkimY);
+          const dtSec = M.max(0.004, (now - lastSkimAt) / 1000);
           const pxPerSec = stepDist / dtSec;
           if (pxPerSec >= 220) {
             skimCarryDist += stepDist;
             if (skimCarryDist >= 42) {
-              skimCarryDist = Math.min(20, skimCarryDist - 42);
-              const speedNorm = Math.max(0.05, Math.min(1, (pxPerSec - 220) / 1800));
-              const col = Math.floor(x / rippleCore.RIPPLE.cellWidth);
-              const row = Math.floor(y / rippleCore.RIPPLE.cellHeight);
+              skimCarryDist = M.min(20, skimCarryDist - 42);
+              const speedNorm = M.max(0.05, M.min(1, (pxPerSec - 220) / 1800));
+              const col = M.floor(x / rippleCore.RIPPLE.cellWidth);
+              const row = M.floor(y / rippleCore.RIPPLE.cellHeight);
               state.waves.skimmer?.(col, row, speedNorm);
             }
           } else {
@@ -595,25 +594,25 @@
       };
 
       state.onPress = (ev) => {
-        if (ev.button !== 0 || motionReduced() || resolveAmbientScale() <= 0.001) return;
+        if (ev.button !== 0 || motionReduced() || resolveAmbientScale() <= 0.001 || G.__agSkipClk?.(ev.target)) return;
         if (!isAB()) wb = false;
-        const rect = typeof host.getBoundingClientRect === 'function' ? host.getBoundingClientRect() : canvas.getBoundingClientRect();
+        const rect = typeof host.getBoundingClientRect === 'function' ? gR(host) : gR(canvas);
         cachedCanvasRect = rect;
-        cachedCanvasRectAt = performance.now();
-        state.optClickX = Math.max(0.02, Math.min(0.98, (ev.clientX - rect.left) / Math.max(1, rect.width)));
-        state.optClickY = Math.max(0.02, Math.min(0.98, 1 - (ev.clientY - rect.top) / Math.max(1, rect.height)));
+        cachedCanvasRectAt = pNow();
+        state.optClickX = M.max(0.02, M.min(0.98, (ev.clientX - rect.left) / M.max(1, rect.width)));
+        state.optClickY = M.max(0.02, M.min(0.98, 1 - (ev.clientY - rect.top) / M.max(1, rect.height)));
         state.optClickAt = cachedCanvasRectAt;
         const spClick = String(resolveSpectrumMode(isDarkTheme()) || '');
-        if (spClick === 'silk' || spClick === 'champagne' || spClick.startsWith('cosmic-')) {
+        if (spClick === 'silk' || spClick === 'champagne' || isCosStr(spClick)) {
           forceSingleDraw = true;
           if (state.sleeping) previous = cachedCanvasRectAt;
           wake();
           onPointerPressMascot?.(ev.clientX);
           return;
         }
-        const col = Math.floor((ev.clientX - rect.left) / rippleCore.RIPPLE.cellWidth);
-        const row = Math.floor((ev.clientY - rect.top) / rippleCore.RIPPLE.cellHeight);
-        if (state.sleeping) previous = performance.now();
+        const col = M.floor((ev.clientX - rect.left) / rippleCore.RIPPLE.cellWidth);
+        const row = M.floor((ev.clientY - rect.top) / rippleCore.RIPPLE.cellHeight);
+        if (state.sleeping) previous = pNow();
         state.waves.disturb(col, row);
         state.field.invalidate();
         wake();
@@ -630,8 +629,8 @@
         const s = shrunk;
         if (s || !canvas.width || !canvas.height) layout();
         const ok = s && canvas.width > 0 && canvas.height > 0;
-        if (!hP()) { previous = performance.now(); forceSingleDraw = true; ok ? drawFrame(previous) : wake(); }
-        else if (ok && !drawnOnce) drawFrame(performance.now());
+        if (!hP()) { previous = pNow(); forceSingleDraw = true; ok ? drawFrame(previous) : wake(); }
+        else if (ok && !drawnOnce) drawFrame(pNow());
         else enterIdleSleep();
       };
       const onBlur = () => { wb = true; enterIdleSleep(); };
@@ -667,8 +666,11 @@
       layout();
       state.refreshTheme = () => {
         cachedThemeTokens = sampleRippleThemeTokens(canvas);
-        if (state.width > 0 && state.height > 0 && !shrunk) syncG(state.width, state.height);
-        updateCalmZones();
+        if (state.width > 0 && state.height > 0 && !shrunk) {
+          if (isCosNow() !== state.cosOnly) layout();
+          else syncG(state.width, state.height);
+        }
+        if (!state.cosOnly) updateCalmZones();
         forceSingleDraw = true;
         state.field.invalidate();
         state.glow?.invalidate?.();
@@ -686,11 +688,11 @@
       let normY = 0.62;
       const cvRect = rippleMount.canvas?.getBoundingClientRect?.();
       if (composerRect && cvRect && cvRect.width > 0 && cvRect.height > 0) {
-        normX = Math.max(0.05, Math.min(0.95, (composerRect.left + composerRect.width * 0.5 - cvRect.left) / cvRect.width));
-        normY = Math.max(0.05, Math.min(0.95, (composerRect.top + composerRect.height * 0.5 - cvRect.top) / cvRect.height));
+        normX = M.max(0.05, M.min(0.95, (composerRect.left + composerRect.width * 0.5 - cvRect.left) / cvRect.width));
+        normY = M.max(0.05, M.min(0.95, (composerRect.top + composerRect.height * 0.5 - cvRect.top) / cvRect.height));
       }
       try {
-        rippleMount.optClickAt = performance.now();
+        rippleMount.optClickAt = pNow();
         rippleMount.optClickX = normX;
         rippleMount.optClickY = normY;
         rippleMount.field.triggerLiftoffBurst(normX, normY);

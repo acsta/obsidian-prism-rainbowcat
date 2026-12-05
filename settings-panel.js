@@ -44,13 +44,15 @@
   const S_T = O.freeze(mkSp([true, false]));
   const S_F = O.freeze(mkSp([true, false], false));
 
+  const COS_REG = G.__agCosmicReg || (typeof require === 'function' ? require('./cosmic-registry.js') : null);
+  const COS_STYLES = COS_REG ? [...COS_REG.STYLES] : ['nova'];
   const PRISM_SETTINGS_SCHEMA = O.freeze({
     palette: mkSp(['obsidian', 'host', 'warm', 'silk', 'champagne', 'rainbow', 'cosmic'], null, { claude: 'warm' }),
     lightPreset: mkSp(['crystal', 'alabaster']),
     accentTone: mkSp(['follow', 'cobalt', 'iris', 'amber', 'mono', 'rainbow']),
     rainbowStyle: mkSp(['aurora', 'pixel'], 'aurora'),
     rainbowPixelSize: mkSp(['4', '6', '8'], '6'),
-    cosmicStyle: mkSp(['nova', 'violet', 'cobalt', 'dawn', 'honey', 'verdant'], 'nova'),
+    cosmicStyle: mkSp(COS_STYLES, 'nova'),
     cosmicPixelSize: mkSp(['4', '6', '8'], '4'),
     cosmicBgMode: mkSp(['horizon', 'scrim'], 'horizon'),
     chatScene: mkSp(['off', 'sky', 'stationery'], 'off'),
@@ -741,7 +743,7 @@
             RS('accentTone', [['follow', U('optToneFollow')], ['cobalt', U('optToneCobalt')], ['iris', U('optToneIris')], ['amber', U('optToneAmber')], ['mono', U('optToneMono')]]),
             RS('rainbowStyle', [['aurora', U('optRainbowAurora')], ['pixel', U('optRainbowPixel')]]),
             RS('rainbowPixelSize', [['4', '4px'], ['6', '6px'], ['8', '8px']]),
-            RS('cosmicStyle', [['nova', U('optCosmicNova')], ['violet', U('optCosmicViolet')], ['cobalt', U('optCosmicCobalt')], ['dawn', U('optCosmicDawn')], ['honey', U('optCosmicHoney')], ['verdant', U('optCosmicVerdant')]]),
+            RS('cosmicStyle', COS_STYLES.map((k) => [k, U('optCosmic' + k[0].toUpperCase() + k.slice(1))])),
             RS('cosmicPixelSize', [['4', '4px'], ['6', '6px'], ['8', '8px']]),
             RS('cosmicBgMode', [['horizon', U('optCosmicBgHorizon')], ['scrim', U('optCosmicBgScrim')]]),
             RS('chatScene', [['off', U('optChatSceneOff')], ['sky', U('optChatSceneSky')], ['stationery', U('optChatSceneStationery')]]),

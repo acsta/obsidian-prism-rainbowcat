@@ -414,6 +414,7 @@
     uniform vec2 u_bubShape[8];
     uniform float u_raySlope[24];
     uniform vec3 u_ratios;
+    uniform vec3 u_cos[4];
 
     const float CX = 34.0;
     const float R_OUT = 21.6;
@@ -535,13 +536,9 @@
         crit = mix(crit, CRIT_CONV, smoothstep(0.30, 0.76, h));
         crit = mix(crit, CRIT_TOOL, smoothstep(0.68, 1.00, h));
         if (u_accent > 4.5) {
-          vec3 a = u_accent < 5.5 ? vec3(.22,.07,.38) : u_accent < 6.5 ? vec3(.13,.08,.35) : u_accent < 7.5 ? vec3(.06,.16,.38) : u_accent < 8.5 ? vec3(.24,.13,.40) : u_accent < 9.5 ? vec3(.18,.11,.45) : vec3(.05,.22,.41);
-          vec3 b = u_accent < 5.5 ? vec3(.66,.33,.97) : u_accent < 6.5 ? vec3(.49,.23,.93) : u_accent < 7.5 ? vec3(.15,.39,.92) : u_accent < 8.5 ? vec3(.75,.52,.99) : u_accent < 9.5 ? vec3(.50,.55,.97) : vec3(.01,.52,.78);
-          vec3 c = u_accent < 5.5 ? vec3(.96,.45,.71) : u_accent < 6.5 ? vec3(.51,.55,.97) : u_accent < 7.5 ? vec3(.22,.74,.97) : u_accent < 8.5 ? vec3(.96,.82,.66) : u_accent < 9.5 ? vec3(.77,.80,1.) : vec3(.13,.83,.93);
-          vec3 d = u_accent < 5.5 ? vec3(.49,.83,.99) : u_accent < 6.5 ? vec3(.87,.84,1.) : u_accent < 7.5 ? vec3(.73,.90,.99) : u_accent < 8.5 ? vec3(1.,.96,.86) : u_accent < 9.5 ? vec3(.88,.91,1.) : vec3(.81,.98,1.);
-          vec3 cs = mix(a, b, smoothstep(0.0, 0.36, h));
-          cs = mix(cs, c, smoothstep(0.32, 0.72, h));
-          cs = mix(cs, d, smoothstep(0.68, 1.0, h));
+          vec3 cs = mix(u_cos[0], u_cos[1], smoothstep(0.0, 0.36, h));
+          cs = mix(cs, u_cos[2], smoothstep(0.32, 0.72, h));
+          cs = mix(cs, u_cos[3], smoothstep(0.68, 1.0, h));
           return mix(cs, crit, u_critical);
         }
         if (u_accent > 3.5) {
@@ -580,6 +577,11 @@
       vec3 dayCrit = mix(DAY_VIOLET * 0.86, DAY_VIOLET, smoothstep(0.0, 0.34, h));
       dayCrit = mix(dayCrit, DAY_AMBER_RED, smoothstep(0.28, 0.80, h));
       dayCrit = mix(dayCrit, vec3(0.960, 0.560, 0.065), smoothstep(0.76, 1.00, h));
+      if (u_accent > 12.5) {
+        vec3 dayCos = mix(u_cos[0], u_cos[1], smoothstep(0., .55, h));
+        dayCos = mix(dayCos, u_cos[2], smoothstep(.52, 1., h));
+        return mix(dayCos, dayCrit, u_critical);
+      }
       if (u_accent > 11.5) {
         vec3 dayHon = mix(vec3(.78,.54,.02), vec3(.98,.80,.08), smoothstep(0., .58, h));
         dayHon = mix(dayHon, vec3(.23,.51,.96), smoothstep(.56, 1., h));
@@ -911,7 +913,10 @@
         col = mix(col, vec3(monoLum * 0.99, monoLum, monoLum * 1.01), 0.94);
       } else if (((u_accent > 0.5 && u_accent < 3.5) || u_accent > 10.5) && u_dark <= 0.5 && u_critical < 0.5) {
         float lum = dot(col, vec3(0.299, 0.587, 0.114));
-        vec3 toneTint = u_accent > 11.5 ? vec3(lum * 1.16, lum * 1.04, lum * 0.62)
+        vec3 toneTint = u_accent > 14.5 ? vec3(lum * 1.04, lum * 0.86, lum * 1.22)
+          : u_accent > 13.5 ? vec3(lum * 0.76, lum * 1.02, lum * 1.22)
+          : u_accent > 12.5 ? vec3(lum * 1.20, lum * 0.84, lum * 1.02)
+          : u_accent > 11.5 ? vec3(lum * 1.16, lum * 1.04, lum * 0.62)
           : u_accent > 10.5 ? vec3(lum * 0.64, lum * 1.12, lum * 0.84)
           : u_accent > 1.5 ? vec3(lum * 1.24, lum * 0.88, lum * 0.52)
           : vec3(lum * 0.96, lum * 0.78, lum * 1.28);
@@ -1065,6 +1070,7 @@
     let glContextLost = false;
 
     const buildGlState = (gl) => {
+      lastCosTag = '';
       const prog = compileProgram(gl, VERT_SRC, FRAG_SRC);
       const buf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -1072,33 +1078,23 @@
       const locPos = gl.getAttribLocation(prog, 'a_pos');
       gl.enableVertexAttribArray(locPos);
       gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
-      return {
-        gl,
-        prog,
-        buf,
-        u: {
-          res: gl.getUniformLocation(prog, 'u_res'),
-          time: gl.getUniformLocation(prog, 'u_time'),
-          dark: gl.getUniformLocation(prog, 'u_dark'),
-          fill: gl.getUniformLocation(prog, 'u_fill'),
-          tilt: gl.getUniformLocation(prog, 'u_tilt'),
-          tint: gl.getUniformLocation(prog, 'u_tint'),
-          camp: gl.getUniformLocation(prog, 'u_camp'),
-          accent: gl.getUniformLocation(prog, 'u_accent'),
-          critical: gl.getUniformLocation(prog, 'u_critical'),
-          pendant: gl.getUniformLocation(prog, 'u_pendant'),
-          wetL: gl.getUniformLocation(prog, 'u_wetL'),
-          wetR: gl.getUniformLocation(prog, 'u_wetR'),
-          hoverSlice: gl.getUniformLocation(prog, 'u_hoverSlice'),
-          wave: gl.getUniformLocation(prog, 'u_wave[0]'),
-          drops: gl.getUniformLocation(prog, 'u_drops[0]'),
-          bubbles: gl.getUniformLocation(prog, 'u_bubbles[0]'),
-          bubShape: gl.getUniformLocation(prog, 'u_bubShape[0]'),
-          raySlope: gl.getUniformLocation(prog, 'u_raySlope[0]'),
-          ratios: gl.getUniformLocation(prog, 'u_ratios'),
-        },
-      };
+      const u = {};
+      for (const k of 'res|time|dark|fill|tilt|tint|camp|accent|critical|pendant|wetL|wetR|hoverSlice|wave[0]|drops[0]|bubbles[0]|bubShape[0]|raySlope[0]|ratios|cos[0]'.split('|')) {
+        u[k.replace('[0]', '')] = gl.getUniformLocation(prog, 'u_' + k);
+      }
+      return { gl, prog, buf, u };
     };
+    const COS_VIAL_HEX = {
+      nova: '381260a855f7f472b67dd3fc', 'nova:d': '3d2166bf84fcf5d0a9fff5db',
+      violet: '2114587c3aed818cf8ded6ff', 'violet:d': '2e1c73808cf8c4ccffe0e8ff',
+      cobalt: '0f28602663eb38bdf8bae6fd', 'cobalt:d': '0d38690284c721d4edcffafe',
+      emerald: '064e3b10b98134d39999f6e4', 'emerald:d': '064e3b10b9815eead4fde68a',
+      crimson: '4c0c1ebe123cfb7185fdba74', 'crimson:d': '4c0c1ee11d48fdba74fde047',
+      eclipse: '2b21179e702ef0be62dce4f2', 'eclipse:d': '2b2117c68a3493c5fdfff3d1',
+      dawn: '9a3412ea580cf59e0bf59e0b', sakura: '9d174df43f7afb923c06b6d4', glacier: '0759850284c714b8a67c3aed', wisteria: '4c1d957c3aedf59e0b3b82f6',
+    };
+    const cosBuf = new Float32Array(12);
+    let lastCosTag = '';
 
     const onGlLost = (ev) => {
       if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
@@ -1341,8 +1337,9 @@
         iris: ['221,214,254', '109,40,217', '196,181,253', '124,58,237', '221,214,254', '109,40,217'],
         rainbow: ['244,114,182', '124,58,237', '92,198,252', '2,132,199', '176,224,255', '29,78,216'],
       }[tone] || ['176,224,255', '3,105,161', '92,198,252', '2,132,199', '176,224,255', '29,78,216'];
-      const cosBlades = { nova: '#F472B6', violet: '#C4B5FD', cobalt: '#BAE6FD', dawn: '#EA580C', honey: '#2563EB', verdant: '#0F8A56' };
-      const bladeCol = isCrit ? (isDark ? 'rgba(255,236,168,.94)' : 'rgba(234,88,12,.96)') : (cosBlades[cosKey] || rgba(isDark ? T2[0] : T2[1], isDark ? 0.94 : 0.96));
+      const cosBlades = { dawn: '#EA580C', honey: '#2563EB', verdant: '#0F8A56' };
+      const cHx = COS_VIAL_HEX[cosKey];
+      const bladeCol = isCrit ? (isDark ? 'rgba(255,236,168,.94)' : 'rgba(234,88,12,.96)') : (cosBlades[cosKey] || (cHx ? '#' + cHx.slice(isDark ? 12 : 6, isDark ? 18 : 12) : rgba(isDark ? T2[0] : T2[1], isDark ? 0.94 : 0.96)));
 
       ctx.save();
       traceClosedCapsule(ctx, TUBE_X, TUBE_OUT_R, TOP_OUT, FLOOR_OUT, RC_OUT, RC_OUT);
@@ -1352,16 +1349,13 @@
       if (surfY < FLOOR_IN - 0.5) {
         const liqGrad = ctx.createLinearGradient(TUBE_X, FLOOR_IN, TUBE_X, Math.min(FLOOR_IN - 6, surfY));
         const cosStops = {
-          nova: [[0, '#381260'], [0.5, '#A855F7'], [1, '#7DD3FC']],
-          violet: [[0, '#211458'], [0.5, '#7C3AED'], [1, '#DDD6FE']],
-          cobalt: [[0, '#0F2860'], [0.5, '#2563EB'], [1, '#BAE6FD']],
-          dawn: [[0, '#9A3412'], [0.5, '#EA580C'], [1, '#F59E0B']],
           honey: [[0, '#B47B04'], [0.55, '#FACC15'], [1, '#3B82F6']],
           verdant: [[0, '#065F46'], [0.52, '#10B981'], [1, '#84CC16']],
         };
+        const cStops = cosStops[cosKey] || (cHx ? [[0, '#' + cHx.slice(0, 6)], [0.5, '#' + cHx.slice(6, 12)], [1, '#' + cHx.slice(12, 18)]] : null);
         const stops = isCrit
           ? (isDark ? [[0, 'rgba(92,37,9,.92)'], [0.38, 'rgba(189,84,19,.9)'], [0.75, 'rgba(241,153,18,.9)'], [1, 'rgba(254,213,79,.9)']] : [[0, 'rgba(124,58,237,.94)'], [0.52, 'rgba(234,88,12,.93)'], [1, 'rgba(245,158,11,.94)']])
-          : cosStops[cosKey]
+          : cStops
           || (tone === 'mono' ? (isDark ? [[0, 'rgba(24,24,27,.92)'], [0.45, 'rgba(82,82,91,.9)'], [1, 'rgba(212,212,216,.9)']] : [[0, 'rgba(39,39,42,.94)'], [0.52, 'rgba(82,82,91,.93)'], [1, 'rgba(113,113,122,.94)']])
             : tone === 'amber' ? (isDark ? [[0, 'rgba(69,26,3,.92)'], [0.45, 'rgba(180,83,9,.9)'], [1, 'rgba(251,191,36,.9)']] : [[0, 'rgba(146,64,14,.94)'], [0.52, 'rgba(217,119,6,.93)'], [1, 'rgba(245,158,11,.94)']])
             : tone === 'iris' ? (isDark ? [[0, 'rgba(46,16,101,.92)'], [0.45, 'rgba(109,40,217,.9)'], [1, 'rgba(196,181,253,.9)']] : [[0, 'rgba(91,33,182,.94)'], [0.52, 'rgba(124,58,237,.93)'], [1, 'rgba(168,85,247,.94)']])
@@ -1538,26 +1532,41 @@
         }
         updateRaySlopes(snap.tiltAngle, elapsedTime);
 
+        const u1 = (l, v) => gl.uniform1f(l, v);
         gl.uniform2f(u.res, targetW, targetH);
-        gl.uniform1f(u.time, elapsedTime);
-        gl.uniform1f(u.dark, st.isDark ? 1.0 : 0.0);
-        gl.uniform1f(u.fill, snap.fill);
-        gl.uniform1f(u.tilt, snap.tiltAngle);
+        u1(u.time, elapsedTime);
+        u1(u.dark, st.isDark ? 1 : 0);
+        u1(u.fill, snap.fill);
+        u1(u.tilt, snap.tiltAngle);
         gl.uniform3fv(u.tint, tintVec);
-        gl.uniform1f(u.camp, st.camp === 'claude' ? 1.0 : 0.0);
+        u1(u.camp, st.camp === 'claude' ? 1 : 0);
         const cosTag = readCosmicVialTag();
         const cosKey = cosTag ? cosTag.split(':')[0] : '';
+        const A_M = { honey: 12, verdant: 11, dawn: 2, sakura: 13, glacier: 14, wisteria: 15, violet: 6, cobalt: 7, emerald: 13, crimson: 14, eclipse: 15 };
         const accentNum = cosTag
-          ? (cosKey === 'honey' ? 12.0 : cosKey === 'verdant' ? 11.0 : cosKey === 'dawn' ? 2.0 : cosKey === 'violet' ? (cosTag.endsWith(':d') ? 9.0 : 6.0) : cosKey === 'cobalt' ? (cosTag.endsWith(':d') ? 10.0 : 7.0) : (cosTag.endsWith(':d') ? 8.0 : 5.0))
-          : st.accentTone === 'rainbow' ? 4.0 : st.accentTone === 'mono' ? 3.0 : st.accentTone === 'amber' ? 2.0 : st.accentTone === 'iris' ? 1.0 : 0.0;
-        if (u.accent !== null && u.accent !== undefined) gl.uniform1f(u.accent, accentNum);
-        gl.uniform1f(u.critical, st.critical ? 1.0 : 0.0);
-        gl.uniform1f(u.pendant, snap.streaming ? snap.pendantSize : 0.0);
+          ? (A_M[cosKey] ?? 5) + (st.isDark && cosTag.endsWith(':d') ? 3 : 0)
+          : st.accentTone === 'rainbow' ? 4 : st.accentTone === 'mono' ? 3 : st.accentTone === 'amber' ? 2 : st.accentTone === 'iris' ? 1 : 0;
+        if (u.accent !== null && u.accent !== undefined) u1(u.accent, accentNum);
+        if (cosTag && u.cos && typeof gl.uniform3fv === 'function') {
+          if (cosTag !== lastCosTag) {
+            lastCosTag = cosTag;
+            const hx = COS_VIAL_HEX[cosTag] || COS_VIAL_HEX[cosKey] || COS_VIAL_HEX.nova;
+            for (let k = 0; k < 4; k++) {
+              const c = parseInt(hx.slice(k * 6, k * 6 + 6), 16);
+              cosBuf[k * 3] = ((c >> 16) & 255) / 255;
+              cosBuf[k * 3 + 1] = ((c >> 8) & 255) / 255;
+              cosBuf[k * 3 + 2] = (c & 255) / 255;
+            }
+          }
+          gl.uniform3fv(u.cos, cosBuf);
+        }
+        u1(u.critical, st.critical ? 1 : 0);
+        u1(u.pendant, snap.streaming ? snap.pendantSize : 0);
         const rt = st.ratios;
         gl.uniform3f(u.ratios, Number(rt[0]) || 0, Number(rt[1]) || 0, Number(rt[2]) || 0);
-        gl.uniform1f(u.wetL, snap.wetLeft);
-        gl.uniform1f(u.wetR, snap.wetRight);
-        gl.uniform1f(u.hoverSlice, st.hoveredSlice);
+        u1(u.wetL, snap.wetLeft);
+        u1(u.wetR, snap.wetRight);
+        u1(u.hoverSlice, st.hoveredSlice);
         gl.uniform1fv(u.wave, phys.waveH);
         gl.uniform4fv(u.drops, dropArr);
         gl.uniform4fv(u.bubbles, bubArr);

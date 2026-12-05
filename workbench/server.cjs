@@ -26,6 +26,7 @@ const DEFAULT_TOKENS = {
 };
 
 const VENDOR_SLIDER_PATH = path.join(REPO_ROOT, 'vendor', 'effort-slider', 'upstream-client.js');
+const COSMIC_REG = require('../cosmic-registry.js');
 const CDP_MODULE_PATH = path.join(REPO_ROOT, 'cdp.js');
 const HOST_MIRROR_DIR = path.join(REPO_ROOT, '.antigravity', 'host-mirror');
 
@@ -118,7 +119,7 @@ function parseReplicaPrismConfig(searchParams) {
   const allow = {
     palette: ['obsidian', 'warm', 'host', 'silk', 'champagne', 'rainbow', 'cosmic'],
     lightPreset: ['crystal', 'alabaster'],
-    cosmicStyle: ['nova', 'violet', 'cobalt', 'dawn', 'honey', 'verdant'],
+    cosmicStyle: [...COSMIC_REG.STYLES],
     cosmicPixelSize: ['4', '6', '8'],
     cosmicBgMode: ['horizon', 'scrim'],
     mascot: ['crab', 'minis', 'cat', 'cosmic', 'off'],

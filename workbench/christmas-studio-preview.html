@@ -1,0 +1,3396 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="nordic-pine" data-polarity="dark" data-festive="festive" data-ai-state="idle">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obsidian Prism 现代奢华圣诞主题交互工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+  />
+  <style>
+    :root {
+      --font-sans: 'IBM Plex Sans', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* Strictly 3 body scale steps, zero < 13px text above the fold */
+      --t-lg: 1.125rem;
+      --t-md: 0.9375rem;
+      --t-sm: 0.8125rem;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --r-card: 16px;
+      --r-pop: 14px;
+      --r-ctrl: 10px;
+      --r-pill: 999px;
+
+      /* Default tokens (nordic-pine) */
+      --bg: #060E0F;
+      --sidebar: #0A1618;
+      --card: #0F1F22;
+      --popover: #14292D;
+      --surface-tint: rgba(255, 255, 255, 0.038);
+      --surface-hover: rgba(255, 255, 255, 0.072);
+      --bubble: #143031;
+      --bubble-bd: rgba(61, 214, 168, 0.24);
+      --code-bg: #071315;
+      --code-bd: rgba(61, 214, 168, 0.22);
+      --code-fg: #BCEEE0;
+
+      --fg: #EDF7F4;
+      --fg-2: #A3C3BA;
+      --fg-muted: #82A69D;
+
+      --accent-1: #3DD6A8;
+      --accent-2: #E7C06D;
+      --accent-3: #7AD7F0;
+      --accent-4: #E06C75;
+      --on-accent: #051612;
+
+      --edge: rgba(61, 214, 168, 0.22);
+      --edge-hi: rgba(231, 192, 109, 0.58);
+      --divider: rgba(163, 195, 186, 0.14);
+      --shadow-surface: 0 24px 60px -22px rgba(0, 0, 0, 0.72);
+      --header-bg: rgba(6, 14, 15, 0.84);
+      --ribbon: linear-gradient(90deg, #3DD6A8, #E7C06D 58%, #7AD7F0);
+      --send-grad: linear-gradient(135deg, #2BB68E, #3DD6A8 54%, #E7C06D);
+      --caustic: radial-gradient(64% 42% at 50% -6%, rgba(61, 214, 168, 0.16), transparent 72%),
+                 radial-gradient(56% 36% at 88% 106%, rgba(231, 192, 109, 0.13), transparent 74%);
+      --horizon-aura: radial-gradient(75% 48% at 50% 100%, rgba(61, 214, 168, 0.15), transparent 70%),
+                      radial-gradient(50% 35% at 78% 92%, rgba(231, 192, 109, 0.10), transparent 72%);
+      --snow-cap: rgba(237, 247, 244, 0.88);
+    }
+
+    html[data-theme="velvet-hearth"] {
+      --bg: #100709;
+      --sidebar: #170B0E;
+      --card: #1F1014;
+      --popover: #2A151A;
+      --surface-tint: rgba(255, 236, 224, 0.042);
+      --surface-hover: rgba(255, 236, 224, 0.078);
+      --bubble: #3A161D;
+      --bubble-bd: rgba(228, 182, 98, 0.28);
+      --code-bg: #12080A;
+      --code-bd: rgba(217, 75, 92, 0.24);
+      --code-fg: #F7D8CE;
+
+      --fg: #FAF1EE;
+      --fg-2: #D4B4B0;
+      --fg-muted: #B8918C;
+
+      --accent-1: #D94B5C;
+      --accent-2: #E4B662;
+      --accent-3: #F28C4B;
+      --accent-4: #4EA885;
+      --on-accent: #1A080B;
+
+      --edge: rgba(217, 75, 92, 0.24);
+      --edge-hi: rgba(228, 182, 98, 0.64);
+      --divider: rgba(212, 180, 176, 0.14);
+      --shadow-surface: 0 24px 60px -22px rgba(0, 0, 0, 0.78);
+      --header-bg: rgba(16, 7, 9, 0.86);
+      --ribbon: linear-gradient(90deg, #D94B5C, #E4B662 56%, #F28C4B);
+      --send-grad: linear-gradient(135deg, #B93848, #D94B5C 52%, #E4B662);
+      --caustic: radial-gradient(64% 42% at 50% -6%, rgba(217, 75, 92, 0.18), transparent 72%),
+                 radial-gradient(56% 36% at 88% 106%, rgba(228, 182, 98, 0.14), transparent 74%);
+      --horizon-aura: radial-gradient(75% 48% at 50% 100%, rgba(242, 140, 75, 0.14), transparent 70%),
+                      radial-gradient(50% 35% at 24% 94%, rgba(217, 75, 92, 0.13), transparent 72%);
+      --snow-cap: rgba(250, 241, 238, 0.84);
+    }
+
+    html[data-theme="glazed-frost"] {
+      --bg: #F2F6FA;
+      --sidebar: #E9F0F7;
+      --card: #FFFFFF;
+      --popover: #F5F9FD;
+      --surface-tint: rgba(17, 30, 44, 0.038);
+      --surface-hover: rgba(17, 30, 44, 0.072);
+      --bubble: #E5EFF9;
+      --bubble-bd: rgba(31, 111, 178, 0.24);
+      --code-bg: #EDF3F9;
+      --code-bd: rgba(31, 111, 178, 0.20);
+      --code-fg: #183654;
+
+      --fg: #111E2C;
+      --fg-2: #3D546B;
+      --fg-muted: #526B84;
+
+      --accent-1: #1F6FB2;
+      --accent-2: #7A92AD;
+      --accent-3: #C23B4B;
+      --accent-4: #248F73;
+      --on-accent: #FFFFFF;
+
+      --edge: rgba(31, 111, 178, 0.22);
+      --edge-hi: rgba(31, 111, 178, 0.54);
+      --divider: rgba(17, 30, 44, 0.11);
+      --shadow-surface: 0 18px 46px -20px rgba(17, 30, 44, 0.16);
+      --header-bg: rgba(242, 246, 250, 0.86);
+      --ribbon: linear-gradient(90deg, #1F6FB2, #94A8BE 54%, #C23B4B);
+      --send-grad: linear-gradient(135deg, #1A5C94, #1F6FB2 62%, #508EC4);
+      --caustic: radial-gradient(64% 42% at 50% -6%, rgba(31, 111, 178, 0.12), transparent 72%),
+                 radial-gradient(56% 36% at 88% 106%, rgba(194, 59, 75, 0.08), transparent 74%);
+      --horizon-aura: radial-gradient(75% 48% at 50% 100%, rgba(31, 111, 178, 0.10), transparent 70%),
+                      radial-gradient(50% 35% at 80% 94%, rgba(148, 168, 190, 0.18), transparent 72%);
+      --snow-cap: rgba(255, 255, 255, 0.96);
+    }
+
+    html[data-theme="champagne-ginger"] {
+      --bg: #F8F3EC;
+      --sidebar: #F1E9DF;
+      --card: #FFFDF9;
+      --popover: #F6EFE6;
+      --surface-tint: rgba(36, 25, 19, 0.042);
+      --surface-hover: rgba(36, 25, 19, 0.078);
+      --bubble: #F4E8D8;
+      --bubble-bd: rgba(184, 107, 46, 0.24);
+      --code-bg: #F4ECE2;
+      --code-bd: rgba(184, 107, 46, 0.22);
+      --code-fg: #452919;
+
+      --fg: #241913;
+      --fg-2: #5C473B;
+      --fg-muted: #6C5548;
+
+      --accent-1: #B86B2E;
+      --accent-2: #C9953B;
+      --accent-3: #A9353F;
+      --accent-4: #3A7D5C;
+      --on-accent: #FFFDF9;
+
+      --edge: rgba(184, 107, 46, 0.22);
+      --edge-hi: rgba(201, 149, 59, 0.56);
+      --divider: rgba(36, 25, 19, 0.11);
+      --shadow-surface: 0 18px 46px -20px rgba(48, 30, 16, 0.15);
+      --header-bg: rgba(248, 243, 236, 0.88);
+      --ribbon: linear-gradient(90deg, #B86B2E, #C9953B 54%, #A9353F);
+      --send-grad: linear-gradient(135deg, #9F561E, #B86B2E 54%, #C9953B);
+      --caustic: radial-gradient(64% 42% at 50% -6%, rgba(201, 149, 59, 0.14), transparent 72%),
+                 radial-gradient(56% 36% at 88% 106%, rgba(169, 53, 63, 0.08), transparent 74%);
+      --horizon-aura: radial-gradient(75% 48% at 50% 100%, rgba(201, 149, 59, 0.13), transparent 70%),
+                      radial-gradient(50% 35% at 24% 94%, rgba(184, 107, 46, 0.10), transparent 72%);
+      --snow-cap: rgba(255, 253, 249, 0.96);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: var(--t-md);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: var(--t-md);
+      color: inherit;
+    }
+
+    h1, h2, h3, p, ul, pre {
+      margin: 0;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Fullscreen ambient canvas & horizon veil */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .horizon-veil {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: var(--horizon-aura);
+      opacity: 0.72;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    html[data-festive="subtle"] .horizon-veil { opacity: 0.34; }
+    html[data-festive="gala"] .horizon-veil { opacity: 1; }
+    html[data-ai-state="thinking"] .horizon-veil { opacity: 0.92; }
+    html[data-ai-state="streaming"] .horizon-veil { opacity: 1; }
+
+    /* Frost corner filigree exclusively for Glazed Frost in Festive/Gala */
+    .frost-filigree {
+      position: fixed;
+      top: 58px;
+      right: 0;
+      width: 180px;
+      height: 180px;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      transition: opacity 240ms var(--ease-out);
+    }
+
+    html[data-theme="glazed-frost"][data-festive="festive"] .frost-filigree { opacity: 0.45; }
+    html[data-theme="glazed-frost"][data-festive="gala"] .frost-filigree { opacity: 0.8; }
+
+    /* Sticky single-line top navigation bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--header-bg);
+      border-bottom: 1px solid var(--divider);
+      backdrop-filter: blur(16px);
+      transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+    }
+
+    .topbar-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Connected segmented controls */
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--surface-tint);
+      border: 1px solid var(--divider);
+      border-radius: var(--r-ctrl);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--fg-2);
+      font-size: var(--t-sm);
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      color: var(--fg);
+      background-color: var(--surface-hover);
+    }
+
+    .seg-btn[aria-selected="true"],
+    .seg-btn[aria-pressed="true"] {
+      background-color: var(--card);
+      color: var(--fg);
+      box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.24), inset 0 0 0 1px var(--edge);
+    }
+
+    .swatch-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Fairy light micro-strand under topbar */
+    .fairy-strand-wrap {
+      position: relative;
+      z-index: 45;
+      height: 0;
+      pointer-events: none;
+    }
+
+    html[data-festive="subtle"] .fairy-strand-wrap {
+      display: none;
+    }
+
+    .fairy-lights {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 16px;
+      overflow: hidden;
+      opacity: 0.72;
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    html[data-festive="gala"] .fairy-lights {
+      opacity: 1;
+      height: 56px;
+    }
+
+    .ornament-rack {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      max-width: 1480px;
+      margin: 0 auto;
+      pointer-events: none;
+    }
+
+    html[data-festive="gala"] .ornament-rack {
+      display: block;
+    }
+
+    .ornament-drop {
+      position: absolute;
+      top: 0;
+      transform-origin: 50% 0;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 240ms var(--ease-out);
+    }
+
+    @keyframes fairyTwinkle {
+      0%, 100% { opacity: 0.48; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.14); }
+    }
+
+    .fairy-bulb {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: fairyTwinkle 3.2s ease-in-out infinite;
+    }
+
+    /* Main app shell */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      max-width: 1520px;
+      margin: 0 auto;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.is-active {
+      display: block;
+    }
+
+    /* ================= MODE 1: IMMERSIVE WORKSPACE ================= */
+    .workspace-frame {
+      display: grid;
+      grid-template-columns: 284px minmax(0, 1fr);
+      min-height: calc(100dvh - 59px);
+      border-left: 1px solid var(--divider);
+      border-right: 1px solid var(--divider);
+    }
+
+    .sidebar {
+      background-color: var(--sidebar);
+      border-right: 1px solid var(--divider);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 14px;
+      gap: 16px;
+      transition: background-color 220ms var(--ease-out), border-color 220ms var(--ease-out);
+    }
+
+    .sb-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sb-title {
+      font-size: var(--t-sm);
+      font-weight: 600;
+      color: var(--fg-muted);
+      padding: 0 8px;
+    }
+
+    .sb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sb-item {
+      appearance: none;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 9px 10px 9px 14px;
+      border-radius: var(--r-ctrl);
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background-color 150ms var(--ease-out);
+    }
+
+    .sb-item:hover {
+      background-color: var(--surface-tint);
+    }
+
+    .sb-item[aria-current="true"] {
+      background-color: var(--surface-hover);
+    }
+
+    .sb-item[aria-current="true"]::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: 3px;
+      background: var(--ribbon);
+    }
+
+    .sb-item-name {
+      font-size: var(--t-sm);
+      font-weight: 600;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sb-item-sub {
+      font-size: var(--t-sm);
+      color: var(--fg-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sb-controls {
+      border-top: 1px solid var(--divider);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ctrl-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ctrl-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+    }
+
+    .seg-group.full {
+      width: 100%;
+    }
+
+    .seg-group.full .seg-btn {
+      flex: 1 1 0;
+      justify-content: center;
+      padding: 5px 6px;
+    }
+
+    .range-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      border: 2px solid var(--card);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out);
+    }
+
+    .range-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+
+    .btn-subtle {
+      appearance: none;
+      border: 1px solid var(--divider);
+      background-color: var(--surface-tint);
+      color: var(--fg);
+      font-size: var(--t-sm);
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: var(--r-ctrl);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .btn-subtle:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--edge);
+    }
+
+    /* Chat column & optical click ripple */
+    .chat-column {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: relative;
+      background-image: var(--caustic);
+      background-repeat: no-repeat;
+      overflow: hidden;
+    }
+
+    .stage-ripple {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-2);
+      pointer-events: none;
+      z-index: 6;
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 0.85;
+      animation: stageRippleOut 680ms var(--ease-out) forwards;
+    }
+
+    @keyframes stageRippleOut {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+    }
+
+    .chat-header {
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 8;
+    }
+
+    .model-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 12px 5px 7px;
+      border-radius: var(--r-pill);
+      background-color: var(--card);
+      border: 1px solid var(--edge);
+      box-shadow: 0 4px 16px -6px rgba(0, 0, 0, 0.25);
+    }
+
+    .crystal-mini-slot {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .model-name {
+      font-size: var(--t-sm);
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .model-state-text {
+      font-size: var(--t-sm);
+      color: var(--fg-muted);
+    }
+
+    .header-telemetry {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .effort-pill-text {
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+      padding: 5px 11px;
+      border-radius: var(--r-pill);
+      background-color: var(--surface-tint);
+      border: 1px solid var(--divider);
+    }
+
+    .vial-pill-btn {
+      appearance: none;
+      border: 1px solid var(--edge);
+      background-color: var(--card);
+      border-radius: var(--r-pill);
+      padding: 4px 12px 4px 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    .vial-pill-btn:hover {
+      border-color: var(--edge-hi);
+      transform: translateY(-1px);
+    }
+
+    .vial-mini-canvas {
+      width: 34px;
+      height: 34px;
+      display: block;
+    }
+
+    .vial-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.2;
+    }
+
+    .vial-meta strong {
+      font-size: var(--t-sm);
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .vial-meta span {
+      font-size: var(--t-sm);
+      color: var(--fg-muted);
+    }
+
+    /* Conversation Feed */
+    .chat-feed {
+      flex: 1 1 auto;
+      padding: 24px 28px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+      z-index: 8;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      max-width: min(76%, 560px);
+      padding: 12px 16px;
+      border-radius: 16px 16px 4px 16px;
+      background-color: var(--bubble);
+      border: 1px solid var(--bubble-bd);
+      color: var(--fg);
+      font-size: var(--t-md);
+      box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.28);
+    }
+
+    .msg-assistant {
+      align-self: flex-start;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .assistant-prose {
+      max-width: 65ch;
+      color: var(--fg);
+      font-size: var(--t-md);
+    }
+
+    .thought-box {
+      border-left: 2px solid var(--edge-hi);
+      padding: 6px 0 6px 14px;
+      max-width: 65ch;
+    }
+
+    .thought-toggle {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--fg-2);
+      font-size: var(--t-sm);
+      font-weight: 500;
+      padding: 2px 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .thought-toggle:hover {
+      color: var(--fg);
+    }
+
+    .thought-body {
+      margin-top: 6px;
+      font-size: var(--t-sm);
+      color: var(--fg-muted);
+      line-height: 1.55;
+    }
+
+    .thought-box[data-open="false"] .thought-body {
+      display: none;
+    }
+
+    .code-card {
+      background-color: var(--code-bg);
+      border: 1px solid var(--code-bd);
+      border-radius: 12px;
+      overflow: hidden;
+      max-width: 680px;
+    }
+
+    .code-head {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+    }
+
+    .code-pre {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: var(--t-sm);
+      line-height: 1.55;
+      color: var(--code-fg);
+    }
+
+    @keyframes caretPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.84); }
+    }
+
+    .stream-caret {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      margin-left: 5px;
+      vertical-align: middle;
+      background: var(--accent-2);
+      clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+      animation: caretPulse 1.1s ease-in-out infinite;
+    }
+
+    .prompt-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 28px 8px;
+      position: relative;
+      z-index: 8;
+    }
+
+    .prompt-chip {
+      appearance: none;
+      border: 1px solid var(--divider);
+      background-color: var(--surface-tint);
+      color: var(--fg-2);
+      font-size: var(--t-sm);
+      padding: 5px 12px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .prompt-chip:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--edge);
+      color: var(--fg);
+    }
+
+    /* ================= COMPOSER + MASCOT SANCTUARY DOCK ================= */
+    .composer-dock {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      padding: 4px 28px 20px;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .sanctuary-ledge {
+      position: relative;
+      height: 82px;
+      margin: 0 14px -10px;
+      z-index: 3;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .sanctuary-props {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .prop-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      width: 42px;
+      height: 46px;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transform-origin: 50% 90%;
+      transition: transform 200ms var(--ease-spring);
+    }
+
+    .prop-btn:hover {
+      transform: translateY(-2px) scale(1.06);
+    }
+
+    .prop-btn svg {
+      width: 40px;
+      height: 44px;
+      overflow: visible;
+    }
+
+    @keyframes propBellRing {
+      0% { transform: rotate(0deg); }
+      20% { transform: rotate(18deg); }
+      45% { transform: rotate(-15deg); }
+      70% { transform: rotate(10deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @keyframes propPop {
+      0% { transform: scale(1); }
+      40% { transform: translateY(-7px) scale(1.14, 0.94); }
+      75% { transform: translateY(0) scale(0.96, 1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .prop-btn.is-ringing {
+      animation: propBellRing 0.7s var(--ease-out);
+    }
+
+    .prop-btn.is-popping {
+      animation: propPop 0.55s var(--ease-spring);
+    }
+
+    /* Mascot actor on ledge */
+    .pet-actor {
+      position: absolute;
+      bottom: 2px;
+      left: 24px;
+      width: 78px;
+      height: 78px;
+      pointer-events: auto;
+      cursor: grab;
+      touch-action: none;
+      transform-origin: 50% 90%;
+      transition: transform 240ms var(--ease-spring);
+      z-index: 5;
+    }
+
+    .pet-actor.is-dragging {
+      cursor: grabbing;
+      transition: none;
+      z-index: 12;
+    }
+
+    .pet-actor svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.24));
+    }
+
+    .pet-caption {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background-color: var(--popover);
+      border: 1px solid var(--edge);
+      color: var(--fg);
+      font-size: var(--t-sm);
+      padding: 2px 9px;
+      border-radius: var(--r-pill);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .pet-actor:hover .pet-caption,
+    .pet-actor.is-speaking .pet-caption {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes petBreathe {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-1.5px) scaleY(1.022); }
+    }
+
+    @keyframes petThink {
+      0%, 100% { transform: rotate(-2deg) translateY(-1px); }
+      50% { transform: rotate(3deg) translateY(-3px); }
+    }
+
+    @keyframes petHappyHop {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-12px) scale(1.06, 0.96); }
+      65% { transform: translateY(-3px) scale(0.97, 1.04); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes petCelebrate {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-11px) rotate(-5deg); }
+      75% { transform: translateY(-9px) rotate(5deg); }
+    }
+
+    @keyframes petSleep {
+      0%, 100% { transform: translateY(3px) scaleY(0.94); }
+      50% { transform: translateY(4px) scaleY(0.91); }
+    }
+
+    @keyframes eyeBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.08); }
+    }
+
+    .pet-body-anim {
+      transform-box: fill-box;
+      transform-origin: 50% 90%;
+      animation: petBreathe 3.4s ease-in-out infinite;
+    }
+
+    .pet-actor[data-mood="thinking"] .pet-body-anim { animation: petThink 1.8s ease-in-out infinite; }
+    .pet-actor[data-mood="happy"] .pet-body-anim { animation: petHappyHop 0.65s var(--ease-spring) 2; }
+    .pet-actor[data-mood="celebrate"] .pet-body-anim { animation: petCelebrate 0.9s var(--ease-spring) 2; }
+    .pet-actor[data-mood="sleep"] .pet-body-anim { animation: petSleep 3.8s ease-in-out infinite; }
+
+    .pet-eyes {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: eyeBlink 4.6s ease-in-out infinite;
+    }
+
+    .pet-actor[data-mood="sleep"] .pet-eyes,
+    .pet-actor[data-mood="happy"] .pet-eyes {
+      animation: none;
+    }
+
+    .pet-eyes-happy, .pet-eyes-sleep {
+      display: none;
+    }
+
+    .pet-actor[data-mood="happy"] .pet-eyes-open,
+    .pet-actor[data-mood="celebrate"] .pet-eyes-open,
+    .pet-actor[data-mood="sleep"] .pet-eyes-open {
+      display: none;
+    }
+
+    .pet-actor[data-mood="happy"] .pet-eyes-happy,
+    .pet-actor[data-mood="celebrate"] .pet-eyes-happy {
+      display: inline;
+    }
+
+    .pet-actor[data-mood="sleep"] .pet-eyes-sleep {
+      display: inline;
+    }
+
+    .fx-particle {
+      position: absolute;
+      pointer-events: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-2);
+      z-index: 20;
+      animation: fxFloat 950ms var(--ease-out) forwards;
+    }
+
+    @keyframes fxFloat {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+      20% { opacity: 1; transform: translate(-50%, -10px) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.9); }
+    }
+
+    /* Composer Card */
+    .composer-card {
+      position: relative;
+      background-color: var(--card);
+      border: 1px solid var(--edge);
+      border-radius: var(--r-card);
+      padding: 14px 16px 12px;
+      box-shadow: var(--shadow-surface);
+      transition: border-color 180ms var(--ease-out), box-shadow 200ms var(--ease-out), background-color 220ms var(--ease-out);
+      z-index: 4;
+    }
+
+    .composer-card:focus-within {
+      border-color: var(--edge-hi);
+      box-shadow: var(--shadow-surface), 0 0 0 1px var(--edge-hi);
+    }
+
+    .composer-snow-eave {
+      display: none;
+      position: absolute;
+      top: -4px;
+      left: 16px;
+      right: 16px;
+      height: 10px;
+      pointer-events: none;
+    }
+
+    html[data-festive="gala"] .composer-snow-eave {
+      display: block;
+    }
+
+    .composer-input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      resize: none;
+      background: transparent;
+      color: var(--fg);
+      font-size: var(--t-md);
+      line-height: 1.5;
+      min-height: 46px;
+      max-height: 130px;
+    }
+
+    .composer-input::placeholder {
+      color: var(--fg-muted);
+    }
+
+    .composer-foot {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .composer-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: var(--t-sm);
+      color: var(--fg-muted);
+    }
+
+    .effort-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background-color: var(--surface-tint);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--divider);
+    }
+
+    .effort-step {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--fg-muted);
+      font-size: var(--t-sm);
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+    }
+
+    .effort-step[aria-pressed="true"] {
+      background-color: var(--popover);
+      color: var(--fg);
+      box-shadow: inset 0 0 0 1px var(--edge);
+    }
+
+    .send-btn {
+      appearance: none;
+      border: 0;
+      background: var(--send-grad);
+      color: var(--on-accent);
+      font-size: var(--t-sm);
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: var(--r-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+    }
+
+    .send-btn:hover { transform: translateY(-1px); }
+    .send-btn:active { transform: scale(0.97); }
+
+    /* ================= MODE 2: COMPONENT & MASCOT LAB ================= */
+    .lab-container {
+      padding: 28px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+
+    .lab-section {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .lab-section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--divider);
+      padding-bottom: 12px;
+    }
+
+    .lab-section-head h2 {
+      font-size: var(--t-lg);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .lab-section-head p {
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .theme-card {
+      background-color: var(--card);
+      border: 1px solid var(--divider);
+      border-radius: var(--r-card);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .theme-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--edge);
+    }
+
+    .theme-card.is-current {
+      border-color: var(--edge-hi);
+      box-shadow: 0 0 0 1px var(--edge-hi);
+    }
+
+    .theme-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .theme-card-top h3 {
+      font-size: var(--t-md);
+      font-weight: 700;
+    }
+
+    .theme-card-sub {
+      font-size: var(--t-sm);
+      color: var(--fg-muted);
+    }
+
+    .theme-mini-canvas {
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid rgba(128, 128, 128, 0.16);
+    }
+
+    .mini-bubble {
+      align-self: flex-end;
+      padding: 6px 10px;
+      border-radius: 10px 10px 3px 10px;
+      font-size: var(--t-sm);
+      font-weight: 500;
+    }
+
+    .mini-reply {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: var(--t-sm);
+    }
+
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .swatch-btn {
+      appearance: none;
+      border: 1px solid var(--divider);
+      background-color: var(--surface-tint);
+      border-radius: 8px;
+      padding: 5px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: border-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .swatch-btn:hover {
+      border-color: var(--edge-hi);
+      transform: translateY(-1px);
+    }
+
+    .swatch-chip {
+      width: 100%;
+      height: 18px;
+      border-radius: 5px;
+    }
+
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+    }
+
+    /* Optical Widgets Lab */
+    .optics-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+    }
+
+    .lab-stage-card {
+      background-color: var(--card);
+      border: 1px solid var(--divider);
+      border-radius: var(--r-card);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .vial-stage-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .vial-hero-canvas {
+      width: 210px;
+      height: 210px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .vial-controls {
+      flex: 1 1 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .crystal-stage-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .crystal-hero-wrap {
+      width: 170px;
+      height: 170px;
+      border-radius: 16px;
+      background-color: var(--surface-tint);
+      border: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .crystal-hero-wrap svg {
+      width: 122px;
+      height: 122px;
+      transition: transform 280ms var(--ease-spring);
+    }
+
+    html[data-ai-state="thinking"] .crystal-hero-wrap svg,
+    html[data-ai-state="thinking"] .crystal-mini-slot svg {
+      animation: crystalSpin 4.5s linear infinite;
+    }
+
+    html[data-ai-state="streaming"] .crystal-hero-wrap svg,
+    html[data-ai-state="streaming"] .crystal-mini-slot svg {
+      animation: crystalPulse 1.3s ease-in-out infinite;
+    }
+
+    html[data-ai-state="complete"] .crystal-hero-wrap svg,
+    html[data-ai-state="complete"] .crystal-mini-slot svg {
+      transform: scale(1.08);
+    }
+
+    @keyframes crystalSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes crystalPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.12) rotate(12deg); }
+    }
+
+    .effort-spectrum-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-3), var(--accent-1) 48%, var(--accent-2) 82%, var(--accent-4));
+      position: relative;
+      margin-top: 6px;
+    }
+
+    .effort-pip {
+      position: absolute;
+      top: 50%;
+      left: 38%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: var(--card);
+      border: 2.5px solid var(--fg);
+      transform: translate(-50%, -50%);
+      transition: left 200ms var(--ease-spring);
+    }
+
+    /* Mascot Atlas Grid */
+    .mascot-atlas-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .mascot-card {
+      background-color: var(--card);
+      border: 1px solid var(--divider);
+      border-radius: var(--r-card);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .mascot-card:hover {
+      border-color: var(--edge-hi);
+      transform: translateY(-2px);
+    }
+
+    .mascot-stage-box {
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .mascot-stage-box .pet-actor {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      width: 96px;
+      height: 96px;
+      cursor: pointer;
+    }
+
+    .mascot-card h3 {
+      font-size: var(--t-md);
+      font-weight: 700;
+    }
+
+    .mascot-card p {
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+    }
+
+    /* Settings Popover Modal + Quota Card Preview */
+    .settings-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .settings-backdrop.is-open {
+      display: flex;
+    }
+
+    .settings-modal {
+      width: min(480px, 100%);
+      background-color: var(--popover);
+      border: 1px solid var(--edge);
+      border-radius: var(--r-pop);
+      box-shadow: var(--shadow-surface);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--divider);
+      padding-bottom: 10px;
+    }
+
+    .settings-head h3 {
+      font-size: var(--t-md);
+      font-weight: 700;
+    }
+
+    .quota-preview-box {
+      background-color: var(--card);
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quota-bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background-color: var(--surface-hover);
+      overflow: hidden;
+    }
+
+    .quota-bar-fill {
+      height: 100%;
+      width: 44%;
+      border-radius: 999px;
+      background: var(--ribbon);
+      transition: width 220ms var(--ease-out);
+    }
+
+    /* Toast */
+    .toast-pill {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background-color: var(--popover);
+      color: var(--fg);
+      border: 1px solid var(--edge-hi);
+      border-radius: var(--r-pill);
+      padding: 8px 16px;
+      font-size: var(--t-sm);
+      box-shadow: var(--shadow-surface);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .toast-pill.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1120px) {
+      .theme-grid,
+      .mascot-atlas-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .optics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .workspace-frame {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--divider);
+      }
+      .chat-feed,
+      .prompt-row,
+      .composer-dock {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .theme-grid,
+      .mascot-atlas-grid {
+        grid-template-columns: 1fr;
+      }
+      .sanctuary-props {
+        gap: 4px;
+      }
+      .prop-btn {
+        width: 34px;
+        height: 38px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="horizon-veil" aria-hidden="true"></div>
+
+  <!-- Glazed Frost corner filigree -->
+  <svg class="frost-filigree" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+    <path d="M180 0 L132 24 M180 0 L156 48 M152 14 L138 36 M152 14 L166 20 M162 34 L148 56 M112 10 L132 24 M170 68 L156 48" stroke="#7A92AD" stroke-width="1.2" stroke-linecap="round" opacity="0.55" />
+    <circle cx="132" cy="24" r="2.2" fill="#1F6FB2" opacity="0.45" />
+    <circle cx="156" cy="48" r="2.2" fill="#1F6FB2" opacity="0.45" />
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="var(--accent-2)" />
+          <path d="M12 6.2L13.2 10.8L17.8 12L13.2 13.2L12 17.8L10.8 13.2L6.2 12L10.8 10.8L12 6.2Z" fill="var(--accent-1)" />
+        </svg>
+        <span class="brand-wordmark">Obsidian Prism 圣诞设计工坊</span>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="seg-group" role="tablist" aria-label="视图模式">
+          <button type="button" class="seg-btn" role="tab" data-view="workspace" aria-selected="true">沉浸工作台</button>
+          <button type="button" class="seg-btn" role="tab" data-view="lab" aria-selected="false">组件与桌宠实验室</button>
+        </div>
+
+        <div class="seg-group" role="tablist" aria-label="圣诞主题">
+          <button type="button" class="seg-btn" role="tab" data-theme-pick="nordic-pine" aria-selected="true">
+            <span class="swatch-dot" style="background:#3DD6A8"></span>松影极光
+          </button>
+          <button type="button" class="seg-btn" role="tab" data-theme-pick="velvet-hearth" aria-selected="false">
+            <span class="swatch-dot" style="background:#D94B5C"></span>丝绒壁炉
+          </button>
+          <button type="button" class="seg-btn" role="tab" data-theme-pick="glazed-frost" aria-selected="false">
+            <span class="swatch-dot" style="background:#1F6FB2"></span>冰晶初雪
+          </button>
+          <button type="button" class="seg-btn" role="tab" data-theme-pick="champagne-ginger" aria-selected="false">
+            <span class="swatch-dot" style="background:#B86B2E"></span>暖霜姜饼
+          </button>
+        </div>
+
+        <div class="seg-group" role="tablist" aria-label="节日浓度">
+          <button type="button" class="seg-btn" role="tab" data-festive-pick="subtle" aria-selected="false">清雅</button>
+          <button type="button" class="seg-btn" role="tab" data-festive-pick="festive" aria-selected="true">节日</button>
+          <button type="button" class="seg-btn" role="tab" data-festive-pick="gala" aria-selected="false">盛典</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="fairy-strand-wrap">
+      <div class="fairy-lights" id="fairy-lights-layer"></div>
+      <div class="ornament-rack" id="ornament-rack"></div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- ==================== MODE 1: IMMERSIVE WORKSPACE ==================== -->
+    <section id="view-workspace" class="view-panel is-active">
+      <div class="workspace-frame">
+        <aside class="sidebar">
+          <div class="sb-section">
+            <div class="sb-title">圣诞会话空间</div>
+            <div class="sb-list" id="sidebar-conv-list">
+              <button type="button" class="sb-item" data-conv="0" aria-current="true">
+                <span class="sb-item-name">冬夜光学色彩系统规划</span>
+                <span class="sb-item-sub">Nordic Pine · 512K 上下文</span>
+              </button>
+              <button type="button" class="sb-item" data-conv="1" aria-current="false">
+                <span class="sb-item-name">圣诞雪景水晶球流体物理</span>
+                <span class="sb-item-sub">多谐波弯月面与雪片粒子</span>
+              </button>
+              <button type="button" class="sb-item" data-conv="2" aria-current="false">
+                <span class="sb-item-name">输入框栖息桌宠联动脚本</span>
+                <span class="sb-item-sub">四宠同台与微缩礼盒交互</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sb-controls">
+            <div class="ctrl-block">
+              <div class="ctrl-label-row">
+                <span>AI 四态光效编舞</span>
+                <span id="sidebar-ai-label" class="tabular">空闲</span>
+              </div>
+              <div class="seg-group full" role="group" aria-label="AI 状态">
+                <button type="button" class="seg-btn" data-ai-pick="idle" aria-pressed="true">空闲</button>
+                <button type="button" class="seg-btn" data-ai-pick="thinking" aria-pressed="false">思考</button>
+                <button type="button" class="seg-btn" data-ai-pick="streaming" aria-pressed="false">流式</button>
+                <button type="button" class="seg-btn" data-ai-pick="complete" aria-pressed="false">完成</button>
+              </div>
+            </div>
+
+            <div class="ctrl-block">
+              <div class="ctrl-label-row">
+                <span>桌宠阵容</span>
+                <span id="sidebar-roster-label">主题单宠</span>
+              </div>
+              <div class="seg-group full" role="group" aria-label="桌宠数量">
+                <button type="button" class="seg-btn" data-roster-pick="single" aria-pressed="true">主题单宠</button>
+                <button type="button" class="seg-btn" data-roster-pick="quartet" aria-pressed="false">四宠同台</button>
+              </div>
+            </div>
+
+            <div class="ctrl-block">
+              <div class="ctrl-label-row">
+                <span>512K 上下文水位</span>
+                <span id="sidebar-vial-pct" class="tabular">44%</span>
+              </div>
+              <input id="sidebar-vial-range" class="range-slider" type="range" min="8" max="96" value="44" aria-label="调整 512K 液态瓶水位" />
+            </div>
+
+            <button type="button" class="btn-subtle" id="open-settings-btn">打开设置与配额卡片</button>
+          </div>
+        </aside>
+
+        <div class="chat-column" id="chat-column">
+          <div class="chat-header">
+            <div class="model-pill">
+              <div class="crystal-mini-slot" id="header-crystal-slot"></div>
+              <span class="model-name" id="header-theme-title">松影极光 Nordic Pine</span>
+              <span class="model-state-text" id="header-state-label">晶核待机呼吸</span>
+            </div>
+
+            <div class="header-telemetry">
+              <span class="effort-pill-text" id="header-effort-badge">中 · 平衡光学</span>
+              <button type="button" class="vial-pill-btn" id="header-vial-btn" title="点击摇晃 512K 圣诞水晶球">
+                <canvas id="header-vial-canvas" class="vial-mini-canvas" width="76" height="76"></canvas>
+                <div class="vial-meta">
+                  <strong class="tabular" id="header-vial-tokens">225K / 512K</strong>
+                  <span id="header-vial-hint">点击摇晃雪景瓶</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div class="chat-feed" id="chat-feed">
+            <div class="msg-user">
+              帮我预览这套现代圣诞主题的色彩层次，并测试一下八芒星晶核、512K 雪景液态瓶和输入框上的圣诞桌宠。
+            </div>
+
+            <div class="msg-assistant">
+              <div class="thought-box" data-open="true" id="sample-thought">
+                <button type="button" class="thought-toggle" data-toggle-thought="sample-thought">
+                  <span>折叠思考脉络</span>
+                  <span class="tabular" style="color:var(--fg-muted)">1.2s</span>
+                </button>
+                <div class="thought-body">
+                  已加载四套双极圣诞调色板。默认采用轻奢克制光学策略：高对比度背景承载代码与正文，暖金与松绿/勃艮第红仅用于光晕、星芒晶核和重点反馈；同时将 512K 液态瓶的弯月面谐波与桌宠物理阻尼同步到同一条动画时钟。
+                </div>
+              </div>
+
+              <div class="assistant-prose" id="sample-prose">
+                欢迎来到 Obsidian Prism 圣诞交互工作台。你可以点击右上角（或按数字键 1 到 4）切换四套主题与三档节日浓度（清雅、节日、盛典）。点击顶部 512K 水晶瓶可摇晃雪花，点击对话区空白处可触发微光涟漪，也可以在下方轻抚桌宠、左右拖拽位置，或点击迷你圣诞树、礼盒、热可可和雪橇铃。
+              </div>
+
+              <div class="code-card">
+                <div class="code-head">
+                  <span class="mono" id="code-token-file">nordic-pine.tokens.json</span>
+                  <span>WCAG AA</span>
+                </div>
+                <pre class="code-pre" id="code-token-pre">{
+  "theme": "nordic-pine",
+  "surface": { "bg": "#060E0F", "card": "#0F1F22" },
+  "accent":  { "primary": "#3DD6A8", "star": "#E7C06D" },
+  "mascot":  "Snowcap Reindeer · 雪顶驯鹿精灵"
+}</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="prompt-row" id="prompt-row">
+            <button type="button" class="prompt-chip" data-prompt="演示一次完整的 AI 思考到流式输出动画">演示 AI 流式编舞</button>
+            <button type="button" class="prompt-chip" data-prompt="解读当前主题的圣诞配色与材质灵感">解析当前主题色彩</button>
+            <button type="button" class="prompt-chip" data-prompt="摇晃礼盒并让桌宠一起庆祝圣诞">触发节日小彩蛋</button>
+          </div>
+
+          <div class="composer-dock">
+            <div class="sanctuary-ledge" id="sanctuary-ledge">
+              <div id="sanctuary-pets-layer"></div>
+              <div class="sanctuary-props" id="sanctuary-props">
+                <button type="button" class="prop-btn" data-prop="tree" title="点击点亮迷你圣诞树"></button>
+                <button type="button" class="prop-btn" data-prop="gift" title="点击摇开丝带礼盒"></button>
+                <button type="button" class="prop-btn" data-prop="cocoa" title="点击端起热可可"></button>
+                <button type="button" class="prop-btn" data-prop="bell" title="点击摇响黄铜雪橇铃"></button>
+              </div>
+            </div>
+
+            <div class="composer-card">
+              <svg class="composer-snow-eave" viewBox="0 0 800 12" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,6 Q48,0 104,5 T220,4 T340,6 T470,3 T600,6 T710,4 T800,6 L800,12 L0,12 Z" fill="var(--snow-cap)" />
+              </svg>
+              <textarea
+                id="composer-input"
+                class="composer-input"
+                rows="2"
+                placeholder="输入消息体验圣诞流式输出，或轻抚上方输入框边缘的圣诞伙伴..."
+              ></textarea>
+              <div class="composer-foot">
+                <div class="composer-tools">
+                  <span>推理强度</span>
+                  <div class="effort-track" role="group" aria-label="推理强度">
+                    <button type="button" class="effort-step" data-effort="low" aria-pressed="false">低</button>
+                    <button type="button" class="effort-step" data-effort="medium" aria-pressed="true">中</button>
+                    <button type="button" class="effort-step" data-effort="high" aria-pressed="false">高</button>
+                    <button type="button" class="effort-step" data-effort="max" aria-pressed="false">极致</button>
+                  </div>
+                </div>
+                <button type="button" class="send-btn" id="send-btn">发送消息</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 2: COMPONENT & MASCOT LAB ==================== -->
+    <section id="view-lab" class="view-panel">
+      <div class="lab-container">
+        <div class="lab-section">
+          <div class="lab-section-head">
+            <h2>四套现代圣诞主题全景对比</h2>
+            <p>两套夜间深色 + 两套冬日浅色，点击任意色块复制 HEX，点击按钮一键激活该主题</p>
+          </div>
+          <div class="theme-grid" id="lab-theme-grid"></div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-head">
+            <h2>512K 圣诞液态瓶与晶核光学实验室</h2>
+            <p>双谐波弯月面物理流体、主题专属悬浮雪片与四态 AI 光效同步检验</p>
+          </div>
+          <div class="optics-grid">
+            <div class="lab-stage-card">
+              <div class="vial-stage-row">
+                <canvas id="lab-vial-canvas" class="vial-hero-canvas" width="420" height="420" title="点击摇晃 512K 圣诞雪景瓶"></canvas>
+                <div class="vial-controls">
+                  <div class="ctrl-block">
+                    <div class="ctrl-label-row">
+                      <span>512K 上下文填充率</span>
+                      <span id="lab-vial-pct" class="tabular">44% (225K)</span>
+                    </div>
+                    <input id="lab-vial-range" class="range-slider" type="range" min="6" max="96" value="44" aria-label="实验室液态瓶填充率" />
+                  </div>
+
+                  <div class="ctrl-block">
+                    <div class="ctrl-label-row">
+                      <span>液面摇晃幅度</span>
+                      <span id="lab-slosh-label" class="tabular">标准流体</span>
+                    </div>
+                    <input id="lab-slosh-range" class="range-slider" type="range" min="1" max="10" value="4" aria-label="液面摇晃强度" />
+                  </div>
+
+                  <button type="button" class="btn-subtle" id="lab-shake-btn">摇晃圣诞雪景瓶</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="lab-stage-card">
+              <div class="crystal-stage-row">
+                <div class="crystal-hero-wrap" id="lab-crystal-slot"></div>
+                <div class="vial-controls">
+                  <div class="ctrl-block">
+                    <div class="ctrl-label-row">
+                      <span>晶核四态折射检查</span>
+                      <span id="lab-crystal-state-text">空闲待机</span>
+                    </div>
+                    <div class="seg-group full" role="group" aria-label="实验室晶核状态">
+                      <button type="button" class="seg-btn" data-ai-pick="idle" aria-pressed="true">空闲</button>
+                      <button type="button" class="seg-btn" data-ai-pick="thinking" aria-pressed="false">思考</button>
+                      <button type="button" class="seg-btn" data-ai-pick="streaming" aria-pressed="false">流式</button>
+                      <button type="button" class="seg-btn" data-ai-pick="complete" aria-pressed="false">完成</button>
+                    </div>
+                  </div>
+
+                  <div class="ctrl-block">
+                    <div class="ctrl-label-row">
+                      <span>推理强度色阶映射 (TONE_PAL)</span>
+                      <span id="lab-effort-text">中 · 平衡光学</span>
+                    </div>
+                    <div class="effort-spectrum-bar">
+                      <span class="effort-pip" id="lab-effort-pip"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-section">
+          <div class="lab-section-head">
+            <h2>现代绘本风圣诞桌宠图鉴与动作台</h2>
+            <p>四只专属冬日伙伴，切换全员动作状态或点击任意卡片互动</p>
+          </div>
+          <div class="seg-group" role="group" aria-label="桌宠动作状态" style="align-self:flex-start">
+            <button type="button" class="seg-btn" data-mood-pick="idle" aria-pressed="true">待机呼吸</button>
+            <button type="button" class="seg-btn" data-mood-pick="thinking" aria-pressed="false">好奇思考</button>
+            <button type="button" class="seg-btn" data-mood-pick="happy" aria-pressed="false">开心轻抚</button>
+            <button type="button" class="seg-btn" data-mood-pick="celebrate" aria-pressed="false">庆祝欢呼</button>
+            <button type="button" class="seg-btn" data-mood-pick="sleep" aria-pressed="false">暖炉打盹</button>
+          </div>
+          <div class="mascot-atlas-grid" id="lab-mascot-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings & Live Telemetry Quota Preview Modal -->
+  <div class="settings-backdrop" id="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="settings-modal">
+      <div class="settings-head">
+        <h3 id="settings-title">Obsidian Prism 圣诞视觉与配额卡片</h3>
+        <button type="button" class="btn-subtle" id="close-settings-btn" style="padding:4px 10px">关闭</button>
+      </div>
+      <div class="quota-preview-box">
+        <div class="ctrl-label-row">
+          <span>上下文配额卡片预览</span>
+          <span class="tabular" id="modal-quota-label">225K / 512K (44%)</span>
+        </div>
+        <div class="quota-bar-track">
+          <div class="quota-bar-fill" id="modal-quota-bar"></div>
+        </div>
+      </div>
+      <div class="ctrl-block">
+        <div class="ctrl-label-row"><span>圣诞主题风格</span></div>
+        <div class="seg-group full">
+          <button type="button" class="seg-btn" data-theme-pick="nordic-pine" aria-selected="true">松影极光</button>
+          <button type="button" class="seg-btn" data-theme-pick="velvet-hearth" aria-selected="false">丝绒壁炉</button>
+          <button type="button" class="seg-btn" data-theme-pick="glazed-frost" aria-selected="false">冰晶初雪</button>
+          <button type="button" class="seg-btn" data-theme-pick="champagne-ginger" aria-selected="false">暖霜姜饼</button>
+        </div>
+      </div>
+      <div class="ctrl-block">
+        <div class="ctrl-label-row"><span>装饰节日浓度</span></div>
+        <div class="seg-group full">
+          <button type="button" class="seg-btn" data-festive-pick="subtle" aria-selected="false">清雅</button>
+          <button type="button" class="seg-btn" data-festive-pick="festive" aria-selected="true">节日</button>
+          <button type="button" class="seg-btn" data-festive-pick="gala" aria-selected="false">盛典</button>
+        </div>
+      </div>
+      <div class="ctrl-block">
+        <div class="ctrl-label-row"><span>桌宠显示模式</span></div>
+        <div class="seg-group full">
+          <button type="button" class="seg-btn" data-roster-pick="single" aria-pressed="true">主题单宠</button>
+          <button type="button" class="seg-btn" data-roster-pick="quartet" aria-pressed="false">四宠同台</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-pill" id="toast-pill" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ================= 1. THEME & MASCOT REGISTRY ================= */
+      const THEME_ORDER = ['nordic-pine', 'velvet-hearth', 'glazed-frost', 'champagne-ginger'];
+
+      const THEMES = {
+        'nordic-pine': {
+          id: 'nordic-pine',
+          name: '松影极光',
+          enName: 'Nordic Pine',
+          polarity: 'dark',
+          crystalType: 'star8',
+          desc: '深松针夜色与极光薄荷绿，点缀香槟星芒金',
+          mascot: 'reindeer',
+          bg: '#060E0F',
+          card: '#0F1F22',
+          bubble: '#143031',
+          fg: '#EDF7F4',
+          fg2: '#A3C3BA',
+          accent1: '#3DD6A8',
+          accent2: '#E7C06D',
+          accent3: '#7AD7F0',
+          accent4: '#E06C75',
+          vialLiquidTop: 'rgba(61, 214, 168, 0.86)',
+          vialLiquidMid: 'rgba(18, 98, 86, 0.92)',
+          vialLiquidBot: 'rgba(8, 42, 42, 0.98)',
+          vialFoam: '#F6E3B4',
+          vialFlake: '#FFF8E6',
+          vialParticleStyle: 'stars',
+          ambientMode: 'aurora-snow',
+          ambientColors: ['rgba(237,247,244,0.74)', 'rgba(122,215,240,0.58)', 'rgba(231,192,109,0.58)'],
+          swatches: ['#060E0F', '#0F1F22', '#3DD6A8', '#E7C06D']
+        },
+        'velvet-hearth': {
+          id: 'velvet-hearth',
+          name: '丝绒壁炉红金',
+          enName: 'Velvet Hearth',
+          polarity: 'dark',
+          crystalType: 'star8',
+          desc: '勃艮第红丝绒与拉丝黄铜金，伴随暖炉上升余烬',
+          mascot: 'nutcracker',
+          bg: '#100709',
+          card: '#1F1014',
+          bubble: '#3A161D',
+          fg: '#FAF1EE',
+          fg2: '#D4B4B0',
+          accent1: '#D94B5C',
+          accent2: '#E4B662',
+          accent3: '#F28C4B',
+          accent4: '#4EA885',
+          vialLiquidTop: 'rgba(217, 75, 92, 0.90)',
+          vialLiquidMid: 'rgba(138, 28, 46, 0.94)',
+          vialLiquidBot: 'rgba(54, 10, 20, 0.98)',
+          vialFoam: '#F5D48D',
+          vialFlake: '#FFE4A3',
+          vialParticleStyle: 'goldleaf',
+          ambientMode: 'hearth-embers',
+          ambientColors: ['rgba(242,140,75,0.74)', 'rgba(228,182,98,0.68)', 'rgba(217,75,92,0.55)'],
+          swatches: ['#100709', '#1F1014', '#D94B5C', '#E4B662']
+        },
+        'glazed-frost': {
+          id: 'glazed-frost',
+          name: '冰晶初雪银蓝',
+          enName: 'Glazed Frost',
+          polarity: 'light',
+          crystalType: 'snowflake6',
+          desc: '冬日瓷白与冰川蓝釉，搭配银灰冷霜与浆果点缀',
+          mascot: 'fox',
+          bg: '#F2F6FA',
+          card: '#FFFFFF',
+          bubble: '#E5EFF9',
+          fg: '#111E2C',
+          fg2: '#3D546B',
+          accent1: '#1F6FB2',
+          accent2: '#7A92AD',
+          accent3: '#C23B4B',
+          accent4: '#248F73',
+          vialLiquidTop: 'rgba(84, 165, 224, 0.78)',
+          vialLiquidMid: 'rgba(31, 111, 178, 0.86)',
+          vialLiquidBot: 'rgba(21, 70, 122, 0.94)',
+          vialFoam: '#FFFFFF',
+          vialFlake: '#FFFFFF',
+          vialParticleStyle: 'snowflakes',
+          ambientMode: 'diamond-frost',
+          ambientColors: ['rgba(31,111,178,0.44)', 'rgba(122,146,173,0.48)', 'rgba(255,255,255,0.92)'],
+          swatches: ['#F2F6FA', '#FFFFFF', '#1F6FB2', '#C23B4B']
+        },
+        'champagne-ginger': {
+          id: 'champagne-ginger',
+          name: '暖霜姜饼香槟',
+          enName: 'Champagne Ginger',
+          polarity: 'light',
+          crystalType: 'star8',
+          desc: '晨光暖象牙与焦糖姜饼棕，流动香槟箔与蔓越莓红',
+          mascot: 'snowcat',
+          bg: '#F8F3EC',
+          card: '#FFFDF9',
+          bubble: '#F4E8D8',
+          fg: '#241913',
+          fg2: '#5C473B',
+          accent1: '#B86B2E',
+          accent2: '#C9953B',
+          accent3: '#A9353F',
+          accent4: '#3A7D5C',
+          vialLiquidTop: 'rgba(225, 174, 92, 0.84)',
+          vialLiquidMid: 'rgba(184, 107, 46, 0.90)',
+          vialLiquidBot: 'rgba(122, 62, 24, 0.96)',
+          vialFoam: '#FFF6E5',
+          vialFlake: '#FFF4CE',
+          vialParticleStyle: 'bubbles',
+          ambientMode: 'champagne-motes',
+          ambientColors: ['rgba(201,149,59,0.54)', 'rgba(184,107,46,0.42)', 'rgba(169,53,63,0.34)'],
+          swatches: ['#F8F3EC', '#FFFDF9', '#B86B2E', '#C9953B']
+        }
+      };
+
+      const MASCOTS = {
+        reindeer: {
+          id: 'reindeer',
+          name: '雪顶驯鹿精灵',
+          themeId: 'nordic-pine',
+          role: '极光松林守望者，鹿角挂着微光星灯',
+          greetings: ['极光正在流淌', '鹿角星灯已点亮', '冬夜静谧，灵感在线']
+        },
+        nutcracker: {
+          id: 'nutcracker',
+          name: '拉丝黄铜胡桃夹子小兵',
+          themeId: 'velvet-hearth',
+          role: '壁炉红金仪仗队，提着温暖小铜灯守夜',
+          greetings: ['壁炉柴火正旺', '铜灯已为您点亮', '平安夜值守就绪']
+        },
+        fox: {
+          id: 'fox',
+          name: '北欧红围巾白狐',
+          themeId: 'glazed-frost',
+          role: '雪原上的暖红绒围巾旅伴',
+          greetings: ['初雪落得很轻', '红围巾刚刚好暖和', '一起踩出第一串雪印']
+        },
+        snowcat: {
+          id: 'snowcat',
+          name: '玻璃雪花球猫咪',
+          themeId: 'champagne-ginger',
+          role: '捧着迷你松树雪花球的姜饼屋小猫',
+          greetings: ['摇一摇有小雪花哦', '刚烤好暖香姜饼', '呼噜呼噜过圣诞']
+        }
+      };
+
+      const CONVERSATIONS = [
+        {
+          title: '冬夜光学色彩系统规划',
+          user: '帮我预览这套现代圣诞主题的色彩层次，并测试一下八芒星晶核、512K 雪景液态瓶和输入框上的圣诞桌宠。',
+          thought: '已加载四套双极圣诞调色板。默认采用轻奢克制光学策略：高对比度背景承载代码与正文，暖金与松绿/勃艮第红仅用于光晕、星芒晶核和重点反馈；同时将 512K 液态瓶的弯月面谐波与桌宠物理阻尼同步到同一条动画时钟。',
+          prose: '欢迎来到 Obsidian Prism 圣诞交互工作台。你可以点击右上角（或按数字键 1 到 4）切换四套主题与三档节日浓度（清雅、节日、盛典）。点击顶部 512K 水晶瓶可摇晃雪花，点击对话区空白处可触发微光涟漪，也可以在下方轻抚桌宠、左右拖拽位置，或点击迷你圣诞树、礼盒、热可可和雪橇铃。'
+        },
+        {
+          title: '圣诞雪景水晶球流体物理',
+          user: '512K 液态瓶在圣诞皮肤下，是怎么兼顾真实感与可读性的？',
+          thought: '将液态瓶设为双层混合体：底层采用两列叠加正弦波模拟玻璃器皿中的阻尼液面，上层叠加随主题变化的悬浮粒子（极光星尘、黄铜金箔、六角雪花或香槟气泡），外圈用半透明高光弧线与雕塑底座界定通透感。',
+          prose: '顶部 512K 水晶球与实验室里的大号球体共用同一套流体引擎。平时保持低幅度平稳呼吸，当你拖动水位滑块、发起流式回答或直接点击摇晃时，角动量瞬时注入液面与雪花粒子，并在 3 秒内优雅阻尼回落。'
+        },
+        {
+          title: '输入框栖息桌宠联动脚本',
+          user: '这四只现代绘本风桌宠和四件微缩道具有哪些联动细节？',
+          thought: '把桌面宠物的状态机直接绑定到 AI 四态事件流：思考时歪头晃动、流式输出时伴随轻快节拍、完成回复时跳跃欢呼；四个道具各自触发不同的粒子反馈并唤醒旁边伙伴的表情变化。',
+          prose: '试着切换到“四宠同台”，然后左右拖拽它们沿着输入框边缘排好队。点击迷你圣诞树会点亮树梢星光，点击丝带礼盒会炸开彩带与雪花，端起热可可会飘起暖雾，摇响黄铜雪橇铃则会让所有伙伴同时欢呼并摇晃 512K 雪景瓶。'
+        }
+      ];
+
+      const AI_STATE_META = {
+        idle: { header: '晶核待机呼吸', lab: '空闲待机', mood: 'idle' },
+        thinking: { header: '星芒深度推演中', lab: '深度思考旋转', mood: 'thinking' },
+        streaming: { header: '光学流式输出中', lab: '流式脉冲', mood: 'happy' },
+        complete: { header: '本轮输出已完成', lab: '完成余晖定格', mood: 'celebrate' }
+      };
+
+      const EFFORT_META = {
+        low: { text: '低 · 静谧节流', pct: '12%' },
+        medium: { text: '中 · 平衡光学', pct: '38%' },
+        high: { text: '高 · 棱镜高能', pct: '68%' },
+        max: { text: '极致 · 全谱折射', pct: '92%' }
+      };
+
+      const state = {
+        view: 'workspace',
+        themeId: 'nordic-pine',
+        festive: 'festive',
+        aiState: 'idle',
+        roster: 'single',
+        mascotMood: 'idle',
+        vialLevel: 0.44,
+        sloshBase: 4,
+        effort: 'medium',
+        streamingTimer: null,
+        petPositions: {
+          reindeer: 22,
+          nutcracker: 108,
+          fox: 194,
+          snowcat: 280
+        }
+      };
+
+      /* ================= 2. BESPOKE VECTOR ART GENERATORS (UNIQUE SCOPED IDS) ================= */
+      function renderCrystalSvg(theme, scope) {
+        const uid = `${theme.id}-${scope}`;
+        if (theme.crystalType === 'snowflake6') {
+          return `
+            <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="crys-a-${uid}" x1="15" y1="10" x2="85" y2="90" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="48%" stop-color="${theme.accent1}" />
+                  <stop offset="100%" stop-color="${theme.accent2}" />
+                </linearGradient>
+              </defs>
+              <circle cx="50" cy="50" r="40" fill="${theme.accent1}" opacity="0.12" />
+              <g stroke="url(#crys-a-${uid})" stroke-width="4.2" stroke-linecap="round">
+                <line x1="50" y1="10" x2="50" y2="90" />
+                <line x1="15.4" y1="30" x2="84.6" y2="70" />
+                <line x1="84.6" y1="30" x2="15.4" y2="70" />
+              </g>
+              <g stroke="${theme.accent1}" stroke-width="2.4" stroke-linecap="round" opacity="0.88">
+                <path d="M41 21 L50 29 L59 21 M41 79 L50 71 L59 79" />
+                <path d="M21 40 L31 39 L28 30 M79 60 L69 61 L72 70" />
+                <path d="M72 30 L69 39 L79 40 M28 70 L31 61 L21 60" />
+              </g>
+              <polygon points="50,36 62,43 62,57 50,64 38,57 38,43" fill="#FFFFFF" stroke="${theme.accent1}" stroke-width="2" />
+              <circle cx="50" cy="50" r="4.5" fill="${theme.accent3}" />
+            </svg>
+          `;
+        }
+        return `
+          <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="crys-a-${uid}" x1="15" y1="10" x2="85" y2="90" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="${theme.accent2}" />
+                <stop offset="52%" stop-color="${theme.accent1}" />
+                <stop offset="100%" stop-color="${theme.accent3}" />
+              </linearGradient>
+              <linearGradient id="crys-b-${uid}" x1="85" y1="15" x2="15" y2="85" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92" />
+                <stop offset="55%" stop-color="${theme.accent2}" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="${theme.accent1}" stop-opacity="0.88" />
+              </linearGradient>
+            </defs>
+            <circle cx="50" cy="50" r="40" fill="${theme.accent1}" opacity="0.12" />
+            <path d="M50 6 L57 38 L89 50 L57 62 L50 94 L43 62 L11 50 L43 38 Z" fill="url(#crys-a-${uid})" />
+            <path d="M22 22 L48 41 L78 22 L59 50 L78 78 L48 59 L22 78 L41 50 Z" fill="url(#crys-b-${uid})" opacity="0.78" />
+            <path d="M50 22 L56 44 L78 50 L56 56 L50 78 L44 56 L22 50 L44 44 Z" fill="#FFFFFF" opacity="0.58" />
+            <circle cx="50" cy="50" r="5.5" fill="#FFFFFF" opacity="0.94" />
+          </svg>
+        `;
+      }
+
+      function renderMascotSvg(id, scope) {
+        const u = scope;
+        if (id === 'reindeer') {
+          return `
+            <svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="rn-coat-${u}" x1="20" y1="26" x2="76" y2="86" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#CEA076" />
+                  <stop offset="100%" stop-color="#8A5A3B" />
+                </linearGradient>
+                <linearGradient id="rn-scarf-${u}" x1="28" y1="56" x2="68" y2="74" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#3DD6A8" />
+                  <stop offset="100%" stop-color="#1A7D63" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="48" cy="87" rx="22" ry="4.5" fill="rgba(0,0,0,0.26)" />
+              <g class="pet-body-anim">
+                <path d="M34 30 C28 20 22 18 20 10 M27 21 C23 22 19 20 17 17 M31 24 C34 17 34 13 33 9" stroke="#E7C06D" stroke-width="3.2" stroke-linecap="round" />
+                <path d="M62 30 C68 20 74 18 76 10 M69 21 C73 22 77 20 79 17 M65 24 C62 17 62 13 63 9" stroke="#E7C06D" stroke-width="3.2" stroke-linecap="round" />
+                <circle cx="20" cy="10" r="3.1" fill="#FFF2BA" />
+                <circle cx="76" cy="10" r="3.1" fill="#FFF2BA" />
+                <circle cx="17" cy="17" r="2.1" fill="#7AD7F0" />
+                <circle cx="79" cy="17" r="2.1" fill="#7AD7F0" />
+                <ellipse cx="26" cy="36" rx="7" ry="4.5" transform="rotate(-22 26 36)" fill="#9E6A47" />
+                <ellipse cx="70" cy="36" rx="7" ry="4.5" transform="rotate(22 70 36)" fill="#9E6A47" />
+                <rect x="30" y="54" width="36" height="30" rx="16" fill="url(#rn-coat-${u})" />
+                <ellipse cx="48" cy="70" rx="10" ry="11" fill="#F2DEC6" opacity="0.88" />
+                <circle cx="48" cy="43" r="20" fill="url(#rn-coat-${u})" />
+                <path d="M35 28 Q42 22 48 25 Q55 21 61 28 Q54 32 48 30 Q41 32 35 28 Z" fill="#F4FBF9" />
+                <ellipse cx="48" cy="49" rx="11" ry="8" fill="#F7E6D4" />
+                <circle cx="36" cy="46" r="2.8" fill="#F2949C" opacity="0.48" />
+                <circle cx="60" cy="46" r="2.8" fill="#F2949C" opacity="0.48" />
+                <circle cx="48" cy="46.5" r="3.8" fill="#D94B5C" />
+                <circle cx="46.8" cy="45.3" r="1.1" fill="#FFFFFF" opacity="0.85" />
+                <g class="pet-eyes pet-eyes-open">
+                  <circle cx="39" cy="40" r="2.6" fill="#1F1612" />
+                  <circle cx="57" cy="40" r="2.6" fill="#1F1612" />
+                  <circle cx="38.2" cy="39.2" r="0.9" fill="#FFFFFF" />
+                  <circle cx="56.2" cy="39.2" r="0.9" fill="#FFFFFF" />
+                </g>
+                <g class="pet-eyes-happy" stroke="#1F1612" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M36 41 Q39 37 42 41" />
+                  <path d="M54 41 Q57 37 60 41" />
+                </g>
+                <g class="pet-eyes-sleep" stroke="#1F1612" stroke-width="2" stroke-linecap="round">
+                  <path d="M36 41 Q39 43 42 41" />
+                  <path d="M54 41 Q57 43 60 41" />
+                </g>
+                <path d="M30 57 Q48 64 66 57 L64 66 Q48 72 32 66 Z" fill="url(#rn-scarf-${u})" />
+                <path d="M42 62 L44 65 L42 68 L40 65 Z M52 62 L54 65 L52 68 L50 65 Z" fill="#E7C06D" opacity="0.82" />
+                <path d="M55 62 L62 77 L54 78 L49 64 Z" fill="#2BB68E" />
+                <circle cx="48" cy="65" r="3.5" fill="#E7C06D" />
+              </g>
+            </svg>
+          `;
+        }
+        if (id === 'nutcracker') {
+          return `
+            <svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="nc-coat-${u}" x1="28" y1="54" x2="68" y2="84" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#D94B5C" />
+                  <stop offset="100%" stop-color="#8F2230" />
+                </linearGradient>
+                <linearGradient id="nc-brass-${u}" x1="24" y1="12" x2="72" y2="34" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F7DC9C" />
+                  <stop offset="100%" stop-color="#C9953B" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="48" cy="87" rx="20" ry="4.5" fill="rgba(0,0,0,0.28)" />
+              <g class="pet-body-anim">
+                <rect x="33" y="12" width="30" height="19" rx="5" fill="#2A151A" />
+                <rect x="31" y="27" width="34" height="5" rx="2.5" fill="url(#nc-brass-${u})" />
+                <path d="M48 15 L50 19 L54 20 L50 21 L48 25 L46 21 L42 20 L46 19 Z" fill="#F7DC9C" />
+                <rect x="31" y="56" width="34" height="28" rx="10" fill="url(#nc-coat-${u})" />
+                <ellipse cx="30" cy="59" rx="5.5" ry="3.5" fill="url(#nc-brass-${u})" />
+                <ellipse cx="66" cy="59" rx="5.5" ry="3.5" fill="url(#nc-brass-${u})" />
+                <line x1="48" y1="58" x2="48" y2="82" stroke="#F7DC9C" stroke-width="1.8" />
+                <circle cx="43" cy="64" r="1.8" fill="#F7DC9C" />
+                <circle cx="53" cy="64" r="1.8" fill="#F7DC9C" />
+                <circle cx="43" cy="72" r="1.8" fill="#F7DC9C" />
+                <circle cx="53" cy="72" r="1.8" fill="#F7DC9C" />
+                <!-- Held glowing brass lantern -->
+                <path d="M68 62 L74 62" stroke="#E4B662" stroke-width="2.2" stroke-linecap="round" />
+                <rect x="70" y="64" width="9" height="11" rx="2.5" fill="#F5C451" stroke="#C9953B" stroke-width="1.4" />
+                <circle cx="74.5" cy="69.5" r="2.2" fill="#FFF9DC" />
+                <rect x="32" y="31" width="32" height="27" rx="13" fill="#FBE5D6" />
+                <circle cx="37" cy="48" r="3.2" fill="#F2949C" opacity="0.55" />
+                <circle cx="59" cy="48" r="3.2" fill="#F2949C" opacity="0.55" />
+                <path d="M48 49 Q42 46 37 51 Q43 53 48 51 Q53 53 59 51 Q54 46 48 49 Z" fill="#FFFFFF" />
+                <g class="pet-eyes pet-eyes-open">
+                  <circle cx="40" cy="42" r="2.5" fill="#1F1014" />
+                  <circle cx="56" cy="42" r="2.5" fill="#1F1014" />
+                  <circle cx="39.3" cy="41.2" r="0.85" fill="#FFFFFF" />
+                  <circle cx="55.3" cy="41.2" r="0.85" fill="#FFFFFF" />
+                </g>
+                <g class="pet-eyes-happy" stroke="#1F1014" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M37 43 Q40 39 43 43" />
+                  <path d="M53 43 Q56 39 59 43" />
+                </g>
+                <g class="pet-eyes-sleep" stroke="#1F1014" stroke-width="2" stroke-linecap="round">
+                  <path d="M37 43 Q40 45 43 43" />
+                  <path d="M53 43 Q56 45 59 43" />
+                </g>
+              </g>
+            </svg>
+          `;
+        }
+        if (id === 'fox') {
+          return `
+            <svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="fx-fur-${u}" x1="24" y1="24" x2="72" y2="84" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="100%" stop-color="#DCE8F5" />
+                </linearGradient>
+                <linearGradient id="fx-scarf-${u}" x1="28" y1="54" x2="68" y2="70" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#D94254" />
+                  <stop offset="100%" stop-color="#A62535" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="48" cy="87" rx="23" ry="4.5" fill="rgba(31,60,92,0.18)" />
+              <g class="pet-body-anim">
+                <path d="M62 76 Q84 74 82 56 Q79 44 69 52 Q64 58 59 68 Z" fill="url(#fx-fur-${u})" stroke="#BDD1E6" stroke-width="1" />
+                <circle cx="78" cy="54" r="4.8" fill="#FFFFFF" />
+                <path d="M29 36 L25 14 L42 26 Z" fill="#FFFFFF" stroke="#BDD1E6" stroke-width="1" />
+                <path d="M30 33 L28 19 L38 27 Z" fill="#E3C8D0" />
+                <path d="M67 36 L71 14 L54 26 Z" fill="#FFFFFF" stroke="#BDD1E6" stroke-width="1" />
+                <path d="M66 33 L68 19 L58 27 Z" fill="#E3C8D0" />
+                <ellipse cx="47" cy="70" rx="17" ry="15" fill="url(#fx-fur-${u})" stroke="#C7D9EB" stroke-width="1" />
+                <ellipse cx="48" cy="41" rx="20" ry="17" fill="url(#fx-fur-${u})" stroke="#C7D9EB" stroke-width="1" />
+                <circle cx="35" cy="46" r="3" fill="#F2A4AE" opacity="0.45" />
+                <circle cx="61" cy="46" r="3" fill="#F2A4AE" opacity="0.45" />
+                <polygon points="45,46 51,46 48,49.5" fill="#2A3B4C" />
+                <g class="pet-eyes pet-eyes-open">
+                  <circle cx="39" cy="40" r="2.6" fill="#1A2B3C" />
+                  <circle cx="57" cy="40" r="2.6" fill="#1A2B3C" />
+                  <circle cx="38.2" cy="39.2" r="0.9" fill="#FFFFFF" />
+                  <circle cx="56.2" cy="39.2" r="0.9" fill="#FFFFFF" />
+                </g>
+                <g class="pet-eyes-happy" stroke="#1A2B3C" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M36 41 Q39 37 42 41" />
+                  <path d="M54 41 Q57 37 60 41" />
+                </g>
+                <g class="pet-eyes-sleep" stroke="#1A2B3C" stroke-width="2" stroke-linecap="round">
+                  <path d="M36 41 Q39 43 42 41" />
+                  <path d="M54 41 Q57 43 60 41" />
+                </g>
+                <path d="M29 53 Q48 61 67 53 L64 62 Q48 69 32 62 Z" fill="url(#fx-scarf-${u})" />
+                <path d="M34 59 L29 76 L37 77 L41 61 Z" fill="#C23B4B" />
+                <line x1="30" y1="77" x2="29" y2="80" stroke="#F5D78B" stroke-width="1.4" />
+                <line x1="33" y1="77" x2="33" y2="80" stroke="#F5D78B" stroke-width="1.4" />
+                <line x1="36" y1="77" x2="36" y2="80" stroke="#F5D78B" stroke-width="1.4" />
+              </g>
+            </svg>
+          `;
+        }
+        return `
+          <svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="sc-fur-${u}" x1="26" y1="24" x2="72" y2="82" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFF5EA" />
+                <stop offset="100%" stop-color="#E7CEB5" />
+              </linearGradient>
+              <radialGradient id="sc-globe-${u}" cx="40%" cy="35%" r="60%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92" />
+                <stop offset="65%" stop-color="#B8DDF7" stop-opacity="0.58" />
+                <stop offset="100%" stop-color="#6FAEE0" stop-opacity="0.72" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="48" cy="87" rx="22" ry="4.5" fill="rgba(68,40,20,0.18)" />
+            <g class="pet-body-anim">
+              <path d="M62 74 Q78 72 77 58" stroke="#D8B38E" stroke-width="6" stroke-linecap="round" />
+              <path d="M31 35 L29 17 L44 27 Z" fill="#E9CBAE" />
+              <path d="M65 35 L67 17 L52 27 Z" fill="#E9CBAE" />
+              <path d="M33 32 L32 22 L41 28 Z" fill="#F4A89F" />
+              <path d="M63 32 L64 22 L55 28 Z" fill="#F4A89F" />
+              <ellipse cx="48" cy="69" rx="17" ry="15" fill="url(#sc-fur-${u})" />
+              <ellipse cx="48" cy="42" rx="19" ry="16" fill="url(#sc-fur-${u})" />
+              <path d="M40 56 Q48 60 56 56 L55 61 Q48 64 41 61 Z" fill="#A9353F" />
+              <circle cx="36" cy="45" r="2.7" fill="#F2949C" opacity="0.45" />
+              <circle cx="60" cy="45" r="2.7" fill="#F2949C" opacity="0.45" />
+              <g class="pet-eyes pet-eyes-open">
+                <circle cx="40" cy="41" r="2.6" fill="#2A1B12" />
+                <circle cx="56" cy="41" r="2.6" fill="#2A1B12" />
+                <circle cx="39.2" cy="40.2" r="0.9" fill="#FFFFFF" />
+                <circle cx="55.2" cy="40.2" r="0.9" fill="#FFFFFF" />
+              </g>
+              <g class="pet-eyes-happy" stroke="#2A1B12" stroke-width="2.2" stroke-linecap="round">
+                <path d="M37 42 Q40 38 43 42" />
+                <path d="M53 42 Q56 38 59 42" />
+              </g>
+              <g class="pet-eyes-sleep" stroke="#2A1B12" stroke-width="2" stroke-linecap="round">
+                <path d="M37 42 Q40 44 43 42" />
+                <path d="M53 42 Q56 44 59 42" />
+              </g>
+              <polygon points="46,45.5 50,45.5 48,48" fill="#D97B72" />
+              <!-- Glass Snowglobe with mini pine tree -->
+              <circle cx="48" cy="70" r="11" fill="url(#sc-globe-${u})" stroke="#FFFFFF" stroke-width="1.2" />
+              <path d="M48 64 L52 72 H44 Z" fill="#1F6F58" />
+              <path d="M41 77 L55 77 L53 81 L43 81 Z" fill="#C9953B" />
+              <circle cx="44" cy="67" r="1.1" fill="#FFFFFF" />
+              <circle cx="52" cy="68" r="1" fill="#FFFFFF" />
+              <ellipse cx="36.5" cy="70" rx="4" ry="3.2" fill="#FFF7EE" />
+              <ellipse cx="59.5" cy="70" rx="4" ry="3.2" fill="#FFF7EE" />
+            </g>
+          </svg>
+        `;
+      }
+
+      function renderPropSvg(id) {
+        if (id === 'tree') {
+          return `
+            <svg viewBox="0 0 40 44" fill="none" aria-hidden="true">
+              <rect x="17" y="34" width="6" height="7" rx="1.5" fill="#7A4C2A" />
+              <path d="M20 7 L31 20 H9 Z" fill="#1F6F58" />
+              <path d="M20 14 L34 28 H6 Z" fill="#185B48" />
+              <path d="M20 21 L36 35 H4 Z" fill="#124738" />
+              <path d="M20 2 L21.4 5.6 L25 6.8 L21.4 8 L20 11.6 L18.6 8 L15 6.8 L18.6 5.6 Z" fill="#F2C864" />
+              <circle cx="16" cy="18" r="1.6" fill="#F2C864" />
+              <circle cx="24" cy="24" r="1.6" fill="#E05A6D" />
+              <circle cx="14" cy="30" r="1.6" fill="#7AD7F0" />
+              <circle cx="26" cy="31" r="1.6" fill="#F2C864" />
+            </svg>
+          `;
+        }
+        if (id === 'gift') {
+          return `
+            <svg viewBox="0 0 40 44" fill="none" aria-hidden="true">
+              <rect x="7" y="19" width="26" height="21" rx="3" fill="#C93B4E" />
+              <rect x="5" y="14" width="30" height="7" rx="2.5" fill="#DF4C60" />
+              <rect x="17.5" y="14" width="5" height="26" fill="#ECC36A" />
+              <path d="M20 14 C14 7 9 11 14 14 Z" fill="#ECC36A" />
+              <path d="M20 14 C26 7 31 11 26 14 Z" fill="#F5D78B" />
+            </svg>
+          `;
+        }
+        if (id === 'cocoa') {
+          return `
+            <svg viewBox="0 0 40 44" fill="none" aria-hidden="true">
+              <path d="M15 11 Q13 7 16 4" stroke="var(--accent-2)" stroke-width="1.6" stroke-linecap="round" opacity="0.8" />
+              <path d="M23 11 Q21 7 24 4" stroke="var(--accent-2)" stroke-width="1.6" stroke-linecap="round" opacity="0.8" />
+              <path d="M29 21 H32.5 C35.5 21 35.5 31 32.5 31 H29" stroke="#E8DFD3" stroke-width="2.6" stroke-linecap="round" />
+              <rect x="9" y="17" width="21" height="21" rx="5" fill="#F3ECE2" />
+              <ellipse cx="19.5" cy="18.5" rx="9.5" ry="3" fill="#6F3D24" />
+              <rect x="13" y="16.5" width="4.5" height="3" rx="1" fill="#FFFFFF" />
+              <rect x="20" y="17" width="4" height="2.8" rx="1" fill="#FFFFFF" />
+              <rect x="9" y="25" width="21" height="4.5" fill="#C23B4B" opacity="0.88" />
+            </svg>
+          `;
+        }
+        return `
+          <svg viewBox="0 0 40 44" fill="none" aria-hidden="true">
+            <path d="M12 31 C12 20 15 13 20 13 C25 13 28 20 28 31 L32 35 H8 Z" fill="#E4B662" />
+            <path d="M16 14 C16 20 14 27 12 33" stroke="#FFF4CE" stroke-width="1.5" opacity="0.65" stroke-linecap="round" />
+            <circle cx="20" cy="36.5" r="3" fill="#C9953B" />
+            <path d="M14 11 Q20 7 26 11" stroke="#C23B4B" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        `;
+      }
+
+      /* ================= 3. 512K LIQUID VIAL & SNOWGLOBE RENDERER ================= */
+      class LiquidVialRenderer {
+        constructor(canvas) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext('2d');
+          this.level = state.vialLevel;
+          this.targetLevel = state.vialLevel;
+          this.sloshAmp = 0.08;
+          this.sloshVel = 0;
+          this.phase = 0;
+          this.theme = THEMES[state.themeId];
+          this.flakes = Array.from({ length: 26 }, (_, i) => ({
+            x: (i * 37 % 100) / 100,
+            y: (i * 53 % 100) / 100,
+            r: 0.9 + (i % 3) * 0.72,
+            speed: 0.14 + (i % 4) * 0.06,
+            swirl: i * 0.7
+          }));
+        }
+
+        setTheme(theme) {
+          this.theme = theme;
+        }
+
+        setLevel(v) {
+          this.targetLevel = Math.max(0.06, Math.min(0.96, v));
+        }
+
+        shake(power = 1) {
+          this.sloshVel += 0.36 * power;
+          this.sloshAmp = Math.min(0.42, this.sloshAmp + 0.18 * power);
+        }
+
+        tick(dt, baseSlosh = 4) {
+          const ctx = this.ctx;
+          if (!ctx) return;
+          const w = this.canvas.width;
+          const h = this.canvas.height;
+          ctx.clearRect(0, 0, w, h);
+
+          this.level += (this.targetLevel - this.level) * Math.min(1, dt * 5.2);
+          const minAmp = 0.025 + baseSlosh * 0.008;
+          this.sloshVel *= Math.pow(0.22, dt);
+          this.sloshAmp = Math.max(minAmp, this.sloshAmp * Math.pow(0.32, dt) + Math.abs(this.sloshVel) * 0.25);
+          this.phase += dt * (2.6 + baseSlosh * 0.32 + Math.abs(this.sloshVel) * 4);
+
+          const cx = w * 0.5;
+          const cy = h * 0.50;
+          const radius = Math.min(w, h) * 0.38;
+
+          /* Crown ornament ring at top of snowglobe */
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy - radius - radius * 0.09, radius * 0.10, 0, Math.PI * 2);
+          ctx.strokeStyle = this.theme.accent2;
+          ctx.lineWidth = Math.max(1.4, w * 0.012);
+          ctx.stroke();
+
+          /* Sculpted two-tier pedestal */
+          const baseW1 = radius * 0.96;
+          const baseH1 = radius * 0.13;
+          const baseW2 = radius * 1.24;
+          const baseH2 = radius * 0.16;
+          const baseY = cy + radius * 0.80;
+          ctx.fillStyle = this.theme.accent2;
+          ctx.globalAlpha = 0.86;
+          ctx.beginPath();
+          ctx.roundRect(cx - baseW1 * 0.5, baseY, baseW1, baseH1, baseH1 * 0.35);
+          ctx.roundRect(cx - baseW2 * 0.5, baseY + baseH1 * 0.82, baseW2, baseH2, baseH2 * 0.38);
+          ctx.fill();
+          ctx.restore();
+
+          /* Clip glass globe interior */
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.clip();
+
+          ctx.fillStyle = this.theme.polarity === 'dark' ? 'rgba(8, 16, 20, 0.74)' : 'rgba(255, 255, 255, 0.56)';
+          ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+
+          /* Liquid wave */
+          const surfaceY = cy + radius - this.level * radius * 2;
+          const ampPx = radius * this.sloshAmp;
+          const grad = ctx.createLinearGradient(0, surfaceY - ampPx, 0, cy + radius);
+          grad.addColorStop(0, this.theme.vialLiquidTop);
+          grad.addColorStop(0.55, this.theme.vialLiquidMid);
+          grad.addColorStop(1, this.theme.vialLiquidBot);
+
+          ctx.beginPath();
+          ctx.moveTo(cx - radius - 2, cy + radius + 4);
+          const steps = 36;
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const px = cx - radius + t * radius * 2;
+            const wave1 = Math.sin(t * Math.PI * 2.2 + this.phase) * ampPx;
+            const wave2 = Math.cos(t * Math.PI * 3.8 - this.phase * 1.35) * ampPx * 0.42;
+            ctx.lineTo(px, surfaceY + wave1 + wave2);
+          }
+          ctx.lineTo(cx + radius + 2, cy + radius + 4);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          /* Meniscus line */
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const px = cx - radius + t * radius * 2;
+            const wave1 = Math.sin(t * Math.PI * 2.2 + this.phase) * ampPx;
+            const wave2 = Math.cos(t * Math.PI * 3.8 - this.phase * 1.35) * ampPx * 0.42;
+            if (i === 0) ctx.moveTo(px, surfaceY + wave1 + wave2);
+            else ctx.lineTo(px, surfaceY + wave1 + wave2);
+          }
+          ctx.strokeStyle = this.theme.vialFoam;
+          ctx.lineWidth = Math.max(1.5, w * 0.015);
+          ctx.stroke();
+
+          /* Theme-tailored internal particles */
+          const scaleFactor = w / 160;
+          const pStyle = this.theme.vialParticleStyle;
+          for (let idx = 0; idx < this.flakes.length; idx++) {
+            const f = this.flakes[idx];
+            if (pStyle === 'bubbles') {
+              f.y -= dt * (f.speed + this.sloshAmp * 0.7);
+              if (f.y < -0.05) { f.y = 1.05; f.x = (f.x + 0.31) % 1; }
+            } else {
+              f.y += dt * (f.speed + this.sloshAmp * 0.9);
+              if (f.y > 1.05) { f.y = -0.05; f.x = (f.x + 0.37) % 1; }
+            }
+            f.swirl += dt * (1.2 + this.sloshAmp * 4);
+            const fx = cx - radius * 0.84 + f.x * radius * 1.68 + Math.sin(f.swirl) * radius * 0.08;
+            const fy = cy - radius * 0.86 + f.y * radius * 1.72;
+            const pr = Math.max(0.9, f.r * scaleFactor);
+
+            ctx.fillStyle = this.theme.vialFlake;
+            ctx.globalAlpha = fy > surfaceY ? 0.78 : 0.56;
+
+            if (pStyle === 'stars' && idx % 4 === 0 && scaleFactor > 1.1) {
+              ctx.save();
+              ctx.translate(fx, fy);
+              ctx.beginPath();
+              const s = pr * 1.8;
+              ctx.moveTo(0, -s); ctx.lineTo(s * 0.3, -s * 0.3); ctx.lineTo(s, 0);
+              ctx.lineTo(s * 0.3, s * 0.3); ctx.lineTo(0, s); ctx.lineTo(-s * 0.3, s * 0.3);
+              ctx.lineTo(-s, 0); ctx.lineTo(-s * 0.3, -s * 0.3);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            } else if (pStyle === 'goldleaf' && idx % 3 === 0) {
+              ctx.save();
+              ctx.translate(fx, fy);
+              ctx.rotate(f.swirl);
+              ctx.fillRect(-pr, -pr * 0.55, pr * 2, pr * 1.1);
+              ctx.restore();
+            } else if (pStyle === 'bubbles' && idx % 2 === 0 && fy > surfaceY) {
+              ctx.beginPath();
+              ctx.arc(fx, fy, pr * 1.1, 0, Math.PI * 2);
+              ctx.strokeStyle = this.theme.vialFlake;
+              ctx.lineWidth = Math.max(0.8, scaleFactor * 0.7);
+              ctx.stroke();
+            } else {
+              ctx.beginPath();
+              ctx.arc(fx, fy, pr, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1;
+          ctx.restore();
+
+          /* Glass rim & caustic specular highlight */
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.strokeStyle = this.theme.polarity === 'dark' ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.88)';
+          ctx.lineWidth = Math.max(1.5, w * 0.014);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius * 0.84, Math.PI * 1.12, Math.PI * 1.48);
+          ctx.strokeStyle = 'rgba(255,255,255,0.54)';
+          ctx.lineWidth = Math.max(1.5, w * 0.02);
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      /* ================= 4. AMBIENT ATMOSPHERE RENDERER ================= */
+      class AmbientStageRenderer {
+        constructor(canvas) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext('2d');
+          this.dpr = Math.min(2, window.devicePixelRatio || 1);
+          this.pointerX = 0.5;
+          this.pointerY = 0.3;
+          this.clock = 0;
+          this.motes = Array.from({ length: 68 }, (_, i) => ({
+            x: Math.random(),
+            y: Math.random(),
+            r: 1 + (i % 4) * 0.8,
+            vy: 0.015 + (i % 5) * 0.008,
+            vx: ((i % 7) - 3) * 0.003,
+            phase: Math.random() * Math.PI * 2,
+            isStar: i % 8 === 0
+          }));
+          this.resize();
+        }
+
+        resize() {
+          this.dpr = Math.min(2, window.devicePixelRatio || 1);
+          this.w = window.innerWidth;
+          this.h = window.innerHeight;
+          this.canvas.width = Math.floor(this.w * this.dpr);
+          this.canvas.height = Math.floor(this.h * this.dpr);
+        }
+
+        tick(dt) {
+          const ctx = this.ctx;
+          if (!ctx) return;
+          this.clock += dt;
+          ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+          ctx.clearRect(0, 0, this.w, this.h);
+
+          const theme = THEMES[state.themeId];
+          const countFactor = state.festive === 'subtle' ? 0.28 : state.festive === 'gala' ? 1 : 0.62;
+
+          /* Theme-specific atmospheric backdrop layer */
+          if (theme.ambientMode === 'aurora-snow' && state.festive !== 'subtle') {
+            ctx.save();
+            const bandAlpha = state.festive === 'gala' ? 0.14 : 0.08;
+            const auroraGrad = ctx.createLinearGradient(0, this.h * 0.05, this.w, this.h * 0.36);
+            auroraGrad.addColorStop(0, `rgba(61, 214, 168, ${bandAlpha})`);
+            auroraGrad.addColorStop(0.52, `rgba(122, 215, 240, ${bandAlpha * 0.85})`);
+            auroraGrad.addColorStop(1, `rgba(231, 192, 109, ${bandAlpha * 0.65})`);
+            ctx.fillStyle = auroraGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, this.h * 0.18);
+            for (let x = 0; x <= this.w; x += 60) {
+              const y = this.h * 0.16 + Math.sin(x * 0.0035 + this.clock * 0.45) * 24;
+              ctx.lineTo(x, y);
+            }
+            ctx.lineTo(this.w, this.h * 0.34);
+            ctx.lineTo(0, this.h * 0.34);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          } else if (theme.ambientMode === 'champagne-motes' && state.festive !== 'subtle') {
+            ctx.save();
+            const shaftAlpha = state.festive === 'gala' ? 0.09 : 0.05;
+            const shaft = ctx.createLinearGradient(this.w * 0.72, 0, this.w * 0.35, this.h * 0.7);
+            shaft.addColorStop(0, `rgba(231, 192, 109, ${shaftAlpha})`);
+            shaft.addColorStop(1, 'rgba(231, 192, 109, 0)');
+            ctx.fillStyle = shaft;
+            ctx.beginPath();
+            ctx.moveTo(this.w * 0.62, 0);
+            ctx.lineTo(this.w * 0.94, 0);
+            ctx.lineTo(this.w * 0.52, this.h * 0.8);
+            ctx.lineTo(this.w * 0.24, this.h * 0.8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          const activeCount = Math.floor(this.motes.length * countFactor);
+          const isEmbers = theme.ambientMode === 'hearth-embers';
+          const pxOffset = (this.pointerX - 0.5) * 18;
+
+          for (let i = 0; i < activeCount; i++) {
+            const m = this.motes[i];
+            m.phase += dt * 1.1;
+            if (isEmbers) {
+              m.y -= m.vy * dt * 0.9;
+              if (m.y < -0.04) m.y = 1.04;
+            } else {
+              m.y += m.vy * dt;
+              if (m.y > 1.04) m.y = -0.04;
+            }
+            m.x = (m.x + (m.vx + Math.sin(m.phase) * 0.004) * dt + 1) % 1;
+
+            const sx = m.x * this.w + pxOffset * (m.r * 0.32);
+            const sy = m.y * this.h;
+            const color = theme.ambientColors[i % theme.ambientColors.length];
+
+            ctx.fillStyle = color;
+            if (m.isStar && state.festive !== 'subtle') {
+              ctx.save();
+              ctx.translate(sx, sy);
+              ctx.beginPath();
+              const s = m.r * 1.85;
+              ctx.moveTo(0, -s); ctx.lineTo(s * 0.28, -s * 0.28); ctx.lineTo(s, 0);
+              ctx.lineTo(s * 0.28, s * 0.28); ctx.lineTo(0, s); ctx.lineTo(-s * 0.28, s * 0.28);
+              ctx.lineTo(-s, 0); ctx.lineTo(-s * 0.28, -s * 0.28);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            } else {
+              ctx.beginPath();
+              ctx.arc(sx, sy, m.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      /* ================= 5. MASCOT SANCTUARY CONTROLLER ================= */
+      const petsLayerEl = document.getElementById('sanctuary-pets-layer');
+      const ledgeEl = document.getElementById('sanctuary-ledge');
+      const propsEl = document.getElementById('sanctuary-props');
+
+      function spawnFx(x, y, text) {
+        const node = document.createElement('span');
+        node.className = 'fx-particle';
+        node.textContent = text;
+        node.style.left = `${x}px`;
+        node.style.top = `${y}px`;
+        ledgeEl.appendChild(node);
+        setTimeout(() => node.remove(), 980);
+      }
+
+      function renderSanctuaryPets() {
+        const activeTheme = THEMES[state.themeId];
+        const ids = state.roster === 'quartet'
+          ? ['reindeer', 'nutcracker', 'fox', 'snowcat']
+          : [activeTheme.mascot];
+
+        petsLayerEl.innerHTML = '';
+        ids.forEach((id) => {
+          const info = MASCOTS[id];
+          const el = document.createElement('div');
+          el.className = 'pet-actor';
+          el.dataset.petId = id;
+          el.dataset.mood = AI_STATE_META[state.aiState]?.mood || 'idle';
+          el.style.left = `${state.petPositions[id] ?? 24}px`;
+          el.innerHTML = `
+            <span class="pet-caption">${info.name}</span>
+            ${renderMascotSvg(id, 'ws')}
+          `;
+
+          let startX = 0;
+          let originLeft = 0;
+          let moved = false;
+
+          el.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            el.setPointerCapture(e.pointerId);
+            el.classList.add('is-dragging');
+            startX = e.clientX;
+            originLeft = parseFloat(el.style.left) || 24;
+            moved = false;
+          });
+
+          el.addEventListener('pointermove', (e) => {
+            if (!el.classList.contains('is-dragging')) return;
+            const dx = e.clientX - startX;
+            if (Math.abs(dx) > 4) moved = true;
+            const maxLeft = Math.max(40, ledgeEl.clientWidth - 260);
+            const nextLeft = Math.max(4, Math.min(maxLeft, originLeft + dx));
+            el.style.left = `${nextLeft}px`;
+            state.petPositions[id] = nextLeft;
+          });
+
+          el.addEventListener('pointerup', () => {
+            if (!el.classList.contains('is-dragging')) return;
+            el.classList.remove('is-dragging');
+            if (!moved) {
+              triggerPetReaction(el, info);
+            }
+          });
+
+          petsLayerEl.appendChild(el);
+        });
+      }
+
+      function triggerPetReaction(el, info) {
+        const caption = el.querySelector('.pet-caption');
+        const msg = info.greetings[Math.floor(Math.random() * info.greetings.length)];
+        if (caption) caption.textContent = msg;
+        el.dataset.mood = 'happy';
+        el.classList.add('is-speaking');
+        const cx = (parseFloat(el.style.left) || 24) + 38;
+        spawnFx(cx, 6, '✦');
+        setTimeout(() => {
+          el.classList.remove('is-speaking');
+          if (caption) caption.textContent = info.name;
+          el.dataset.mood = AI_STATE_META[state.aiState]?.mood || 'idle';
+        }, 1600);
+      }
+
+      function setAllSanctuaryMood(mood, durationMs = 1500) {
+        petsLayerEl.querySelectorAll('.pet-actor').forEach((el) => {
+          el.dataset.mood = mood;
+        });
+        if (durationMs > 0) {
+          setTimeout(() => {
+            petsLayerEl.querySelectorAll('.pet-actor').forEach((el) => {
+              el.dataset.mood = AI_STATE_META[state.aiState]?.mood || 'idle';
+            });
+          }, durationMs);
+        }
+      }
+
+      function initProps() {
+        const propFx = {
+          tree: { glyph: '✦ 星灯点亮', mood: 'happy', cls: 'is-popping' },
+          gift: { glyph: '✧ 拆开惊喜礼盒', mood: 'celebrate', cls: 'is-popping' },
+          cocoa: { glyph: '♨ 暖香热可可', mood: 'idle', cls: 'is-popping' },
+          bell: { glyph: '♪ 叮铃脆响', mood: 'celebrate', cls: 'is-ringing' }
+        };
+        propsEl.querySelectorAll('.prop-btn').forEach((btn) => {
+          const propId = btn.dataset.prop;
+          btn.innerHTML = renderPropSvg(propId);
+          btn.addEventListener('click', () => {
+            const fx = propFx[propId];
+            btn.classList.remove('is-ringing', 'is-popping');
+            void btn.offsetWidth;
+            btn.classList.add(fx.cls);
+            const rect = btn.getBoundingClientRect();
+            const ledgeRect = ledgeEl.getBoundingClientRect();
+            spawnFx(rect.left - ledgeRect.left + rect.width * 0.5, 4, fx.glyph);
+            setAllSanctuaryMood(fx.mood, 1600);
+            if (propId === 'bell' || propId === 'gift') {
+              headerVial.shake(0.85);
+              labVial.shake(0.85);
+            }
+          });
+        });
+      }
+
+      /* ================= 6. TOP FAIRY LIGHTS & GALA ORNAMENTS ================= */
+      function renderTopDecorations() {
+        const fairyLayer = document.getElementById('fairy-lights-layer');
+        const count = 26;
+        let bulbs = '';
+        for (let i = 0; i < count; i++) {
+          const x = (i + 0.5) * (1440 / count);
+          const y = 7 + Math.sin(i * 0.9) * 3.5;
+          const color = i % 3 === 0 ? 'var(--accent-2)' : i % 3 === 1 ? 'var(--accent-1)' : 'var(--accent-3)';
+          bulbs += `<circle class="fairy-bulb" style="animation-delay:${(i * 0.23).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${color}" />`;
+        }
+        fairyLayer.innerHTML = `
+          <svg width="100%" height="16" viewBox="0 0 1440 16" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 4 Q 180 12, 360 4 T 720 4 T 1080 4 T 1440 4" stroke="var(--divider)" stroke-width="1" fill="none" />
+            ${bulbs}
+          </svg>
+        `;
+
+        const rack = document.getElementById('ornament-rack');
+        const positions = [
+          { left: '8%', len: 22, type: 'star' },
+          { left: '24%', len: 30, type: 'bauble' },
+          { left: '76%', len: 28, type: 'bauble' },
+          { left: '91%', len: 20, type: 'star' }
+        ];
+        rack.innerHTML = '';
+        positions.forEach((p, idx) => {
+          const node = document.createElement('div');
+          node.className = 'ornament-drop';
+          node.style.left = p.left;
+          const fill = idx % 2 === 0 ? 'var(--accent-2)' : 'var(--accent-1)';
+          node.innerHTML = `
+            <svg width="24" height="${p.len + 22}" viewBox="0 0 24 ${p.len + 22}" fill="none">
+              <line x1="12" y1="0" x2="12" y2="${p.len}" stroke="var(--edge-hi)" stroke-width="1.2" />
+              ${p.type === 'star'
+                ? `<path d="M12 ${p.len} L14 ${p.len + 6} L20 ${p.len + 8} L14 ${p.len + 10} L12 ${p.len + 16} L10 ${p.len + 10} L4 ${p.len + 8} L10 ${p.len + 6} Z" fill="${fill}" />`
+                : `<circle cx="12" cy="${p.len + 9}" r="7.5" fill="${fill}" opacity="0.9" /><circle cx="9.5" cy="${p.len + 6.5}" r="2" fill="#FFFFFF" opacity="0.55" />`}
+            </svg>
+          `;
+          node.addEventListener('mouseenter', () => {
+            const angle = idx % 2 === 0 ? 11 : -11;
+            node.style.transform = `rotate(${angle}deg)`;
+            setTimeout(() => { node.style.transform = `rotate(${-angle * 0.45}deg)`; }, 200);
+            setTimeout(() => { node.style.transform = 'rotate(0deg)'; }, 440);
+          });
+          rack.appendChild(node);
+        });
+      }
+
+      /* ================= 7. LAB VIEWS RENDERING ================= */
+      function renderLabThemeGrid() {
+        const grid = document.getElementById('lab-theme-grid');
+        grid.innerHTML = '';
+        Object.values(THEMES).forEach((t) => {
+          const card = document.createElement('div');
+          card.className = `theme-card${t.id === state.themeId ? ' is-current' : ''}`;
+          card.innerHTML = `
+            <div class="theme-card-top">
+              <div>
+                <h3>${t.name}</h3>
+                <div class="theme-card-sub">${t.enName} · ${t.polarity === 'dark' ? '深色夜境' : '浅色冬昼'}</div>
+              </div>
+              <button type="button" class="btn-subtle" data-activate-theme="${t.id}" style="padding:5px 10px">
+                ${t.id === state.themeId ? '当前使用' : '切换体验'}
+              </button>
+            </div>
+            <div class="theme-mini-canvas" style="background:${t.bg}; color:${t.fg}">
+              <div class="mini-bubble" style="background:${t.bubble}; color:${t.fg}">Merry Christmas</div>
+              <div class="mini-reply" style="background:${t.card}; border:1px solid ${t.accent1}44">
+                <span style="color:${t.accent1}; font-weight:600">✦</span> ${t.desc}
+              </div>
+            </div>
+            <div class="swatch-row">
+              ${t.swatches.map((hex) => `
+                <button type="button" class="swatch-btn" data-copy-hex="${hex}" title="复制色号 ${hex}">
+                  <span class="swatch-chip" style="background:${hex}"></span>
+                  <span class="swatch-hex">${hex}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        grid.querySelectorAll('[data-activate-theme]').forEach((btn) => {
+          btn.addEventListener('click', () => applyTheme(btn.dataset.activateTheme));
+        });
+
+        grid.querySelectorAll('[data-copy-hex]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const hex = btn.dataset.copyHex;
+            if (navigator.clipboard?.writeText) {
+              navigator.clipboard.writeText(hex).catch(() => {});
+            }
+            showToast(`已复制色号 ${hex}`);
+          });
+        });
+      }
+
+      function renderLabMascots() {
+        const grid = document.getElementById('lab-mascot-grid');
+        grid.innerHTML = '';
+        Object.values(MASCOTS).forEach((m) => {
+          const paired = THEMES[m.themeId];
+          const card = document.createElement('div');
+          card.className = 'mascot-card';
+          card.innerHTML = `
+            <div class="mascot-stage-box">
+              <div class="pet-actor" data-mood="${state.mascotMood}">
+                ${renderMascotSvg(m.id, 'lab')}
+              </div>
+            </div>
+            <h3>${m.name}</h3>
+            <p>${m.role}</p>
+            <button type="button" class="btn-subtle" data-pair-theme="${paired.id}" style="width:100%">
+              配对主题：${paired.name}
+            </button>
+          `;
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('[data-pair-theme]')) {
+              applyTheme(paired.id);
+              return;
+            }
+            const actor = card.querySelector('.pet-actor');
+            actor.dataset.mood = 'happy';
+            setTimeout(() => { actor.dataset.mood = state.mascotMood; }, 1400);
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      /* ================= 8. STATE APPLICATION & INTERACTIVE CHAT ================= */
+      const headerVial = new LiquidVialRenderer(document.getElementById('header-vial-canvas'));
+      const labVial = new LiquidVialRenderer(document.getElementById('lab-vial-canvas'));
+      const ambientStage = new AmbientStageRenderer(document.getElementById('ambient-canvas'));
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast-pill');
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2000);
+      }
+
+      function applyTheme(themeId) {
+        const t = THEMES[themeId] || THEMES['nordic-pine'];
+        state.themeId = t.id;
+        document.documentElement.setAttribute('data-theme', t.id);
+        document.documentElement.setAttribute('data-polarity', t.polarity);
+
+        document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
+          btn.setAttribute('aria-selected', String(btn.dataset.themePick === t.id));
+        });
+
+        document.getElementById('header-theme-title').textContent = `${t.name} ${t.enName}`;
+        document.getElementById('header-crystal-slot').innerHTML = renderCrystalSvg(t, 'ws');
+        document.getElementById('lab-crystal-slot').innerHTML = renderCrystalSvg(t, 'lab');
+        document.getElementById('code-token-file').textContent = `${t.id}.tokens.json`;
+        document.getElementById('code-token-pre').textContent = JSON.stringify({
+          theme: t.id,
+          surface: { bg: t.bg, card: t.card },
+          accent: { primary: t.accent1, star: t.accent2 },
+          mascot: MASCOTS[t.mascot].name
+        }, null, 2);
+
+        headerVial.setTheme(t);
+        labVial.setTheme(t);
+        headerVial.shake(0.55);
+        labVial.shake(0.55);
+        renderSanctuaryPets();
+        renderLabThemeGrid();
+      }
+
+      function applyFestive(level) {
+        state.festive = level;
+        document.documentElement.setAttribute('data-festive', level);
+        document.querySelectorAll('[data-festive-pick]').forEach((btn) => {
+          btn.setAttribute('aria-selected', String(btn.dataset.festivePick === level));
+        });
+      }
+
+      function applyAiState(aiState) {
+        state.aiState = aiState;
+        document.documentElement.setAttribute('data-ai-state', aiState);
+        const meta = AI_STATE_META[aiState] || AI_STATE_META.idle;
+        document.getElementById('header-state-label').textContent = meta.header;
+        document.getElementById('sidebar-ai-label').textContent = aiState === 'idle' ? '空闲' : aiState === 'thinking' ? '思考' : aiState === 'streaming' ? '流式' : '完成';
+        document.getElementById('lab-crystal-state-text').textContent = meta.lab;
+
+        document.querySelectorAll('[data-ai-pick]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.aiPick === aiState));
+        });
+
+        petsLayerEl.querySelectorAll('.pet-actor').forEach((el) => {
+          el.dataset.mood = meta.mood;
+        });
+      }
+
+      function updateVialLevel(pct) {
+        const clamped = Math.max(6, Math.min(96, Number(pct)));
+        state.vialLevel = clamped / 100;
+        const kTokens = Math.round((clamped / 100) * 512);
+        document.getElementById('sidebar-vial-pct').textContent = `${clamped}%`;
+        document.getElementById('sidebar-vial-range').value = String(clamped);
+        document.getElementById('lab-vial-pct').textContent = `${clamped}% (${kTokens}K)`;
+        document.getElementById('lab-vial-range').value = String(clamped);
+        document.getElementById('header-vial-tokens').textContent = `${kTokens}K / 512K`;
+        document.getElementById('modal-quota-label').textContent = `${kTokens}K / 512K (${clamped}%)`;
+        document.getElementById('modal-quota-bar').style.width = `${clamped}%`;
+        headerVial.setLevel(state.vialLevel);
+        labVial.setLevel(state.vialLevel);
+      }
+
+      function appendChatTurn(promptText) {
+        const feed = document.getElementById('chat-feed');
+        const userEl = document.createElement('div');
+        userEl.className = 'msg-user';
+        userEl.textContent = promptText;
+        feed.appendChild(userEl);
+
+        const assistantEl = document.createElement('div');
+        assistantEl.className = 'msg-assistant';
+        const proseEl = document.createElement('div');
+        proseEl.className = 'assistant-prose';
+        proseEl.innerHTML = '<span style="color:var(--fg-muted)">正在凝结冬夜星芒与推理脉络...</span>';
+        assistantEl.appendChild(proseEl);
+        feed.appendChild(assistantEl);
+        userEl.scrollIntoView({ behavior: 'smooth', block: 'end' });
+
+        clearInterval(state.streamingTimer);
+        applyAiState('thinking');
+        headerVial.shake(0.6);
+
+        const t = THEMES[state.themeId];
+        const replyText = `已响应你的指令「${promptText}」。当前使用「${t.name}」主题，${MASCOTS[t.mascot].name} 正在输入栏上方同步状态。可以看到顶部晶核从思考旋转平稳切换到流式脉冲，同时 512K 雪景液态瓶的水位正随生成进度缓步抬升。`;
+
+        setTimeout(() => {
+          applyAiState('streaming');
+          let idx = 0;
+          const startPct = Math.round(state.vialLevel * 100);
+          state.streamingTimer = setInterval(() => {
+            idx += 3;
+            const slice = replyText.slice(0, idx);
+            proseEl.innerHTML = `${slice}<span class="stream-caret" aria-hidden="true"></span>`;
+            const nextPct = Math.min(92, startPct + Math.round((idx / replyText.length) * 14));
+            updateVialLevel(nextPct);
+
+            if (idx >= replyText.length) {
+              clearInterval(state.streamingTimer);
+              proseEl.textContent = replyText;
+              applyAiState('complete');
+              headerVial.shake(0.95);
+              setTimeout(() => applyAiState('idle'), 2600);
+            }
+          }, 36);
+        }, 750);
+      }
+
+      /* ================= 9. EVENT WIRING ================= */
+      document.querySelectorAll('[data-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = btn.dataset.view;
+          state.view = v;
+          document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+          document.getElementById('view-workspace').classList.toggle('is-active', v === 'workspace');
+          document.getElementById('view-lab').classList.toggle('is-active', v === 'lab');
+        });
+      });
+
+      document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.themePick));
+      });
+
+      document.querySelectorAll('[data-festive-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => applyFestive(btn.dataset.festivePick));
+      });
+
+      document.querySelectorAll('[data-ai-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => applyAiState(btn.dataset.aiPick));
+      });
+
+      document.querySelectorAll('[data-roster-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.roster = btn.dataset.rosterPick;
+          document.getElementById('sidebar-roster-label').textContent = state.roster === 'quartet' ? '四宠同台' : '主题单宠';
+          document.querySelectorAll('[data-roster-pick]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b.dataset.rosterPick === state.roster));
+          });
+          renderSanctuaryPets();
+        });
+      });
+
+      document.querySelectorAll('[data-effort]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.effort = btn.dataset.effort;
+          document.querySelectorAll('[data-effort]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b.dataset.effort === state.effort));
+          });
+          const meta = EFFORT_META[state.effort] || EFFORT_META.medium;
+          document.getElementById('lab-effort-text').textContent = meta.text;
+          document.getElementById('header-effort-badge').textContent = meta.text;
+          document.getElementById('lab-effort-pip').style.left = meta.pct;
+        });
+      });
+
+      document.querySelectorAll('[data-mood-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mascotMood = btn.dataset.moodPick;
+          document.querySelectorAll('[data-mood-pick]').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b.dataset.moodPick === state.mascotMood));
+          });
+          document.querySelectorAll('#lab-mascot-grid .pet-actor').forEach((el) => {
+            el.dataset.mood = state.mascotMood;
+          });
+        });
+      });
+
+      document.querySelectorAll('#sidebar-conv-list .sb-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#sidebar-conv-list .sb-item').forEach((b) => b.setAttribute('aria-current', 'false'));
+          btn.setAttribute('aria-current', 'true');
+          const conv = CONVERSATIONS[Number(btn.dataset.conv)] || CONVERSATIONS[0];
+          const feed = document.getElementById('chat-feed');
+          feed.querySelector('.msg-user').textContent = conv.user;
+          document.querySelector('#sample-thought .thought-body').textContent = conv.thought;
+          document.getElementById('sample-prose').textContent = conv.prose;
+        });
+      });
+
+      document.querySelector('[data-toggle-thought]').addEventListener('click', () => {
+        const box = document.getElementById('sample-thought');
+        const nextOpen = box.getAttribute('data-open') !== 'true';
+        box.setAttribute('data-open', String(nextOpen));
+        box.querySelector('.thought-toggle span').textContent = nextOpen ? '折叠思考脉络' : '展开思考脉络';
+      });
+
+      document.getElementById('sidebar-vial-range').addEventListener('input', (e) => updateVialLevel(e.target.value));
+      document.getElementById('lab-vial-range').addEventListener('input', (e) => updateVialLevel(e.target.value));
+      document.getElementById('lab-slosh-range').addEventListener('input', (e) => {
+        state.sloshBase = Number(e.target.value);
+        document.getElementById('lab-slosh-label').textContent = state.sloshBase >= 8 ? '剧烈澎湃' : state.sloshBase >= 5 ? '活泼涌动' : '标准流体';
+      });
+
+      document.getElementById('header-vial-btn').addEventListener('click', () => {
+        headerVial.shake(1.1);
+        labVial.shake(1.1);
+      });
+      document.getElementById('lab-vial-canvas').addEventListener('click', () => labVial.shake(1.2));
+      document.getElementById('lab-shake-btn').addEventListener('click', () => {
+        headerVial.shake(1.3);
+        labVial.shake(1.3);
+      });
+
+      /* Optical stage click ripple in chat workspace */
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const chatColumnEl = document.getElementById('chat-column');
+      chatColumnEl.addEventListener('click', (e) => {
+        if (reducedMotion || e.target.closest('button, textarea, input, .code-card, .msg-user, .pet-actor')) return;
+        const rect = chatColumnEl.getBoundingClientRect();
+        const ripple = document.createElement('span');
+        ripple.className = 'stage-ripple';
+        ripple.style.left = `${e.clientX - rect.left}px`;
+        ripple.style.top = `${e.clientY - rect.top}px`;
+        chatColumnEl.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 700);
+      });
+
+      document.querySelectorAll('[data-prompt]').forEach((btn) => {
+        btn.addEventListener('click', () => appendChatTurn(btn.dataset.prompt));
+      });
+
+      const composerInput = document.getElementById('composer-input');
+      document.getElementById('send-btn').addEventListener('click', () => {
+        const val = composerInput.value.trim();
+        if (!val) return;
+        composerInput.value = '';
+        appendChatTurn(val);
+      });
+
+      composerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          document.getElementById('send-btn').click();
+        }
+      });
+
+      /* Keyboard shortcuts 1-4 for theme cycling */
+      window.addEventListener('keydown', (e) => {
+        if (e.target.closest('textarea, input')) return;
+        const idx = Number(e.key) - 1;
+        if (idx >= 0 && idx < THEME_ORDER.length) {
+          applyTheme(THEME_ORDER[idx]);
+          showToast(`已切换至 ${THEMES[THEME_ORDER[idx]].name}`);
+        }
+      });
+
+      const settingsBackdrop = document.getElementById('settings-backdrop');
+      document.getElementById('open-settings-btn').addEventListener('click', () => settingsBackdrop.classList.add('is-open'));
+      document.getElementById('close-settings-btn').addEventListener('click', () => settingsBackdrop.classList.remove('is-open'));
+      settingsBackdrop.addEventListener('click', (e) => {
+        if (e.target === settingsBackdrop) settingsBackdrop.classList.remove('is-open');
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        ambientStage.pointerX = e.clientX / Math.max(1, window.innerWidth);
+        ambientStage.pointerY = e.clientY / Math.max(1, window.innerHeight);
+      }, { passive: true });
+
+      window.addEventListener('resize', () => ambientStage.resize(), { passive: true });
+
+      /* ================= 10. BOOT & ANIMATION LOOP ================= */
+      renderTopDecorations();
+      initProps();
+      renderLabMascots();
+      applyTheme('nordic-pine');
+      applyFestive('festive');
+      updateVialLevel(44);
+
+      let lastTs = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        if (!document.hidden) {
+          ambientStage.tick(reducedMotion ? 0 : dt);
+          headerVial.tick(reducedMotion ? 0 : dt, state.sloshBase);
+          if (state.view === 'lab') {
+            labVial.tick(reducedMotion ? 0 : dt, state.sloshBase);
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

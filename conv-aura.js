@@ -5,6 +5,7 @@
   'use strict';
   const G = root || (typeof globalThis !== 'undefined' ? globalThis : window);
   if (!G) return;
+  const M = Math, fin = Number.isFinite;
 
   const CONV_AURA_HEIGHT_RATIO = 0.32;
   const CONV_AURA_START_MS = 1150;
@@ -18,12 +19,12 @@
   const CONV_AURA_FOCUS_FADE_MS = 600;
 
   function scaleConvReach(fullViewportReach) {
-    return Math.max(0.08, Math.min(0.78, +(fullViewportReach / CONV_AURA_HEIGHT_RATIO).toFixed(4)));
+    return M.max(0.08, M.min(0.78, +(fullViewportReach / CONV_AURA_HEIGHT_RATIO).toFixed(4)));
   }
 
   function clamp01(v, fallback = 1) {
     const n = Number(v);
-    return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : fallback;
+    return fin(n) ? M.max(0, M.min(1, n)) : fallback;
   }
 
   function isVisibleAuraNode(el, skipSyncVis = false) {
@@ -69,7 +70,7 @@
   function isConvRunning(skipSyncVis = false) {
     if (typeof document === 'undefined') return false;
     const now = readNowMs();
-    if (cachedRunningAt >= 0 && Math.abs(now - cachedRunningAt) < 200) {
+    if (cachedRunningAt >= 0 && M.abs(now - cachedRunningAt) < 200) {
       return cachedRunningVal;
     }
     if (isLiveMatchedIndicator(cachedRunningEl, RUNNING_SEL, skipSyncVis)) {
@@ -98,7 +99,7 @@
   function isAwaitingDecision(skipSyncVis = false) {
     if (typeof document === 'undefined') return false;
     const now = readNowMs();
-    if (cachedDecisionAt >= 0 && Math.abs(now - cachedDecisionAt) < 200) {
+    if (cachedDecisionAt >= 0 && M.abs(now - cachedDecisionAt) < 200) {
       return cachedDecisionVal;
     }
     if (isLiveMatchedIndicator(cachedDecisionEl, DECISION_SEL, skipSyncVis)) {
@@ -125,7 +126,7 @@
   function consumeFreshDomError(convView) {
     if (!seenErrorNodes || typeof document === 'undefined') return false;
     const now = readNowMs();
-    if (cachedErrorAt >= 0 && Math.abs(now - cachedErrorAt) < 240) return false;
+    if (cachedErrorAt >= 0 && M.abs(now - cachedErrorAt) < 240) return false;
     cachedErrorAt = now;
     const scope = convView || document;
     if (typeof scope.querySelectorAll !== 'function') return false;
@@ -162,14 +163,14 @@
     const runBase = dark ? 0.31 : 0.64;
     const idlePrism = dark ? 0.14 : 0.30;
     if (phase === 'start') {
-      const p = Math.max(0, Math.min(1, (now - phaseAt) / CONV_AURA_START_MS));
-      const s = Math.sin(p * Math.PI);
+      const p = M.max(0, M.min(1, (now - phaseAt) / CONV_AURA_START_MS));
+      const s = M.sin(p * M.PI);
       const peakStr = dark ? 0.46 : 0.78;
       const endStr = wasRunning ? runBase : idleStr;
       const endFullReach = wasRunning ? 0.22 : 0.16;
       const rawReach = p <= 0.5 ? 0.16 + (0.26 - 0.16) * s : endFullReach + (0.26 - endFullReach) * s;
       const endPrism = wasRunning ? 0.70 : idlePrism;
-      const settleEase = Math.pow(p, 2.4);
+      const settleEase = M.pow(p, 2.4);
       const endSpeed = wasRunning ? 1.45 : 0.72;
       return fillOptics(
         out,
@@ -185,24 +186,24 @@
     if (phase === 'running') {
       return fillOptics(
         out,
-        runBase + (dark ? 0.035 : 0.045) * Math.sin(now * 0.0021),
+        runBase + (dark ? 0.035 : 0.045) * M.sin(now * 0.0021),
         scaleConvReach(0.22),
         0.70,
-        0.025 * (1 + Math.sin(now * 0.0016)),
+        0.025 * (1 + M.sin(now * 0.0016)),
         1.45,
         'none',
         32
       );
     }
     if (phase === 'awaiting-decision') {
-      const elapsed = Math.max(0, now - phaseAt);
-      const p = Math.min(1, elapsed / CONV_AURA_DECISION_BREATH_MS);
-      const wave = p < 1 ? Math.sin(p * Math.PI * 2) * (1 - 0.35 * p) : 0;
+      const elapsed = M.max(0, now - phaseAt);
+      const p = M.min(1, elapsed / CONV_AURA_DECISION_BREATH_MS);
+      const wave = p < 1 ? M.sin(p * M.PI * 2) * (1 - 0.35 * p) : 0;
       const baseHold = dark ? 0.22 : 0.42;
       return fillOptics(
         out,
-        Math.max(0.08, baseHold + (dark ? 0.045 : 0.065) * wave),
-        scaleConvReach(0.18 + 0.025 * Math.max(0, wave)),
+        M.max(0.08, baseHold + (dark ? 0.045 : 0.065) * wave),
+        scaleConvReach(0.18 + 0.025 * M.max(0, wave)),
         0.32,
         p < 1 ? Number((0.12 * wave).toFixed(4)) : 0,
         p < 1 ? 0.85 : 0,
@@ -211,8 +212,8 @@
       );
     }
     if (phase === 'decision-clear') {
-      const p = Math.max(0, Math.min(1, (now - phaseAt) / CONV_AURA_DECISION_CLEAR_MS));
-      const ease = 1 - Math.pow(1 - p, 2);
+      const p = M.max(0, M.min(1, (now - phaseAt) / CONV_AURA_DECISION_CLEAR_MS));
+      const ease = 1 - M.pow(1 - p, 2);
       const startHold = dark ? 0.22 : 0.42;
       return fillOptics(
         out,
@@ -226,8 +227,8 @@
       );
     }
     if (phase === 'error-halted') {
-      const p = Math.max(0, Math.min(1, (now - phaseAt) / CONV_AURA_ERROR_MS));
-      const ease = 1 - Math.pow(1 - p, 2.2);
+      const p = M.max(0, M.min(1, (now - phaseAt) / CONV_AURA_ERROR_MS));
+      const ease = 1 - M.pow(1 - p, 2.2);
       const peakErr = dark ? 0.26 : 0.46;
       return fillOptics(
         out,
@@ -241,8 +242,8 @@
       );
     }
     if (phase === 'long-task-complete') {
-      const p = Math.max(0, Math.min(1, (now - phaseAt) / CONV_AURA_LONG_COMPLETE_MS));
-      const ease = 1 - Math.pow(1 - p, 2.05);
+      const p = M.max(0, M.min(1, (now - phaseAt) / CONV_AURA_LONG_COMPLETE_MS));
+      const ease = 1 - M.pow(1 - p, 2.05);
       const startStr = dark ? 0.36 : 0.62;
       const holdStr = dark ? 0.16 : 0.30;
       return fillOptics(
@@ -257,8 +258,8 @@
       );
     }
     if (phase === 'focus-fade') {
-      const p = Math.max(0, Math.min(1, (now - phaseAt) / CONV_AURA_FOCUS_FADE_MS));
-      const ease = 1 - Math.pow(1 - p, 2);
+      const p = M.max(0, M.min(1, (now - phaseAt) / CONV_AURA_FOCUS_FADE_MS));
+      const ease = 1 - M.pow(1 - p, 2);
       const holdStr = dark ? 0.16 : 0.30;
       return fillOptics(
         out,
@@ -272,8 +273,8 @@
       );
     }
     if (phase === 'complete') {
-      const p = Math.max(0, Math.min(1, (now - phaseAt) / CONV_AURA_COMPLETE_MS));
-      const ease = 1 - Math.pow(1 - p, 2.1);
+      const p = M.max(0, M.min(1, (now - phaseAt) / CONV_AURA_COMPLETE_MS));
+      const ease = 1 - M.pow(1 - p, 2.1);
       const startStr = dark ? 0.38 : 0.70;
       const rawReach = 0.24 + (0.16 - 0.24) * ease;
       return fillOptics(
@@ -289,7 +290,7 @@
     }
     return fillOptics(
       out,
-      idleStr + (dark ? 0.024 : 0.038) * Math.sin(now * 0.0018),
+      idleStr + (dark ? 0.024 : 0.038) * M.sin(now * 0.0018),
       scaleConvReach(dark ? 0.16 : 0.20),
       idlePrism,
       0,
@@ -314,7 +315,7 @@
       extra.ptrX = optMeta ? optMeta.ptrX : 0.5;
       extra.ptrW = optMeta ? optMeta.ptrW : 0;
       extra.clickX = optMeta ? optMeta.clickX : 0.5;
-      extra.clickY = optMeta && Number.isFinite(optMeta.clickY) ? optMeta.clickY : 0.24;
+      extra.clickY = optMeta && fin(optMeta.clickY) ? optMeta.clickY : 0.24;
       extra.clickAge = optMeta ? optMeta.clickAge : -1;
       if (still && typeof glow.drawStaticSnapshot === 'function') {
         extra.still = true;
@@ -354,8 +355,8 @@
     function normAmbientVal(v) {
       if (v === null || v === undefined || v === '') return 1;
       const n = Number(v);
-      if (!Number.isFinite(n)) return 1;
-      return n <= 0 ? 0 : n > 1 ? Math.min(1, n / 100) : n;
+      if (!fin(n)) return 1;
+      return n <= 0 ? 0 : n > 1 ? M.min(1, n / 100) : n;
     }
 
     function resolveAmbient() {
@@ -437,7 +438,7 @@
 
     function advancePhase(now = readNowMs(), fromAnimLoop = false) {
       if (!convAura || !convAura.host || !convAura.host.isConnected) return 'off';
-      const skipSyncVis = Boolean(fromAnimLoop && lastFullVisAt >= 0 && Math.abs(now - lastFullVisAt) < 2000);
+      const skipSyncVis = Boolean(fromAnimLoop && lastFullVisAt >= 0 && M.abs(now - lastFullVisAt) < 2000);
       const runningNow = isConvRunning(skipSyncVis);
       const awaitingNow = externalAwaiting !== null ? Boolean(externalAwaiting) : isAwaitingDecision(skipSyncVis);
       const freshErr = externalErrorPending || (!runningNow && consumeFreshDomError(convAura.convView));
@@ -631,7 +632,7 @@
           convAura.unfocusedHold = false;
           convAura.sleepReason = '';
           convAura.phase = runRe ? 'running' : 'idle';
-          convAura.phaseAt = runRe ? nowRe : nowRe - Math.max(0, CONV_AURA_IDLE_SLEEP_MS - 240);
+          convAura.phaseAt = runRe ? nowRe : nowRe - M.max(0, CONV_AURA_IDLE_SLEEP_MS - 240);
           setAttrIfChanged(convAura.host, 'data-aura-phase', convAura.phase);
           convAura.wake(false);
           return;
@@ -781,8 +782,8 @@
         if (w <= 0 || h <= 0) return;
         try { state.glow?.resize?.(w, h, dpr); } catch {}
         if (!glowCanvas.width || !glowCanvas.height) {
-          glowCanvas.width = Math.max(1, Math.round(w * dpr));
-          glowCanvas.height = Math.max(1, Math.round(h * dpr));
+          glowCanvas.width = M.max(1, M.round(w * dpr));
+          glowCanvas.height = M.max(1, M.round(h * dpr));
         }
       }
 
@@ -811,10 +812,10 @@
         const scrimMode = isCosmicScrimMode();
         const sp = resolveSpectrum();
         const isOptPal = sp === 'silk' || sp === 'champagne';
-        const rw = Math.max(0, Number(w || 0));
-        const rph = Math.max(0, Number(parentH || 0));
+        const rw = M.max(0, Number(w || 0));
+        const rph = M.max(0, Number(parentH || 0));
         const hRatio = (isCos || scrimMode) ? 1 : isOptPal ? 0.5 : CONV_AURA_HEIGHT_RATIO;
-        const h = rph > 0 ? Math.max(isOptPal ? 260 : 1, Math.round(rph * hRatio)) : 0;
+        const h = rph > 0 ? M.max(isOptPal ? 260 : 1, M.round(rph * hRatio)) : 0;
         const pxMode = isPixelRainbowMode();
         if (pxMode && !isCos) setAttrIfChanged(glowCanvas, 'data-ag-rainbow-pixel', '1');
         else if (glowCanvas.hasAttribute?.('data-ag-rainbow-pixel')) glowCanvas.removeAttribute('data-ag-rainbow-pixel');
@@ -833,18 +834,18 @@
         else if (host.hasAttribute?.('data-ag-cosmic-scrim')) host.removeAttribute('data-ag-cosmic-scrim');
         const rawDpr = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
         const dpr = (isOptPal || isCos)
-          ? Math.min(rawDpr, 2)
+          ? M.min(rawDpr, 2)
           : pxMode
           ? 1
           : rippleCore?.resolveHorizonDpr
           ? rippleCore.resolveHorizonDpr(rawDpr, 0.72)
-          : Math.min(rawDpr, 1) * 0.72;
-        const wi = Math.round(rw);
+          : M.min(rawDpr, 1) * 0.72;
+        const wi = M.round(rw);
         const need = bkRel || (wi > 0 && h > 0 && (!glowCanvas.width || !glowCanvas.height));
         if (!need && wi === state.width && h === state.height && dpr === state.dpr) return;
         let gw = isExact ? rw : wi;
         let gh = isExact ? rph * hRatio : h;
-        if (isCos && !isExact && Math.abs(dpr - Math.round(dpr)) > 0.01) {
+        if (isCos && !isExact && M.abs(dpr - M.round(dpr)) > 0.01) {
           const spEl = state.seatParent || seatParent;
           if (typeof spEl?.getBoundingClientRect === 'function') {
             const hr = spEl.getBoundingClientRect();
@@ -912,7 +913,7 @@
         const isOptPal = spectrum === 'silk' || spectrum === 'champagne';
         const isCosmic = String(spectrum || '').startsWith('cosmic-');
         const clickDur = isOptPal ? 2400 : isCosmic ? 1260 : 880;
-        const clickElapsed = state.clickAt > 0 ? Math.max(0, now - state.clickAt) : -1;
+        const clickElapsed = state.clickAt > 0 ? M.max(0, now - state.clickAt) : -1;
         const inClickRipple = allowLivingFlow && clickElapsed >= 0 && clickElapsed < clickDur;
         if (state.clickAt > 0 && clickElapsed >= clickDur) {
           state.clickAt = 0;
@@ -925,20 +926,20 @@
 
         let opt = computeConvAuraOptics(phase, state.phaseAt, now, dark, state.wasRunning, OPTICS_BUF);
         if (isOptPal) {
-          const dtOpt = state.optLastAt > 0 ? Math.min(0.05, Math.max(0.001, (now - state.optLastAt) / 1000)) : 0.016;
+          const dtOpt = state.optLastAt > 0 ? M.min(0.05, M.max(0.001, (now - state.optLastAt) / 1000)) : 0.016;
           state.optLastAt = now;
           const busyNow = phase === 'start' || phase === 'running';
           const spdTgt = busyNow ? 2.45 : 1.0;
-          state.optSpeed = (state.optSpeed || 1.0) + (spdTgt - (state.optSpeed || 1.0)) * Math.min(1, dtOpt * 3.2);
-          state.optPtrW = (state.optPtrW || 0) + ((state.optPtrOn ? 1 : 0) - (state.optPtrW || 0)) * Math.min(1, dtOpt * 6);
+          state.optSpeed = (state.optSpeed || 1.0) + (spdTgt - (state.optSpeed || 1.0)) * M.min(1, dtOpt * 3.2);
+          state.optPtrW = (state.optPtrW || 0) + ((state.optPtrOn ? 1 : 0) - (state.optPtrW || 0)) * M.min(1, dtOpt * 6);
           opt.strength = 1;
           opt.reach = 1;
           opt.surge = 0;
           opt.speed = state.optSpeed;
           opt.frameMs = 16;
         } else if (inLiftoffEbb) {
-          const p = Math.max(0, Math.min(1, liftElapsed / 520));
-          const ease = 1 - Math.pow(1 - p, 2.25);
+          const p = M.max(0, M.min(1, liftElapsed / 520));
+          const ease = 1 - M.pow(1 - p, 2.25);
           const endStr = dark ? 0.31 : 0.64;
           opt = fillOptics(
             OPTICS_BUF,
@@ -951,14 +952,14 @@
             16
           );
         } else if (inClickRipple) {
-          const p = Math.max(0, Math.min(1, clickElapsed / clickDur));
-          const s = Math.sin(p * Math.PI) * (1 - 0.22 * p);
+          const p = M.max(0, M.min(1, clickElapsed / clickDur));
+          const s = M.sin(p * M.PI) * (1 - 0.22 * p);
           if (!isCosmic) {
-            opt.strength = Math.min(1, opt.strength + (dark ? 0.34 : 0.30) * s);
-            opt.reach = Math.min(0.95, opt.reach + scaleConvReach(0.09 * s));
-            opt.prism = Math.min(1, Math.max(opt.prism, 0.78 * s));
+            opt.strength = M.min(1, opt.strength + (dark ? 0.34 : 0.30) * s);
+            opt.reach = M.min(0.95, opt.reach + scaleConvReach(0.09 * s));
+            opt.prism = M.min(1, M.max(opt.prism, 0.78 * s));
             opt.surge = Number((opt.surge + 0.56 * s).toFixed(4));
-            opt.speed = Number(Math.max(opt.speed, 0.95 + 1.45 * s).toFixed(4));
+            opt.speed = Number(M.max(opt.speed, 0.95 + 1.45 * s).toFixed(4));
           }
           opt.frameMs = 16;
         }
@@ -966,9 +967,9 @@
         if (isCosmic) {
           if (isCosmicScrimMode()) {
             opt.reach = 0.90;
-            opt.strength = Math.min(0.44, Math.max(0.24, opt.strength));
+            opt.strength = M.min(0.60, M.max(0.38, opt.strength));
           } else {
-            opt.reach = Math.min(0.68, opt.reach);
+            opt.reach = M.min(0.68, opt.reach);
           }
         }
 
@@ -983,20 +984,20 @@
         const schedFrameMs = isOptPal
           ? minGap
           : smoothPreSleep
-          ? Math.max(33, minGap)
+          ? M.max(33, minGap)
           : smoothActiveGpu
-          ? Math.max(isCosmic && !inClickRipple ? 33 : 16, minGap)
-          : (phase === 'idle' ? Math.max(160, opt.frameMs || 160) : opt.frameMs || 32);
-        const burstGap = Math.max(minGap, inLiftoffEbb ? 16 : 20);
+          ? M.max(isCosmic && !inClickRipple ? 33 : 16, minGap)
+          : (phase === 'idle' ? M.max(160, opt.frameMs || 160) : opt.frameMs || 32);
+        const burstGap = M.max(minGap, inLiftoffEbb ? 16 : 20);
         const effectiveMinGap = isOptPal
-          ? Math.max(0, minGap - 2)
+          ? M.max(0, minGap - 2)
           : smoothPreSleep
-          ? Math.max(31, schedFrameMs - 2)
+          ? M.max(31, schedFrameMs - 2)
           : smoothActiveGpu
-          ? Math.max(isCosmic && !inClickRipple ? 31 : 15, minGap)
+          ? M.max(isCosmic && !inClickRipple ? 31 : 15, minGap)
           : isBurstTransient
           ? burstGap
-          : Math.max(minGap, Math.max(0, schedFrameMs - 2));
+          : M.max(minGap, M.max(0, schedFrameMs - 2));
 
         const phaseElapsed = now - state.phaseAt;
         const settleDecisionHold = !isOptPal && allowLivingFlow && phase === 'awaiting-decision' && !inClickRipple && phaseElapsed >= CONV_AURA_DECISION_BREATH_MS;
@@ -1009,8 +1010,8 @@
         forceImmediateDraw = false;
 
         if (!bypassThrottle && allowLivingFlow && effectiveMinGap > 0 && lastGpuDrawAt > 0 && now - lastGpuDrawAt < effectiveMinGap) {
-          if (smoothActiveGpu || isOptPal) { wake(false); return; }
-          const rem = Math.max(4, Math.ceil(effectiveMinGap - (now - lastGpuDrawAt)));
+          if ((smoothActiveGpu && !(isCosmic && !inClickRipple)) || isOptPal) { wake(false); return; }
+          const rem = M.max(4, M.ceil(effectiveMinGap - (now - lastGpuDrawAt)));
           clearTimeout(state.timer);
           state.timer = setTimeout(() => wake(false), rem);
           return;
@@ -1043,7 +1044,7 @@
 
         if (settleDecisionHold) {
           const holdOpt = fillOptics(OPTICS_BUF, dark ? 0.22 : 0.42, scaleConvReach(0.18), 0.30, 0, 0, 'awaiting-decision', 0);
-          if (isCosmicScrimMode()) { holdOpt.reach = 0.90; holdOpt.strength = Math.min(0.44, Math.max(0.24, holdOpt.strength)); }
+          if (isCosmicScrimMode()) { holdOpt.reach = 0.90; holdOpt.strength = M.min(0.60, M.max(0.38, holdOpt.strength)); }
           state.lastOptics = holdOpt;
           state.decisionHolding = true;
           paint(holdOpt, true);
@@ -1053,7 +1054,7 @@
         if (settleLongComplete) {
           if (!checkWindowFocused()) {
             const jadeHoldOpt = fillOptics(OPTICS_BUF, dark ? 0.16 : 0.30, scaleConvReach(0.17), 0.24, 0, 0, 'long-task-complete', 0);
-            if (isCosmicScrimMode()) { jadeHoldOpt.reach = 0.90; jadeHoldOpt.strength = Math.min(0.44, Math.max(0.24, jadeHoldOpt.strength)); }
+            if (isCosmicScrimMode()) { jadeHoldOpt.reach = 0.90; jadeHoldOpt.strength = M.min(0.60, M.max(0.38, jadeHoldOpt.strength)); }
             state.lastOptics = jadeHoldOpt;
             state.unfocusedHold = true;
             paint(jadeHoldOpt, true);
@@ -1064,7 +1065,7 @@
           state.phaseAt = now - CONV_AURA_IDLE_SLEEP_MS;
           setAttrIfChanged(host, 'data-aura-phase', 'idle');
           const idleSnapOpt = computeConvAuraOptics('idle', state.phaseAt, now, dark, false, OPTICS_BUF);
-          if (isCosmicScrimMode()) { idleSnapOpt.reach = 0.90; idleSnapOpt.strength = Math.min(0.44, Math.max(0.24, idleSnapOpt.strength)); }
+          if (isCosmicScrimMode()) { idleSnapOpt.reach = 0.90; idleSnapOpt.strength = M.min(0.60, M.max(0.38, idleSnapOpt.strength)); }
           state.lastOptics = idleSnapOpt;
           paint(idleSnapOpt, true);
           return enterAuraSleep();
@@ -1086,19 +1087,19 @@
 
         let nextDelay = isBurstTransient ? burstGap : schedFrameMs;
         if (inLiftoffEbb) {
-          nextDelay = Math.min(nextDelay, Math.max(8, 520 - liftElapsed + 4));
+          nextDelay = M.min(nextDelay, M.max(8, 520 - liftElapsed + 4));
         } else if (phase === 'start') {
-          nextDelay = Math.min(nextDelay, Math.max(16, CONV_AURA_START_MS - phaseElapsed + 4));
+          nextDelay = M.min(nextDelay, M.max(16, CONV_AURA_START_MS - phaseElapsed + 4));
         } else if (phase === 'complete') {
-          nextDelay = Math.min(nextDelay, Math.max(16, CONV_AURA_COMPLETE_MS - phaseElapsed + 4));
+          nextDelay = M.min(nextDelay, M.max(16, CONV_AURA_COMPLETE_MS - phaseElapsed + 4));
         } else if (phase === 'awaiting-decision') {
-          nextDelay = Math.min(nextDelay, Math.max(16, CONV_AURA_DECISION_BREATH_MS - phaseElapsed + 4));
+          nextDelay = M.min(nextDelay, M.max(16, CONV_AURA_DECISION_BREATH_MS - phaseElapsed + 4));
         } else if (phase === 'error-halted') {
-          nextDelay = Math.min(nextDelay, Math.max(16, CONV_AURA_ERROR_MS - phaseElapsed + 4));
+          nextDelay = M.min(nextDelay, M.max(16, CONV_AURA_ERROR_MS - phaseElapsed + 4));
         } else if (phase === 'long-task-complete') {
-          nextDelay = Math.min(nextDelay, Math.max(16, CONV_AURA_LONG_COMPLETE_MS - phaseElapsed + 4));
+          nextDelay = M.min(nextDelay, M.max(16, CONV_AURA_LONG_COMPLETE_MS - phaseElapsed + 4));
         } else if (phase === 'idle') {
-          nextDelay = Math.min(nextDelay, Math.max(20, CONV_AURA_IDLE_SLEEP_MS - phaseElapsed + 4));
+          nextDelay = M.min(nextDelay, M.max(20, CONV_AURA_IDLE_SLEEP_MS - phaseElapsed + 4));
         }
         clearTimeout(state.timer);
         if (smoothActiveGpu) { wake(false); return; }
@@ -1138,7 +1139,7 @@
           const sp = state.seatParent || seatParent;
           const spMode = resolveSpectrum();
           const hRat = (host.hasAttribute('data-ag-cosmic-full') || host.hasAttribute('data-ag-cosmic-scrim') || isCosmicMode()) ? 1 : (spMode === 'silk' || spMode === 'champagne') ? 0.5 : CONV_AURA_HEIGHT_RATIO;
-          const pH = sp?.clientHeight || Math.round(state.height / hRat);
+          const pH = sp?.clientHeight || M.round(state.height / hRat);
           applySize(state.width, pH);
         }
         if (state.decisionHolding || state.unfocusedHold || state.sleepReason === 'settled') { forceImmediateDraw = true; drawNow(readNowMs()); }
@@ -1245,8 +1246,8 @@
     }
 
     function mapHostX(rawVal, isClientPx) {
-      if (!Number.isFinite(rawVal)) return { nx: 0.5, inside: false };
-      if (!isClientPx) return { nx: Math.max(0.06, Math.min(0.94, rawVal)), inside: true };
+      if (!fin(rawVal)) return { nx: 0.5, inside: false };
+      if (!isClientPx) return { nx: M.max(0.06, M.min(0.94, rawVal)), inside: true };
       const now = readNowMs();
       if (!convAura?._rect || convAura._rect.width < 1 || now - (convAura._rectAt || 0) > 500) {
         const el = convAura?.host || convAura?.seatParent;
@@ -1258,10 +1259,10 @@
       const r = convAura?._rect;
       if (r && r.width > 1) {
         const rel = (rawVal - r.left) / r.width;
-        return { nx: Math.max(0.06, Math.min(0.94, rel)), inside: rel >= 0 && rel <= 1 };
+        return { nx: M.max(0.06, M.min(0.94, rel)), inside: rel >= 0 && rel <= 1 };
       }
       const vw = (typeof window !== 'undefined' && window.innerWidth) || 1280;
-      return { nx: Math.max(0.06, Math.min(0.94, rawVal / Math.max(1, vw))), inside: true };
+      return { nx: M.max(0.06, M.min(0.94, rawVal / M.max(1, vw))), inside: true };
     }
 
     function triggerClickRipple(now = readNowMs(), clickX = 0.5, isClientPx = false, clickY = NaN) {
@@ -1275,17 +1276,17 @@
         const r = convAura._rect;
         if (isCos && isClientPx && (!mapped.inside || (r && r.height > 1 && (clickY < r.top - 8 || clickY > r.bottom + 8)))) return;
         let ny = 0.24;
-        if (Number.isFinite(clickY)) {
+        if (fin(clickY)) {
           if (isClientPx && r && r.height > 1) {
             ny = isCos
-              ? Math.max(0.02, Math.min(0.98, 1 - (clickY - r.top) / r.height))
-              : (clickY < r.top ? 0.24 : Math.max(0.06, Math.min(0.94, 1 - (clickY - r.top) / r.height)));
+              ? M.max(0.02, M.min(0.98, 1 - (clickY - r.top) / r.height))
+              : (clickY < r.top ? 0.24 : M.max(0.06, M.min(0.94, 1 - (clickY - r.top) / r.height)));
           } else if (!isClientPx) {
-            ny = Math.max(0.02, Math.min(0.98, clickY));
+            ny = M.max(0.02, M.min(0.98, clickY));
           }
         }
         convAura.clickAt = now;
-        convAura.clickX = isCos && isClientPx && r && r.width > 1 ? Math.max(0.02, Math.min(0.98, (clickX - r.left) / r.width)) : mapped.nx;
+        convAura.clickX = isCos && isClientPx && r && r.width > 1 ? M.max(0.02, M.min(0.98, (clickX - r.left) / r.width)) : mapped.nx;
         convAura.clickY = ny;
         convAura.sleepReason = '';
         if (!isOpt || convAura.sleeping) convAura.wake(!isOpt);

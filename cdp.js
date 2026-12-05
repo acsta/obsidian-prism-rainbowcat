@@ -5,6 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFile, execFileSync, spawn } = require('child_process');
+const COSMIC_REG = require('./cosmic-registry.js');
 
 const STYLE_ID = 'ag-prism-css';
 const LEGACY_STYLE_ID = 'ag-claude-style-css';
@@ -125,7 +126,7 @@ const VALIDATORS = {
   updateChannel: ['stable', 'beta'],
   rainbowStyle: ['aurora', 'pixel'],
   rainbowPixelSize: ['4', '6', '8'],
-  cosmicStyle: ['nova', 'violet', 'cobalt', 'dawn', 'honey', 'verdant'],
+  cosmicStyle: [...COSMIC_REG.STYLES],
   cosmicPixelSize: ['4', '6', '8'],
   cosmicBgMode: ['horizon', 'scrim'],
   catCount: ['1', '2', '4'],
@@ -236,7 +237,7 @@ function reconcileConfigAliases(raw) {
     out.rainbowPixelSize = pxStr === '4' || pxStr === '6' || pxStr === '8' ? pxStr : '6';
   }
   if (has('cosmicStyle')) {
-    out.cosmicStyle = /^(violet|cobalt|dawn|honey|verdant)$/.test(String(out.cosmicStyle || '')) ? out.cosmicStyle : 'nova';
+    out.cosmicStyle = COSMIC_REG.normStyle(out.cosmicStyle);
   }
   if (has('cosmicPixelSize')) {
     const cpx = String(out.cosmicPixelSize);
@@ -3303,7 +3304,7 @@ function mangleSafeLocals(tokens) {
       continue;
     }
     if (JS_KEYWORDS.has(name)) {
-      if (name !== 'in' && name !== 'of' && name !== 'typeof' && name !== 'void' && name !== 'new' && name !== 'await' && name !== 'extends') {
+      if (name !== 'in' && name !== 'of' && name !== 'typeof' && name !== 'void' && name !== 'new' && name !== 'await' && name !== 'extends' && name !== 'true' && name !== 'false' && name !== 'null' && name !== 'this' && name !== 'super' && name !== 'async' && name !== 'function' && name !== 'instanceof' && name !== 'delete' && name !== 'yield') {
         declDepths.delete(bStack.length);
         pendingBraceKind = '';
       }
@@ -3405,6 +3406,44 @@ function mangleSafeLocals(tokens) {
       (next.val === '=' || next.val === ';' || next.val === ',' || next.val === 'of' || next.val === 'in' || next.val === ')')
     ) {
       recordDecl(name, blockDepth);
+    } else if (
+      topBracket === '[' &&
+      hasOuterDeclContext() &&
+      prev &&
+      (prev.val === '[' || prev.val === ',') &&
+      next &&
+      (next.val === ',' || next.val === ']' || next.val === '=')
+    ) {
+      let bd = 1;
+      let k = i + 1;
+      while (k < sig.length && bd > 0) {
+        if (sig[k].val === '[') bd++;
+        else if (sig[k].val === ']') bd--;
+        k++;
+      }
+      const afterArr = k < sig.length ? sig[k] : null;
+      if (bd === 0 && afterArr && (afterArr.val === '=' || afterArr.val === 'of' || afterArr.val === 'in')) {
+        recordDecl(name, blockDepth);
+      }
+    } else if (
+      topBracket === '{_obj' &&
+      hasOuterDeclContext() &&
+      prev &&
+      prev.val === ':' &&
+      next &&
+      (next.val === ',' || next.val === '}' || next.val === '=')
+    ) {
+      let bd = 1;
+      let k = i + 1;
+      while (k < sig.length && bd > 0) {
+        if (sig[k].val === '{') bd++;
+        else if (sig[k].val === '}') bd--;
+        k++;
+      }
+      const afterObj = k < sig.length ? sig[k] : null;
+      if (bd === 0 && afterObj && (afterObj.val === '=' || afterObj.val === 'of' || afterObj.val === 'in')) {
+        recordDecl(name, blockDepth);
+      }
     }
     if (prev && prev.val === 'function' && next && next.val === '(') {
       recordDecl(name, blockDepth);
@@ -3966,6 +4005,28 @@ function mangleSafeLocals(tokens) {
             afterKw.val === '[')
         ) {
           activeDeclByDepth.set(curDepth, tk.val);
+        }
+      }
+
+      if (tk.type === 'id' && tk.val === 'catch' && nextSigTok[i]?.val === '(') {
+        const iOpen = nextSigIdx[i];
+        const iId = nextSigIdx[iOpen];
+        const iClose = iId >= 0 ? nextSigIdx[iId] : -1;
+        const iLBrace = iClose >= 0 ? nextSigIdx[iClose] : -1;
+        const iRBrace = iLBrace >= 0 ? nextSigIdx[iLBrace] : -1;
+        if (
+          iId >= 0 &&
+          tokens[iId].type === 'id' &&
+          iClose >= 0 &&
+          tokens[iClose].val === ')' &&
+          iLBrace >= 0 &&
+          tokens[iLBrace].val === '{' &&
+          iRBrace >= 0 &&
+          tokens[iRBrace].val === '}'
+        ) {
+          dropIdx.add(iOpen);
+          dropIdx.add(iId);
+          dropIdx.add(iClose);
         }
       }
 
@@ -4954,6 +5015,7 @@ function minifySingleSource(src) {
 }
 
 const RUNTIME_PARTS = [
+  'cosmic-registry.js',
   'i18n-locales.js',
   'i18n-core.js',
   'usage-core.js',
@@ -5782,7 +5844,7 @@ function buildConfigRefreshExpression(customConfig, extraMeta = null) {
     codeHash,
     __fromFile: true,
   };
-  return `(()=>{const cfg=${JSON.stringify(bootCfg)},W=window,G=globalThis,D=document,R=D.documentElement,A=W.__agPrism||W.__agClaudeStyle;if(A&&A.version===${JSON.stringify(PLUGIN_VERSION)}&&A.codeHash===${JSON.stringify(codeHash)}&&typeof A.refreshConfig==='function'){if(A.refreshConfig(cfg)===false)return{refreshed:true,skippedStale:true,version:A.version};const c=A.getState?.()?.cfg||cfg;for(const k of['__agPrismTelemetry','__agPrismEffortSlider','__agPrismThought','__agPrismInlineDiff'])try{W[k]?.sync?.(c);}catch{}try{c?.omniModule==='off'?W.__agPrismOmni?.destroy?.():W.__agPrismOmni?.sync?.(c,W.__agPrismOmniServerMeta||null);}catch{}if(c?.sidebarStudio!=='on'){try{W.__agPrismSidebar?.sync?.(c,W.__agPrismSidebarMeta||null);}catch{}try{W.__agPrismSidebar?.destroy?.();}catch{}try{delete W.__agPrismSidebar;}catch{}try{R&&['data-ag-prism-mode','data-ag-prism-chat-kind','data-ag-prism-chat-telemetry','data-ag-cs-space','data-ag-cs-space-palette','data-ag-cs-space-accent'].forEach((a)=>R.removeAttribute(a));}catch{}}else try{W.__agPrismSidebar?.sync?.(c,W.__agPrismSidebarMeta||null);}catch{}try{const m=c?.hostLocalization,l=c?.language,n=String((typeof navigator!=='undefined'&&navigator.language)||'').trim();if(m==='off'||(m!=='on'&&((l&&l!=='zh-CN'&&l!=='auto')||(l==='auto'&&n&&!/^zh(?:$|-(?:cn|hans|sg)(?:-|$))/i.test(n)))))W.__agPrismHostI18n?.destroy?.();}catch{}if(c?.mascot!=='cat'&&c?.mascot!=='cosmic'&&c?.palette!=='cosmic'){try{(W.__agCatSanctuaryBridge||G.__agCatSanctuaryBridge)?.dispose?.();}catch{}try{D.querySelectorAll?.('#ag-prism-cosmic-css')?.forEach?.((e)=>e.remove());}catch{}try{delete W.__agCatSanctuaryFactory;}catch{}try{delete G.__agCatSanctuaryFactory;}catch{}}const sc=c?.chatScene==='sky'||c?.chatScene==='stationery'?c.chatScene:'off';if(sc==='off'){try{(W.__agChatSceneController||G.__agChatSceneController)?.dispose?.();}catch{}try{D.getElementById?.('ag-prism-chat-scene-root')?.remove?.();}catch{}try{D.getElementById?.('ag-prism-chat-scene-css')?.remove?.();}catch{}try{delete W.__agChatSceneController;}catch{}try{delete G.__agChatSceneController;}catch{}}if(R){c?.thoughtTranslate&&c.thoughtTranslate!=='off'?R.setAttribute('data-ag-prism-thought-view',c.thoughtView==='bilingual'?'bilingual':'immersive'):R.removeAttribute('data-ag-prism-thought-view');R.setAttribute('data-ag-prism-sidebar-studio',c?.sidebarStudio==='on'?'on':'off');if(c?.accentTone==='rainbow'||c?.palette==='rainbow'){R.setAttribute('data-ag-rainbow-style',c.rainbowStyle==='pixel'?'pixel':'aurora');const p=String(c.rainbowPixelSize||'6');R.setAttribute('data-ag-rainbow-px',p==='4'||p==='6'||p==='8'?p:'6');}else{R.removeAttribute('data-ag-rainbow-style');R.removeAttribute('data-ag-rainbow-px');}if(c?.palette==='cosmic'){const cs=/^(violet|cobalt|dawn|honey|verdant)$/.test(String(c.cosmicStyle||''))?c.cosmicStyle:'nova';const cp=String(c.cosmicPixelSize||'4');R.setAttribute('data-ag-cosmic-style',cs);R.setAttribute('data-ag-cosmic-px',cp==='4'||cp==='6'||cp==='8'?cp:'4');R.setAttribute('data-ag-cosmic-bg',c.cosmicBgMode==='scrim'?'scrim':'horizon');}else{R.removeAttribute('data-ag-cosmic-style');R.removeAttribute('data-ag-cosmic-px');R.removeAttribute('data-ag-cosmic-bg');}if(c?.mascot)R.setAttribute('data-ag-cs-mascot',String(c.mascot));if(sc!=='off'){R.setAttribute('data-ag-chat-scene',sc);try{(W.__agChatSceneController||G.__agChatSceneController)?.sync?.(c);}catch{}}else R.removeAttribute('data-ag-chat-scene');}return{refreshed:true,version:A.version};}return{refreshed:false};})()`;
+  return `(()=>{const cfg=${JSON.stringify(bootCfg)},W=window,G=globalThis,D=document,R=D.documentElement,A=W.__agPrism||W.__agClaudeStyle;if(A&&A.version===${JSON.stringify(PLUGIN_VERSION)}&&A.codeHash===${JSON.stringify(codeHash)}&&typeof A.refreshConfig==='function'){if(A.refreshConfig(cfg)===false)return{refreshed:true,skippedStale:true,version:A.version};const c=A.getState?.()?.cfg||cfg;for(const k of['__agPrismTelemetry','__agPrismEffortSlider','__agPrismThought','__agPrismInlineDiff'])try{W[k]?.sync?.(c);}catch{}try{c?.omniModule==='off'?W.__agPrismOmni?.destroy?.():W.__agPrismOmni?.sync?.(c,W.__agPrismOmniServerMeta||null);}catch{}if(c?.sidebarStudio!=='on'){try{W.__agPrismSidebar?.sync?.(c,W.__agPrismSidebarMeta||null);}catch{}try{W.__agPrismSidebar?.destroy?.();}catch{}try{delete W.__agPrismSidebar;}catch{}try{R&&['data-ag-prism-mode','data-ag-prism-chat-kind','data-ag-prism-chat-telemetry','data-ag-cs-space','data-ag-cs-space-palette','data-ag-cs-space-accent'].forEach((a)=>R.removeAttribute(a));}catch{}}else try{W.__agPrismSidebar?.sync?.(c,W.__agPrismSidebarMeta||null);}catch{}try{const m=c?.hostLocalization,l=c?.language,n=String((typeof navigator!=='undefined'&&navigator.language)||'').trim();if(m==='off'||(m!=='on'&&((l&&l!=='zh-CN'&&l!=='auto')||(l==='auto'&&n&&!/^zh(?:$|-(?:cn|hans|sg)(?:-|$))/i.test(n)))))W.__agPrismHostI18n?.destroy?.();}catch{}if(c?.mascot!=='cat'&&c?.mascot!=='cosmic'&&c?.palette!=='cosmic'){try{(W.__agCatSanctuaryBridge||G.__agCatSanctuaryBridge)?.dispose?.();}catch{}try{D.querySelectorAll?.('#ag-prism-cosmic-css')?.forEach?.((e)=>e.remove());}catch{}try{delete W.__agCatSanctuaryFactory;}catch{}try{delete G.__agCatSanctuaryFactory;}catch{}}const sc=c?.chatScene==='sky'||c?.chatScene==='stationery'?c.chatScene:'off';if(sc==='off'){try{(W.__agChatSceneController||G.__agChatSceneController)?.dispose?.();}catch{}try{D.getElementById?.('ag-prism-chat-scene-root')?.remove?.();}catch{}try{D.getElementById?.('ag-prism-chat-scene-css')?.remove?.();}catch{}try{delete W.__agChatSceneController;}catch{}try{delete G.__agChatSceneController;}catch{}}if(R){c?.thoughtTranslate&&c.thoughtTranslate!=='off'?R.setAttribute('data-ag-prism-thought-view',c.thoughtView==='bilingual'?'bilingual':'immersive'):R.removeAttribute('data-ag-prism-thought-view');R.setAttribute('data-ag-prism-sidebar-studio',c?.sidebarStudio==='on'?'on':'off');if(c?.accentTone==='rainbow'||c?.palette==='rainbow'){R.setAttribute('data-ag-rainbow-style',c.rainbowStyle==='pixel'?'pixel':'aurora');const p=String(c.rainbowPixelSize||'6');R.setAttribute('data-ag-rainbow-px',p==='4'||p==='6'||p==='8'?p:'6');}else{R.removeAttribute('data-ag-rainbow-style');R.removeAttribute('data-ag-rainbow-px');}if(c?.palette==='cosmic'){const cs=G.__agCosmicReg?G.__agCosmicReg.normStyle(c.cosmicStyle):(${JSON.stringify(COSMIC_REG.STYLES)}.includes(String(c.cosmicStyle||''))?c.cosmicStyle:'nova');const cp=String(c.cosmicPixelSize||'4');R.setAttribute('data-ag-cosmic-style',cs);R.setAttribute('data-ag-cosmic-px',cp==='4'||cp==='6'||cp==='8'?cp:'4');R.setAttribute('data-ag-cosmic-bg',c.cosmicBgMode==='scrim'?'scrim':'horizon');}else{R.removeAttribute('data-ag-cosmic-style');R.removeAttribute('data-ag-cosmic-px');R.removeAttribute('data-ag-cosmic-bg');}if(c?.mascot)R.setAttribute('data-ag-cs-mascot',String(c.mascot));if(sc!=='off'){R.setAttribute('data-ag-chat-scene',sc);try{(W.__agChatSceneController||G.__agChatSceneController)?.sync?.(c);}catch{}}else R.removeAttribute('data-ag-chat-scene');}return{refreshed:true,version:A.version};}return{refreshed:false};})()`;
 }
 
 let _injectWrapperTemplate = null;
@@ -9479,6 +9541,7 @@ const REMOVE_EXPRESSION = `(() => {
   delete globalThis.__agCsEffortCore;
   delete globalThis.__agCsPerfAssets;
   delete globalThis.__agCsI18nCore;
+  delete globalThis.__agCosmicReg;
   delete globalThis.__agCsLocales;
   const root = document.documentElement;
   if (root) {

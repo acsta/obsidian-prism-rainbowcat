@@ -83,6 +83,7 @@
     }
   };
 
+  const COS_REG = GT.__agCosmicReg || (typeof require === 'function' ? require('./cosmic-registry.js') : null);
   const BOOL_ALIAS_PAIRS = [['homeRipple', 'ripple'], ['composerRestyle', 'composer'], ['sidebarRestyle', 'sidebar']];
   const pickOf = (v, s, d) => (s.split('|').includes(v) ? v : d);
 
@@ -110,7 +111,7 @@
     out.accentTone = pickOf(out.accentTone, 'follow|cobalt|iris|amber|mono|rainbow', 'follow');
     out.rainbowStyle = out.rainbowStyle === 'pixel' ? 'pixel' : 'aurora';
     out.rainbowPixelSize = pickOf(String(out.rainbowPixelSize ?? '6'), '4|6|8', '6');
-    out.cosmicStyle = pickOf(out.cosmicStyle, 'nova|violet|cobalt|dawn|honey|verdant', 'nova');
+    out.cosmicStyle = COS_REG ? COS_REG.normStyle(out.cosmicStyle) : 'nova';
     out.cosmicPixelSize = pickOf(String(out.cosmicPixelSize ?? '4'), '4|6|8', '4');
     out.cosmicBgMode = out.cosmicBgMode === 'scrim' ? 'scrim' : 'horizon';
     out.catCount = pickOf(String(out.catCount ?? '4'), '1|2|4', '4');
@@ -355,11 +356,11 @@
   const isDarkTheme = () => {
     const pal = getEffectivePalette();
     if (pal === 'champagne') return true;
-    if (pal === 'cosmic') return !/^(dawn|honey|verdant)$/.test(getCosmicStyle());
+    if (pal === 'cosmic') return COS_REG ? COS_REG.isDark(getCosmicStyle()) : true;
     if (pal === 'silk') return false;
     for (const l of [D.body?.[K_CL], de()?.[K_CL]]) {
-      if (l?.contains('theme-light') || l?.contains('light-theme') || l?.contains('light')) return false;
-      if (l?.contains('theme-dark') || l?.contains('dark') || l?.contains('dark-theme')) return true;
+      if (['theme-light', 'light-theme', 'light'].some((c) => l?.contains(c))) return false;
+      if (['theme-dark', 'dark', 'dark-theme'].some((c) => l?.contains(c))) return true;
     }
     return true;
   };
@@ -376,7 +377,7 @@
   const getAccentTone = () => pickOf(cfg.accentTone, 'cobalt|iris|amber|mono|rainbow', 'follow');
   const getRainbowStyle = () => (cfg.rainbowStyle === 'pixel' ? 'pixel' : 'aurora');
   const getRainbowPixelSize = () => pickOf(String(cfg.rainbowPixelSize ?? '6'), '4|6|8', '6');
-  const getCosmicStyle = () => pickOf(cfg.cosmicStyle, 'nova|violet|cobalt|dawn|honey|verdant', 'nova');
+  const getCosmicStyle = () => (COS_REG ? COS_REG.normStyle(cfg.cosmicStyle) : 'nova');
   const getCosmicPixelSize = () => pickOf(String(cfg.cosmicPixelSize ?? '4'), '4|6|8', '4');
   const getCosmicBgMode = () => (cfg.cosmicBgMode === 'scrim' ? 'scrim' : 'horizon');
   const getCatCount = () => pickOf(String(cfg.catCount ?? '4'), '1|2|4', '4');
@@ -2070,6 +2071,10 @@
       prismRimCtl.markDirty();
       dirtyFlags.a = true;
       scheduleSync();
+      if (cfg.smoothCaret !== false) {
+        smoothCaretCtl.bumpMetricsEpoch();
+        smoothCaretCtl.queue(false, false, true);
+      }
     }
   };
   const scheduleResizingEnd = () => {
@@ -2342,7 +2347,7 @@
     const sidebarSnap = flags.f || flags.s || flags.r ? streamChoreoCtl.measureSidebarSelectionSnapshot() : null;
     const visibleChangedHeaders = !isAsyncConvEntry && (flags.f || flags.cf || flags.r) ? streamChoreoCtl.measureVisibleChangedHeaders() : [];
     const lensOverlays = (flags.f || flags.o) && isMotionStandardOrUltra() ? streamChoreoCtl.measureNewLensOverlays() : [];
-    const caretList = !isAsyncConvEntry && (flags.f || flags.c) && cfg.smoothCaret !== false ? smoothCaretCtl.measureSnapshot(false, false) : null;
+    const caretList = !isAsyncConvEntry && (flags.f || flags.c) && cfg.smoothCaret !== false ? smoothCaretCtl.measureSnapshot(false, Boolean(flags.c), Boolean(flags.c)) : null;
     const modelPanelNow = isFullSync || flags.c || flags.o ? qs(D, MODEL_PANEL_SEL) : null;
     const modelOverlayChanged = !!(flags.o) && (!!modelPanelNow || hadModelPanelOpen);
     const cPlan = isFullSync || flags.c || modelOverlayChanged ? measureCrabClearanceAll() : null;
@@ -2883,6 +2888,8 @@
   const triggerOpticalWaveClick = (ev) => {
     const pal = getEffectivePalette();
     if ((pal !== 'silk' && pal !== 'champagne' && pal !== 'cosmic') || !isMotionStandardOrUltra()) return;
+    const t = ev?.target;
+    if (t && (GT.__agSkipClk ? GT.__agSkipClk(t) : t.nodeType === 3 || cl(t, 'button,a,input,[role="dialog"],.surface-composer-card'))) return;
     if (Number.isFinite(ev?.clientX)) convAuraCtl.triggerClickRipple?.(undefined, ev.clientX, true, ev.clientY);
   };
 
@@ -2950,9 +2957,10 @@
           }
         }
       }
-      const isTyping = type === 'input' || type === 'keyup' || type === 'compositionupdate' || type === 'compositionend';
+      const isCompEnd = type === 'compositionend';
+      const isTyping = type === 'input' || type === 'keyup' || type === 'compositionupdate' || isCompEnd;
       const immediate = type === 'focusin' || type === 'mouseup' || type === 'transitionend';
-      smoothCaretCtl.queue(isTyping, immediate, type === 'focusin', type === 'scroll');
+      smoothCaretCtl.queue(isTyping, immediate, type === 'focusin' || isCompEnd, type === 'scroll', isCompEnd);
       if (type === 'input' && cl(ev?.target, '[data-testid="agent-input-box"]')) {
         try {
           msRig?.onUserType?.((cl(ev.target, '[contenteditable="true"]') || ev.target)?.[K_TC] || '');
@@ -2964,7 +2972,7 @@
   const onDocTransitionEnd = (ev) => {
     try {
       if (cfg.smoothCaret !== false && cl(ev?.target, '[data-testid="agent-input-box"]')) {
-        smoothCaretCtl.queue(false, true, false);
+        smoothCaretCtl.queue(false, false, true);
       }
     } catch {}
   };

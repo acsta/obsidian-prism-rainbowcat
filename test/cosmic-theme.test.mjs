@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -10,6 +11,7 @@ const ROOT = path.resolve(__dirname, '..');
 const require = createRequire(import.meta.url);
 
 const cdp = require(path.join(ROOT, 'cdp.js'));
+const cosmicReg = require(path.join(ROOT, 'cosmic-registry.js'));
 const settingsPanel = require(path.join(ROOT, 'settings-panel.js'));
 const i18nLocales = require(path.join(ROOT, 'i18n-locales.js'));
 const rippleCore = require(path.join(ROOT, 'ripple-core.js'));
@@ -70,10 +72,10 @@ function makeMockCanvas(w = 320, h = 180) {
   return el;
 }
 
-test('1. Independent Cosmic theme schema supports 6 dark/light styles (nova/violet/cobalt/dawn/honey/verdant), excludes sakura, and pairs cosmic mascot', () => {
+test('1. Independent Cosmic theme schema supports 12 dark/light styles, excludes invalid keys, and pairs cosmic mascot', () => {
   const { PRISM_SETTINGS_SCHEMA, validateImportedConfigJson } = settingsPanel;
   assert.ok(PRISM_SETTINGS_SCHEMA.palette.allowed.includes('cosmic'));
-  assert.deepEqual(PRISM_SETTINGS_SCHEMA.cosmicStyle.allowed, ['nova', 'violet', 'cobalt', 'dawn', 'honey', 'verdant']);
+  assert.deepEqual(PRISM_SETTINGS_SCHEMA.cosmicStyle.allowed, ['nova', 'violet', 'cobalt', 'emerald', 'crimson', 'eclipse', 'dawn', 'honey', 'verdant', 'sakura', 'glacier', 'wisteria']);
   assert.equal(PRISM_SETTINGS_SCHEMA.cosmicStyle.default, 'nova');
   assert.deepEqual(PRISM_SETTINGS_SCHEMA.cosmicPixelSize.allowed, ['4', '6', '8']);
   assert.equal(PRISM_SETTINGS_SCHEMA.cosmicPixelSize.default, '4');
@@ -83,10 +85,10 @@ test('1. Independent Cosmic theme schema supports 6 dark/light styles (nova/viol
   assert.equal(PRISM_SETTINGS_SCHEMA.mascotSize.default, 'md');
   assert.ok(PRISM_SETTINGS_SCHEMA.mascot.allowed.includes('cosmic'));
 
-  for (const st of ['nova', 'violet', 'cobalt', 'dawn', 'honey', 'verdant']) {
+  for (const st of ['nova', 'violet', 'cobalt', 'emerald', 'crimson', 'eclipse', 'dawn', 'honey', 'verdant', 'sakura', 'glacier', 'wisteria']) {
     assert.equal(validateImportedConfigJson({ cosmicStyle: st }).settings.cosmicStyle, st);
   }
-  assert.equal(validateImportedConfigJson({ cosmicStyle: 'sakura' }).ok, false);
+  assert.equal(validateImportedConfigJson({ cosmicStyle: 'unknown-style' }).ok, false);
 
   assert.equal(cdp.shouldEnableCatSanctuary({ mascot: 'cosmic' }), true);
   assert.equal(cdp.shouldEnableCatSanctuary({ palette: 'cosmic', mascot: 'off' }), true);
@@ -102,7 +104,9 @@ test('1. Independent Cosmic theme schema supports 6 dark/light styles (nova/viol
   const keys = [
     'optCosmic', 'setCosmicStyleTitle', 'setCosmicStyleDesc',
     'optCosmicNova', 'optCosmicViolet', 'optCosmicCobalt',
+    'optCosmicEmerald', 'optCosmicCrimson', 'optCosmicEclipse',
     'optCosmicDawn', 'optCosmicHoney', 'optCosmicVerdant',
+    'optCosmicSakura', 'optCosmicGlacier', 'optCosmicWisteria',
     'setCosmicPixelSizeTitle', 'setCosmicPixelSizeDesc',
     'setCosmicBgModeTitle', 'setCosmicBgModeDesc',
     'optCosmicBgHorizon', 'optCosmicBgScrim',
@@ -126,15 +130,21 @@ test('2. Channel 1 compiled bundle stays below 690 KiB / 704,000 B and Channel 8
   assert.ok(ch8.includes('createCosmicSanctuary'));
 });
 
-test('3. ripple-core renders all 6 dark/light cosmic Bayer pixel-nebula styles + subtle harmonic awaiting-decision shift on 2D fallback', () => {
+test('3. ripple-core renders all 12 dark/light cosmic Bayer pixel-nebula styles + subtle harmonic awaiting-decision shift on 2D fallback', () => {
   assert.equal(rippleCore.resolveHorizonSpectrumCode('cosmic-nova'), 9);
   assert.equal(rippleCore.resolveHorizonSpectrumCode('cosmic-violet'), 10);
   assert.equal(rippleCore.resolveHorizonSpectrumCode('cosmic-cobalt'), 11);
   assert.equal(rippleCore.resolveHorizonSpectrumCode('cosmic-dawn'), 12);
   assert.equal(rippleCore.resolveHorizonSpectrumCode('cosmic-honey'), 13);
   assert.equal(rippleCore.resolveHorizonSpectrumCode('cosmic-verdant'), 14);
+  assert.equal(rippleCore.resolveHorizonSpectrumCode('cosmic-emerald'), 15);
+  assert.equal(rippleCore.resolveHorizonSpectrumCode('cosmic-crimson'), 16);
+  assert.equal(rippleCore.resolveHorizonSpectrumCode('cosmic-eclipse'), 17);
+  assert.equal(rippleCore.resolveHorizonSpectrumCode('cosmic-sakura'), 18);
+  assert.equal(rippleCore.resolveHorizonSpectrumCode('cosmic-glacier'), 19);
+  assert.equal(rippleCore.resolveHorizonSpectrumCode('cosmic-wisteria'), 20);
 
-  for (const style of ['cosmic-nova', 'cosmic-violet', 'cosmic-cobalt', 'cosmic-dawn', 'cosmic-honey', 'cosmic-verdant']) {
+  for (const style of ['cosmic-nova', 'cosmic-violet', 'cosmic-cobalt', 'cosmic-emerald', 'cosmic-crimson', 'cosmic-eclipse', 'cosmic-dawn', 'cosmic-honey', 'cosmic-verdant', 'cosmic-sakura', 'cosmic-glacier', 'cosmic-wisteria']) {
     const cv = makeMockCanvas(200, 120);
     const glow = rippleCore.mountBrandHorizonGlow(cv, { width: 200, height: 120, dpr: 1, force2D: true, spectrum: style });
     assert.equal(glow.mode, '2d');
@@ -154,7 +164,12 @@ test('3. ripple-core renders all 6 dark/light cosmic Bayer pixel-nebula styles +
 
 test('4. Channel 8 Cosmic Sanctuary mounts 4 companions + 4 distinct sci-fi toys, supports sm/md/lg mascotSize scaling, fixes Nova Cat directional flip & walk cycle, and reclaims VRAM', () => {
   assert.deepEqual(catSanctuary.COSMIC_ORDER, ['voidClawd', 'novaCat', 'lumiPrism', 'astralJelly']);
-  assert.deepEqual(catSanctuary.COSMIC_SIG_MAP, { nova: 'novaCat', violet: 'lumiPrism', cobalt: 'astralJelly', dawn: 'novaCat', honey: 'lumiPrism', verdant: 'astralJelly' });
+  assert.deepEqual(catSanctuary.COSMIC_SIG_MAP, {
+    nova: 'novaCat', violet: 'lumiPrism', cobalt: 'astralJelly',
+    emerald: 'astralJelly', crimson: 'novaCat', eclipse: 'lumiPrism',
+    dawn: 'novaCat', honey: 'lumiPrism', verdant: 'astralJelly',
+    sakura: 'novaCat', glacier: 'astralJelly', wisteria: 'lumiPrism',
+  });
   assert.deepEqual(catSanctuary.COSMIC_PROPS.map((p) => p.id), ['portal', 'ufo', 'turntable', 'telescope']);
   // Verify every Cosmic toy is completely distinct from Classic Cat Sanctuary props
   const classicIds = new Set(catSanctuary.SHELF_PROPS.map((p) => p.id));
@@ -271,6 +286,18 @@ test('4. Channel 8 Cosmic Sanctuary mounts 4 companions + 4 distinct sci-fi toys
   assert.deepEqual(visIds(), ['lumiPrism']);
   inst.updateConfig({ cosmicStyle: 'verdant' });
   assert.deepEqual(visIds(), ['astralJelly']);
+  inst.updateConfig({ cosmicStyle: 'emerald' });
+  assert.deepEqual(visIds(), ['astralJelly']);
+  inst.updateConfig({ cosmicStyle: 'crimson' });
+  assert.deepEqual(visIds(), ['novaCat']);
+  inst.updateConfig({ cosmicStyle: 'eclipse' });
+  assert.deepEqual(visIds(), ['lumiPrism']);
+  inst.updateConfig({ cosmicStyle: 'sakura' });
+  assert.deepEqual(visIds(), ['novaCat']);
+  inst.updateConfig({ cosmicStyle: 'glacier' });
+  assert.deepEqual(visIds(), ['astralJelly']);
+  inst.updateConfig({ cosmicStyle: 'wisteria' });
+  assert.deepEqual(visIds(), ['lumiPrism']);
   inst.updateConfig({ catCount: '2', cosmicStyle: 'nova' });
   assert.deepEqual(visIds(), ['voidClawd', 'novaCat']);
   inst.updateConfig({ catCount: '4' });
@@ -330,11 +357,16 @@ test('4. Channel 8 Cosmic Sanctuary mounts 4 companions + 4 distinct sci-fi toys
   assert.ok(mountedCss.textContent.includes('data-ag-cosmic-style="dawn"'));
   assert.ok(mountedCss.textContent.includes('data-ag-cosmic-style="honey"'));
   assert.ok(mountedCss.textContent.includes('data-ag-cosmic-style="verdant"'));
+  for (const st of ['emerald', 'crimson', 'eclipse', 'sakura', 'glacier', 'wisteria']) {
+    assert.ok(mountedCss.textContent.includes(`data-ag-cosmic-style="${st}"`), `COSMIC_THEME_CSS must define ${st}`);
+  }
   assert.ok(mountedCss.textContent.includes('--ag-cos-r-card:12px'));
   assert.ok(mountedCss.textContent.includes('--ag-cos-r-card:22px'));
+  assert.ok(mountedCss.textContent.includes('--ag-cos-r-card:18px'));
+  assert.ok(mountedCss.textContent.includes('--ag-cos-r-card:14px'));
   assert.ok(mountedCss.textContent.includes('--ag-cos-r-card:16px'));
   assert.ok(mountedCss.textContent.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));
-  assert.equal(mountedCss.textContent.includes('sakura'), false);
+  assert.equal(mountedCss.textContent.includes('unknown-style'), false);
   cssPal = 'obsidian';
   catSanctuary.syncCosmicThemeStyle(cssDoc);
   assert.equal(mountedCss, null);
@@ -603,6 +635,47 @@ test('8. Cosmic 6-style optimization sweep: light-mode FX/shadow/menu/Diff/glyph
   assert.ok(diffCount(pxDawn, pxHoney) > 200, '2D fallback cosmic-dawn and cosmic-honey must render distinct fields');
   assert.ok(diffCount(pxDawn, pxVerdant) > 200, '2D fallback cosmic-dawn and cosmic-verdant must render distinct fields');
   assert.ok(diffCount(pxHoney, pxVerdant) > 200, '2D fallback cosmic-honey and cosmic-verdant must render distinct fields');
+  const pxEmerald = renderStyleHome('cosmic-emerald');
+  const pxCrimson = renderStyleHome('cosmic-crimson');
+  const pxEclipse = renderStyleHome('cosmic-eclipse');
+  const pxSakura = renderStyleHome('cosmic-sakura');
+  const pxGlacier = renderStyleHome('cosmic-glacier');
+  const pxWisteria = renderStyleHome('cosmic-wisteria');
+  assert.ok(diffCount(pxEmerald, pxCrimson) > 200, '2D fallback cosmic-emerald and cosmic-crimson must render distinct fields');
+  assert.ok(diffCount(pxCrimson, pxEclipse) > 200, '2D fallback cosmic-crimson and cosmic-eclipse must render distinct fields');
+  assert.ok(diffCount(pxSakura, pxGlacier) > 200, '2D fallback cosmic-sakura and cosmic-glacier must render distinct fields');
+  assert.ok(diffCount(pxGlacier, pxWisteria) > 200, '2D fallback cosmic-glacier and cosmic-wisteria must render distinct fields');
+
+  // 1b) Scrim-mode (reach=0.90, strength=0.38) 2D parity: all 6 new styles produce distinct, lively perimeter coverage
+  const renderStyleScrim = (style) => {
+    const cv = makeMockCanvas(160, 120);
+    const glow = rippleCore.mountBrandHorizonGlow(cv, { width: 160, height: 120, dpr: 1, force2D: true, spectrum: style });
+    glow.draw(1500, !/^(dawn|honey|verdant|sakura|glacier|wisteria)$/.test(style), 0.38, { reach: 0.90, spectrum: style, cosmicPixelSize: 4 });
+    const data = new Uint8ClampedArray(cv._ctx2d._lastImg.data);
+    glow.dispose();
+    return data;
+  };
+  const perimLit = (data) => {
+    let n = 0;
+    for (let py = 0; py < 120; py++) {
+      for (let px = 0; px < 160; px++) {
+        if ((px < 40 || px >= 120 || py < 30 || py >= 90) && data[(py * 160 + px) * 4 + 3] > 0) n++;
+      }
+    }
+    return n;
+  };
+  const scEmerald = renderStyleScrim('cosmic-emerald');
+  const scCrimson = renderStyleScrim('cosmic-crimson');
+  const scEclipse = renderStyleScrim('cosmic-eclipse');
+  const scSakura = renderStyleScrim('cosmic-sakura');
+  const scGlacier = renderStyleScrim('cosmic-glacier');
+  const scWisteria = renderStyleScrim('cosmic-wisteria');
+  for (const [nm, buf] of [['emerald', scEmerald], ['crimson', scCrimson], ['eclipse', scEclipse], ['sakura', scSakura], ['glacier', scGlacier], ['wisteria', scWisteria]]) {
+    assert.ok(perimLit(buf) > 400, `Scrim-mode ${nm} must render lively perimeter pixels (got ${perimLit(buf)})`);
+  }
+  assert.ok(diffCount(scEmerald, scCrimson) > 200, 'Scrim-mode emerald and crimson must render distinct fields');
+  assert.ok(diffCount(scSakura, scGlacier) > 200, 'Scrim-mode sakura and glacier must render distinct fields');
+  assert.ok(diffCount(scGlacier, scWisteria) > 200, 'Scrim-mode glacier and wisteria must render distinct fields');
   // Verify honey circular-dot pixel carving leaves corners of 3x3 blocks (bC=4, dS=3) transparent while center is lit
   let honeyCarvedBlocks = 0;
   for (let py = 0; py < 120; py += 4) {
@@ -623,7 +696,11 @@ test('8. Cosmic 6-style optimization sweep: light-mode FX/shadow/menu/Diff/glyph
   const vcSrc = fs.readFileSync(path.join(ROOT, 'vial-core.js'), 'utf8');
   assert.ok(vcSrc.includes('if (u_accent > 11.5)'), 'vial-core WebGL2 shader must define dedicated honey spectrum (12.0)');
   assert.ok(vcSrc.includes('if (u_accent > 10.5)'), 'vial-core WebGL2 shader must define dedicated verdant spectrum (11.0)');
-  assert.ok(vcSrc.includes("honey: [[0, '#B47B04']") && vcSrc.includes("verdant: [[0, '#065F46']"), 'vial-core 2D fallback must define all 6 Cosmic liquid ramps');
+  assert.ok(vcSrc.includes("honey: [[0, '#B47B04']") && vcSrc.includes("verdant: [[0, '#065F46']"), 'vial-core 2D fallback must define Cosmic liquid ramps');
+  for (const st of ['emerald', 'crimson', 'eclipse', 'sakura', 'glacier', 'wisteria']) {
+    assert.ok(vcSrc.includes(`${st}: '`), `vial-core must define ${st} spectrum in COS_VIAL_HEX`);
+  }
+  assert.ok(vcSrc.includes('if (u_accent > 12.5)') && vcSrc.includes('uniform vec3 u_cos[4]'), 'vial-core WebGL2 shader must define u_cos[4] & sakura/glacier/wisteria light spectra');
 
   // 4) COSMIC_THEME_CSS P0/P1/P3 checks + CSS hygiene
   const cosCss = catSanctuary.COSMIC_THEME_CSS;
@@ -638,13 +715,18 @@ test('8. Cosmic 6-style optimization sweep: light-mode FX/shadow/menu/Diff/glyph
   assert.ok(cosCss.includes('.ag-cs-glyph-core') && cosCss.includes('.ag-cs-glyph-sat.is-a') && cosCss.includes('.ag-cs-glyph-sat.is-b'), 'Cosmic CSS must style all model glyph parts');
   assert.ok(cosCss.includes('--_ab:#0F766E!important'), 'Verdant light theme must use high-contrast teal Diff accent');
   assert.ok(cosCss.includes('--_s8:') && cosCss.includes('--bg-selection:'), 'Cosmic CSS must theme scrollbars and text selection');
-  for (const st of ['violet', 'cobalt', 'dawn', 'honey', 'verdant']) {
+  assert.ok(cosCss.includes('[data-ag-cosmic-bg="scrim"] .surface-composer-card') && cosCss.includes('radial-gradient(68% 58% at 50% 34%'), 'Cosmic CSS must include multi-layer scrim veil and floating scrim relief rules');
+  assert.ok(cosCss.includes('.ag-cs-conv-aura-host[data-ag-cosmic-scrim="1"] .ag-cs-conv-glow{-webkit-mask-image:'), 'Sakura/glacier/wisteria scrim mode must carve an optical reading lane via canvas mask');
+  assert.ok(cosCss.includes('.ag-cs-conv-aura-host:not([data-ag-cosmic-scrim="1"]) .ag-cs-conv-glow{-webkit-mask-image:'), 'Sakura/glacier/wisteria horizon mode must feather upper wave crest behind prose');
+  assert.ok(cosCss.includes('radial-gradient(60% 62% at 50% 42%'), 'Sakura/glacier/wisteria scrim veil must cushion the central reading lane while preserving vivid perimeter effects');
+  for (const st of ['violet', 'cobalt', 'emerald', 'crimson', 'eclipse', 'dawn', 'honey', 'verdant', 'sakura', 'glacier', 'wisteria']) {
     assert.ok(cosCss.includes(`[data-ag-cosmic-style="${st}"] .ag-pal-sw[data-pal="cosmic"]`), `Cosmic palette swatch must sync dynamically for ${st}`);
   }
 
   // 5) Channel 8 light-mode mascot FX contrast & light-friendly scrim i18n label
   const csSrc = fs.readFileSync(path.join(ROOT, 'vendor', 'cat-sanctuary', 'cat-sanctuary-client.js'), 'utf8');
   assert.ok(csSrc.includes('const isCosmicLightStyle = (v) =>'), 'Cosmic Sanctuary must detect light styles for FX contrast');
+  assert.ok(csSrc.includes('G.__agCosmicCssMo?.disconnect?.()'), 'Channel 8 hot-reload must disconnect stale cosmic MutationObserver');
   assert.ok(csSrc.includes("fxCtx.fillStyle = isLightCos ? ppal.d : 'rgba(245,208,169,0.32)'"), 'Stardust treats must draw crisp dark outline in light mode');
   assert.equal(i18nLocales.getUiStrings('zh-CN').optCosmicBgScrim, '轻星云柔幕');
   assert.equal(i18nLocales.getUiStrings('en').optCosmicBgScrim, 'Nebula Veil');
@@ -656,20 +738,26 @@ test('9. Pulse Shadow DOM popups (#quota-card/#context-card/#cache-card/#speed-c
   const cosLine = ifSrc.slice(ifSrc.indexOf(':host-context(html[data-ag-cs-palette="cosmic"])'));
   assert.equal(cosLine.includes('--_qa:linear-gradient(135deg,rgba(32,20,58,.96),rgba(17,12,38,.96))!'), false, 'inline-fallback.js cosmic fallback must not use !important to crush Channel 8 light styles');
 
-  // 2) buildCosmicPulseShadowCss covers all 6 styles with high specificity and zero dark-Nova leak on light styles
-  for (const st of ['nova', 'violet', 'cobalt', 'dawn', 'honey', 'verdant']) {
+  // 2) buildCosmicPulseShadowCss covers all 12 styles with high specificity and zero dark-Nova leak on light styles
+  for (const st of ['nova', 'violet', 'cobalt', 'emerald', 'crimson', 'eclipse', 'dawn', 'honey', 'verdant', 'sakura', 'glacier', 'wisteria']) {
     const css = catSanctuary.buildCosmicPulseShadowCss(st, false);
     assert.ok(css.includes(':host-context(html[data-ag-cs-style][data-ag-cs-palette="cosmic"])'), `${st} Pulse CSS must out-specify inline-fallback`);
     for (const sel of ['.q-row.q-active', '.q-head-model', '.q-bar>i', '.q-tag', '.ctx-mcard', '.ctx-model-dl dd', '.act-btn', '.context-ring::after']) {
       assert.ok(css.includes(sel), `${st} Pulse CSS must explicitly style ${sel}`);
     }
-    if (st === 'dawn' || st === 'honey' || st === 'verdant') {
+    if (st === 'dawn' || st === 'honey' || st === 'verdant' || st === 'sakura' || st === 'glacier' || st === 'wisteria') {
       assert.ok(css.includes('color-scheme:light!important'), `${st} Pulse CSS must declare light color-scheme`);
       assert.equal(css.includes('rgba(32,20,58'), false, `${st} light Pulse CSS must never leak dark Nova active pool surface`);
-      assert.equal(css.includes('#F472B6'), false, `${st} light Pulse CSS must never leak Nova pink bar`);
+      if (st !== 'sakura') assert.equal(css.includes('#F472B6'), false, `${st} light Pulse CSS must never leak Nova pink bar`);
       assert.equal(css.includes('#ECE6FA'), false, `${st} light Pulse CSS must never leak pale lavender dark foreground`);
     }
   }
+  assert.ok(catSanctuary.buildCosmicPulseShadowCss('emerald', false).includes('#34D399'), 'Emerald Pulse CSS must use emerald accent');
+  assert.ok(catSanctuary.buildCosmicPulseShadowCss('crimson', false).includes('#FB7185'), 'Crimson Pulse CSS must use crimson accent');
+  assert.ok(catSanctuary.buildCosmicPulseShadowCss('eclipse', false).includes('#F0BE62'), 'Eclipse Pulse CSS must use eclipse accent');
+  assert.ok(catSanctuary.buildCosmicPulseShadowCss('sakura', false).includes('#BE185D'), 'Sakura Pulse CSS must use sakura accent');
+  assert.ok(catSanctuary.buildCosmicPulseShadowCss('glacier', false).includes('#0369A1'), 'Glacier Pulse CSS must use glacier accent');
+  assert.ok(catSanctuary.buildCosmicPulseShadowCss('wisteria', false).includes('#6D28D9'), 'Wisteria Pulse CSS must use wisteria accent');
   const honeyCss = catSanctuary.buildCosmicPulseShadowCss('honey', false);
   assert.ok(honeyCss.includes('border-radius:18px!important') && honeyCss.includes('border-radius:999px!important'), 'Honey Pulse popups must carry bubbly 18px card + pill action button');
   assert.ok(honeyCss.includes('.q-tag{background:linear-gradient(110deg,#FDE047,#F59E0B)!important;color:#231C0C!important;}'), 'Honey active quota tag must use dark cocoa ink for contrast');
@@ -726,4 +814,178 @@ test('9. Pulse Shadow DOM popups (#quota-card/#context-card/#cache-card/#speed-c
   assert.ok(cosCss.includes('.ces-set{background:var(--ag-cs-popover-bg)!important'), 'COSMIC_THEME_CSS must fully theme .ces-set effort popover');
   assert.ok(cosCss.includes('[data-testid="model-selector-panel"] [data-testid="orchestrator-effort-bar"]'), 'COSMIC_THEME_CSS must override light-mode blue effort bar inside model selector');
   assert.ok(cosCss.includes('.ag-cs-nav-outline-popover,.ag-cs-ctx-menu,.ag-cs-diff-ctx-menu,.ag-cs-ctx-toast'), 'COSMIC_THEME_CSS must theme custom outline/context-menu/toast popups');
+});
+
+test('10. cosmic-registry single source of truth & cdp.minifyJs safe declarator/destructuring/empty-catch compaction', () => {
+  assert.equal(cdp.RUNTIME_PARTS[0], 'cosmic-registry.js', 'cosmic-registry.js must load first in RUNTIME_PARTS');
+  assert.ok(cdp.SYNC_ROOT_FILES.includes('cosmic-registry.js'), 'cosmic-registry.js must sync in SYNC_ROOT_FILES');
+  assert.equal(cosmicReg.STYLES.length, 12);
+  assert.equal(cosmicReg.DARK_STYLES.length, 6);
+  assert.equal(cosmicReg.LIGHT_STYLES.length, 6);
+  assert.equal(cosmicReg.SHADER_ORDER.length, 12);
+  assert.deepEqual(cdp.VALIDATORS.cosmicStyle, [...cosmicReg.STYLES]);
+  assert.deepEqual(settingsPanel.PRISM_SETTINGS_SCHEMA.cosmicStyle.allowed, [...cosmicReg.STYLES]);
+  assert.deepEqual(catSanctuary.COSMIC_SIG_MAP, cosmicReg.SIG_MAP);
+  assert.equal(cosmicReg.normStyle('wisteria'), 'wisteria');
+  assert.equal(cosmicReg.normStyle('bogus'), 'nova');
+  assert.equal(cosmicReg.isLight('sakura'), true);
+  assert.equal(cosmicReg.isDark('emerald'), true);
+  assert.equal(cosmicReg.toSpectrum('glacier'), 'cosmic-glacier');
+  assert.equal(cosmicReg.resolveCrystalMode('eclipse'), 'amber');
+
+  // Verify minifyJs mangles multi-declarators after null/false/true, array & object destructuring, and strips empty catch(err){}
+  const sample = `(() => {
+    let firstFlag = null, trailingTimer = 0, [leftVal, rightVal] = [10, 32];
+    const { renamedKey: mappedVal } = { renamedKey: 7 };
+    try { throw new Error('ignore'); } catch (unusedErr) {}
+    return firstFlag === null ? leftVal + rightVal + mappedVal + trailingTimer : -1;
+  })()`;
+  const min = cdp.minifyJs(sample);
+  assert.equal(min.includes('trailingTimer'), false, 'Comma declarator after null must be mangled');
+  assert.equal(min.includes('leftVal'), false, 'Array destructuring binding must be mangled');
+  assert.equal(min.includes('mappedVal'), false, 'Renamed object destructuring binding must be mangled');
+  assert.equal(min.includes('unusedErr'), false, 'Empty catch parameter must be stripped');
+  assert.ok(min.includes('catch{}'), 'Empty catch block must compact to catch{}');
+  assert.equal(vm.runInNewContext(min, {}), 49, 'Minified JS must preserve exact runtime result');
+});
+
+test('11. Perf: WebGL2 2-pass Cell-Grid FBO reduces fragment work 64x, caches uCosPal, cleans FBO on release/dispose, and Channel 8 isolates GPU layers', () => {
+  const prevForce = globalThis.__agRippleForce2D;
+  delete globalThis.__agRippleForce2D;
+  try {
+    const fboObj = { id: 'fbo-1' };
+    let texSeq = 0;
+    const ops = [];
+    let palUploads = 0;
+    let delFboCalls = 0;
+    let delTexCalls = 0;
+    let curStretch = null;
+    let curViewport = null;
+    let curFbo = null;
+    const gl = {
+      VERTEX_SHADER: 35633,
+      FRAGMENT_SHADER: 35632,
+      COMPILE_STATUS: 35713,
+      LINK_STATUS: 35714,
+      TRIANGLES: 4,
+      TEXTURE_2D: 3553,
+      TEXTURE0: 33984,
+      TEXTURE_MIN_FILTER: 10241,
+      TEXTURE_MAG_FILTER: 10240,
+      TEXTURE_WRAP_S: 10242,
+      TEXTURE_WRAP_T: 10243,
+      NEAREST: 9728,
+      CLAMP_TO_EDGE: 33071,
+      RGBA: 6408,
+      UNSIGNED_BYTE: 5121,
+      FRAMEBUFFER: 36160,
+      COLOR_ATTACHMENT0: 36064,
+      COLOR_BUFFER_BIT: 16384,
+      createShader: () => ({}),
+      shaderSource() {},
+      compileShader() {},
+      getShaderParameter: () => true,
+      createProgram: () => ({}),
+      attachShader() {},
+      linkProgram() {},
+      getProgramParameter: () => true,
+      deleteShader() {},
+      deleteProgram() {},
+      getUniformLocation: (_p, name) => ({ name }),
+      useProgram() {},
+      viewport(x, y, w, h) { curViewport = [x, y, w, h]; },
+      clearColor() {},
+      clear() {},
+      uniform2f() {},
+      uniform1i() {},
+      uniform1f(loc, v) { if (loc?.name === 'uStretch') curStretch = v; },
+      uniform3fv(loc) { if (loc?.name === 'uCosPal') palUploads++; },
+      createFramebuffer: () => fboObj,
+      bindFramebuffer(_t, fb) { curFbo = fb; },
+      deleteFramebuffer(fb) { if (fb) delFboCalls++; },
+      createTexture: () => ({ id: ++texSeq }),
+      bindTexture() {},
+      activeTexture() {},
+      texParameteri() {},
+      texImage2D() {},
+      framebufferTexture2D() {},
+      deleteTexture(tx) { if (tx) delTexCalls++; },
+      drawArrays() { ops.push({ fbo: curFbo, viewport: curViewport, stretch: curStretch }); },
+    };
+    const canvas = {
+      width: 0,
+      height: 0,
+      getContext: (t) => (t === 'webgl2' ? gl : null),
+      addEventListener() {},
+      removeEventListener() {},
+    };
+    const glow = rippleCore.mountBrandHorizonGlow(canvas);
+    assert.equal(glow.mode, 'webgl2');
+    glow.resize(960, 540, 2); // 1920x1080 physical, dpr=2, cosmicPixelSize=4 -> pd=8 -> cw=240, ch=135
+    assert.equal(canvas.width, 1920);
+    assert.equal(canvas.height, 1080);
+
+    glow.draw(1000, false, 0.9, { reach: 0.96, spectrum: 'cosmic-sakura', cosmicPixelSize: 4 });
+    assert.equal(ops.length, 2, 'Cosmic WebGL2 draw with FBO must execute 2 passes (cell pass + screen composite)');
+    assert.equal(ops[0].fbo, fboObj, 'Pass 1 must bind offscreen cell-grid FBO');
+    assert.deepEqual(ops[0].viewport, [0, 0, 240, 135], 'Pass 1 must evaluate heavy nebula shader only at 1/(8*8) = 64x fewer pixels');
+    assert.equal(ops[0].stretch, 2, 'Pass 1 must signal shader via uStretch=2');
+    assert.equal(ops[1].fbo, null, 'Pass 2 must target default framebuffer');
+    assert.deepEqual(ops[1].viewport, [0, 0, 1920, 1080], 'Pass 2 must composite onto full physical viewport');
+    assert.equal(ops[1].stretch, -1, 'Pass 2 must sample uCellTex via uStretch=-1');
+    assert.equal(palUploads, 1, 'First draw uploads uCosPal once');
+
+    glow.draw(1033, false, 0.9, { reach: 0.96, spectrum: 'cosmic-sakura', cosmicPixelSize: 4 });
+    assert.equal(palUploads, 1, 'Subsequent draw with unchanged Cosmic style must skip redundant uCosPal uniform3fv upload');
+
+    glow.releaseBackingStore();
+    assert.equal(delFboCalls, 1, 'releaseBackingStore must delete offscreen FBO');
+    assert.equal(delTexCalls, 2, 'releaseBackingStore must delete cell & dummy textures');
+
+    glow.draw(1066, false, 0.9, { reach: 0.96, spectrum: 'cosmic-glacier', cosmicPixelSize: 4 });
+    assert.equal(palUploads, 2, 'Switching Cosmic style uploads new uCosPal');
+    glow.dispose();
+    assert.equal(delFboCalls, 2, 'dispose must clean up recreated offscreen FBO');
+    assert.equal(delTexCalls, 4, 'dispose must clean up recreated textures');
+  } finally {
+    if (prevForce !== undefined) globalThis.__agRippleForce2D = prevForce;
+  }
+
+  const cosCss = catSanctuary.COSMIC_THEME_CSS;
+  assert.ok(cosCss.includes('contain:strict!important;transform:translateZ(0)!important;'), 'Channel 8 must isolate and promote WebGL2 cosmic canvas hosts');
+  const csSrc = fs.readFileSync(path.join(ROOT, 'vendor', 'cat-sanctuary', 'cat-sanctuary-client.js'), 'utf8');
+  assert.ok(csSrc.includes('COSMIC_PULSE_CSS_CACHE'), 'Channel 8 must memoize Cosmic Pulse Shadow DOM CSS');
+});
+
+test('12. Layout & UX guard: wide Markdown tables are unclipped and click FX skips text/buttons/dialogs', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+  assert.equal(
+    css.includes('div.flex.items-start:not(:last-child){content-visibility:auto'),
+    false,
+    'style.css must not apply content-visibility:auto / contain:paint to turn wrappers so wide Markdown tables are not clipped on left/right'
+  );
+
+  const fn = catSanctuary.isClickFxBlockedTarget;
+  assert.equal(typeof fn, 'function', 'cat-sanctuary-client must export isClickFxBlockedTarget');
+  assert.equal(fn(null), false);
+  assert.equal(fn(undefined), false);
+  assert.equal(fn({ nodeType: 3, nodeValue: 'hello' }), true, 'Text node must block click FX');
+
+  const mkEl = (matched) => ({
+    nodeType: 1,
+    childNodes: [],
+    closest: (sel) => (matched.some((tok) => sel.includes(tok)) ? {} : null),
+  });
+  assert.equal(fn(mkEl(['button'])), true, 'Buttons must block click FX');
+  assert.equal(fn(mkEl(['[role="dialog"]'])), true, 'Dialogs must block click FX');
+  assert.equal(fn(mkEl(['.surface-composer-card'])), true, 'Composer card must block click FX');
+  assert.equal(fn(mkEl(['[data-testid="planner-response-text"]'])), true, 'Prose container must block click FX');
+  assert.equal(fn(mkEl(['td'])), true, 'Markdown table cells must block click FX');
+  assert.equal(fn({ nodeType: 1, childNodes: [{ nodeType: 3, nodeValue: 'inline label' }], closest: () => null }), true, 'Direct non-whitespace text child must block click FX');
+  assert.equal(fn({ nodeType: 1, childNodes: [{ nodeType: 3, nodeValue: '   ' }], closest: () => null }), false, 'Empty background container must allow click FX');
+
+  const uiSrc = fs.readFileSync(path.join(ROOT, 'ui-runtime.js'), 'utf8');
+  const homeSrc = fs.readFileSync(path.join(ROOT, 'home-ripple-host.js'), 'utf8');
+  assert.ok(uiSrc.includes('__agSkipClk'), 'ui-runtime click ripple must check __agSkipClk');
+  assert.ok(homeSrc.includes('__agSkipClk'), 'home-ripple-host onPress must check __agSkipClk');
 });

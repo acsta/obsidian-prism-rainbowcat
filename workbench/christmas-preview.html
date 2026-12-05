@@ -1,0 +1,3784 @@
+<!doctype html>
+<html lang="zh-CN" data-xmas-theme="xmas-pine" data-polarity="dark" data-motion="full">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obsidian Prism 圣诞冬日主题交互预览</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  />
+  <style>
+    :root {
+      --font-display: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+
+      /* Strictly 3 body font-size steps below hero */
+      --t-heading: 1.5rem;
+      --t-body: 0.9375rem;
+      --t-sm: 0.8125rem;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Active Theme Tokens (defaults to xmas-pine) */
+      --bg: #050C0A;
+      --sidebar: #081512;
+      --card: #0D1F1A;
+      --popover: #112721;
+      --surface-tint: rgba(255, 255, 255, 0.036);
+      --bubble: rgba(16, 52, 42, 0.94);
+      --code-bg: #071612;
+      --code-bd: rgba(47, 182, 130, 0.24);
+      --code-fg: #BCEAD5;
+
+      --fg: #F2F7F4;
+      --fg-2: #A6BEB5;
+      --fg-muted: #84A398;
+
+      --accent-1: #2FB682;
+      --accent-2: #E5BE67;
+      --accent-3: #8CE6D8;
+      --accent-4: #D9465A;
+      --on-accent: #04140E;
+
+      --edge: rgba(47, 182, 130, 0.22);
+      --edge-hi: rgba(229, 190, 103, 0.56);
+      --divider: rgba(166, 190, 181, 0.14);
+
+      --send-grad: linear-gradient(135deg, #21966A, #2FB682 54%, #E5BE67);
+      --caustic: radial-gradient(64% 38% at 50% -6%, rgba(47, 182, 130, 0.22), transparent 72%),
+                 radial-gradient(56% 36% at 88% 106%, rgba(229, 190, 103, 0.16), transparent 74%);
+      --rim-grad: conic-gradient(#0E4A36, #2FB682 110deg, #8CE6D8 210deg, #E5BE67 300deg, #0E4A36);
+      --shadow-surface: 0 26px 64px -22px rgba(0, 0, 0, 0.78);
+      --header-bg: rgba(5, 12, 10, 0.84);
+      --r-card: 16px;
+      --r-pop: 14px;
+      --r-ctrl: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--fg);
+    }
+
+    html[data-polarity="dark"] {
+      color-scheme: dark;
+    }
+
+    html[data-polarity="light"] {
+      color-scheme: light;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: var(--t-body);
+      line-height: 1.62;
+      background-color: var(--bg);
+      color: var(--fg);
+      overflow-x: hidden;
+      transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: var(--t-body);
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    h1, h2, h3, p, ul, pre {
+      margin: 0;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Full-bleed Fixed Winter Canopy Canvas */
+    .page-winter-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Sticky Single-Line Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background-color: transparent;
+      border-bottom: 1px solid transparent;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+    }
+
+    .topbar.is-scrolled {
+      background-color: var(--header-bg);
+      border-bottom-color: var(--divider);
+      backdrop-filter: blur(14px);
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+      white-space: nowrap;
+    }
+
+    .nav-links a {
+      padding: 4px 2px;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .nav-links a:hover {
+      color: var(--fg);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Connected Segmented Controls */
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 11px;
+      background-color: var(--surface-tint);
+      border: 1px solid var(--edge);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--fg-2);
+      font-size: var(--t-sm);
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      color: var(--fg);
+    }
+
+    .seg-btn.is-active {
+      background-color: var(--accent-1);
+      color: var(--on-accent);
+      font-weight: 600;
+    }
+
+    .select-ctrl {
+      background-color: var(--surface-tint);
+      border: 1px solid var(--edge);
+      color: var(--fg);
+      font-size: var(--t-sm);
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      height: 34px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .select-ctrl:hover,
+    .select-ctrl:focus-visible {
+      border-color: var(--edge-hi);
+      outline: none;
+    }
+
+    .select-ctrl option {
+      background-color: var(--card);
+      color: var(--fg);
+    }
+
+    /* Main Container */
+    .main-wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 80px;
+    }
+
+    /* Section 1: Opening Editorial + Live IDE Stage */
+    .ide-stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .stage-intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+    }
+
+    .stage-intro h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.125rem, 3.6vw, 3.25rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: var(--fg);
+    }
+
+    .stage-intro p {
+      font-size: var(--t-body);
+      color: var(--fg-2);
+      max-width: 56ch;
+    }
+
+    /* Live IDE Shell */
+    .ide-shell {
+      position: relative;
+      border-radius: 20px;
+      border: 1px solid var(--edge);
+      background-color: var(--bg);
+      box-shadow: var(--shadow-surface);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+      grid-template-rows: minmax(520px, auto) 114px;
+      transition: border-color 200ms var(--ease-out), background-color 200ms var(--ease-out);
+    }
+
+    .ide-fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* IDE Sidebar */
+    .ide-sidebar {
+      position: relative;
+      z-index: 2;
+      grid-column: 1;
+      grid-row: 1;
+      background-color: var(--sidebar);
+      border-right: 1px solid var(--divider);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 14px;
+      gap: 14px;
+    }
+
+    .sb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px;
+    }
+
+    .sb-title {
+      font-size: var(--t-body);
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .sb-new-btn {
+      appearance: none;
+      border: 1px solid var(--edge);
+      background-color: var(--surface-tint);
+      color: var(--fg);
+      font-size: var(--t-sm);
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .sb-new-btn:hover {
+      border-color: var(--edge-hi);
+      background-color: var(--card);
+    }
+
+    .sb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .sb-row {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .sb-row:hover {
+      background-color: var(--surface-tint);
+    }
+
+    .sb-row[aria-current="true"] {
+      background-color: var(--card);
+      border-color: var(--edge);
+    }
+
+    .sb-row-title {
+      font-size: var(--t-sm);
+      font-weight: 500;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sb-row-meta {
+      font-size: var(--t-sm);
+      color: var(--fg-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Embedded Sidebar Swatch Tiles (Mirrors Obsidian Prism Settings) */
+    .sb-swatch-block {
+      padding-top: 12px;
+      border-top: 1px solid var(--divider);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sb-swatch-label {
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+      padding: 0 2px;
+    }
+
+    .sb-swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .sb-swatch-tile {
+      appearance: none;
+      border: 1px solid var(--divider);
+      border-radius: 9px;
+      height: 32px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+    }
+
+    .sb-swatch-tile:hover {
+      transform: translateY(-1px);
+    }
+
+    .sb-swatch-tile.is-active {
+      border-color: var(--fg);
+      box-shadow: 0 0 0 2px var(--accent-1);
+    }
+
+    .sb-foot {
+      padding-top: 10px;
+      border-top: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+      gap: 8px;
+    }
+
+    /* IDE Main Panel */
+    .ide-main {
+      position: relative;
+      z-index: 2;
+      grid-column: 2;
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .ide-main-bar {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background-color: var(--surface-tint);
+    }
+
+    .conv-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .conv-heading h2 {
+      font-size: var(--t-body);
+      font-weight: 600;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .conv-sub {
+      font-size: var(--t-sm);
+      color: var(--fg-muted);
+      white-space: nowrap;
+    }
+
+    .ide-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pulse-trigger {
+      appearance: none;
+      border: 1px solid var(--edge);
+      background-color: var(--card);
+      color: var(--fg);
+      font-size: var(--t-sm);
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .pulse-trigger:hover,
+    .pulse-trigger[aria-expanded="true"] {
+      border-color: var(--edge-hi);
+      background-color: var(--popover);
+    }
+
+    /* Pulse Popover (Simulated Shadow DOM Panel) */
+    .pulse-popover {
+      position: absolute;
+      top: 62px;
+      right: 20px;
+      width: 332px;
+      z-index: 25;
+      border-radius: var(--r-pop);
+      border: 1px solid var(--edge-hi);
+      background-color: var(--popover);
+      box-shadow: var(--shadow-surface);
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pulse-popover.is-open {
+      display: flex;
+    }
+
+    .pulse-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .vial-canvas-sm {
+      width: 54px;
+      height: 76px;
+      flex-shrink: 0;
+    }
+
+    .pulse-metrics {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .pulse-metrics-title {
+      font-size: var(--t-body);
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .pulse-metrics-sub {
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+    }
+
+    .effort-box {
+      padding-top: 12px;
+      border-top: 1px solid var(--divider);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .effort-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+    }
+
+    .effort-val {
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    .effort-track {
+      height: 7px;
+      border-radius: 99px;
+      background-color: var(--surface-tint);
+      border: 1px solid var(--divider);
+      overflow: hidden;
+    }
+
+    .effort-fill {
+      height: 100%;
+      width: 75%;
+      border-radius: 99px;
+      background-color: var(--accent-1);
+      transition: width 180ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+
+    .effort-stops {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .effort-stop {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--fg-muted);
+      font-size: var(--t-sm);
+      padding: 4px 2px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .effort-stop:hover {
+      color: var(--fg);
+    }
+
+    .effort-stop.is-on {
+      background-color: var(--surface-tint);
+      border-color: var(--edge-hi);
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    /* Chat Stream */
+    .chat-scroll {
+      flex: 1;
+      padding: 20px 24px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-height: 360px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--edge-hi) transparent;
+    }
+
+    .msg-user-wrap {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Contract: ZERO backdrop-filter on user message bubbles */
+    .msg-user-bubble {
+      max-width: 76%;
+      padding: 11px 16px;
+      border-radius: 16px 16px 4px 16px;
+      background-color: var(--bubble);
+      border: 1px solid var(--edge);
+      color: var(--fg);
+      font-size: var(--t-body);
+    }
+
+    .msg-assistant {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 65ch;
+    }
+
+    .thought-toggle {
+      appearance: none;
+      align-self: flex-start;
+      border: 0;
+      border-bottom: 1px solid var(--divider);
+      background: transparent;
+      color: var(--fg-2);
+      font-size: var(--t-sm);
+      padding: 4px 2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .thought-toggle:hover {
+      color: var(--fg);
+      border-bottom-color: var(--edge-hi);
+    }
+
+    .thought-body {
+      padding: 10px 14px;
+      border-left: 2px solid var(--accent-2);
+      background-color: var(--surface-tint);
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+      border-radius: 0 10px 10px 0;
+    }
+
+    .msg-prose {
+      color: var(--fg);
+      font-size: var(--t-body);
+    }
+
+    .stream-caret {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background-color: var(--accent-1);
+      vertical-align: text-bottom;
+      margin-left: 3px;
+      opacity: 0;
+    }
+
+    .ide-shell[data-ide-state="streaming"] .stream-caret {
+      opacity: 1;
+      animation: caretPulse 900ms steps(2, start) infinite;
+    }
+
+    @keyframes caretPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.15; }
+    }
+
+    /* Code preview block */
+    .code-block {
+      border-radius: 12px;
+      border: 1px solid var(--code-bd);
+      background-color: var(--code-bg);
+      overflow: hidden;
+    }
+
+    .code-head {
+      padding: 7px 14px;
+      border-bottom: 1px solid var(--divider);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+    }
+
+    .code-pre {
+      margin: 0;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: var(--t-sm);
+      line-height: 1.55;
+      color: var(--code-fg);
+      overflow-x: auto;
+    }
+
+    /* Composer Card (Silk Caustic + Rim Canvas on streaming/thinking) */
+    .composer-dock {
+      padding: 10px 24px 18px;
+    }
+
+    .surface-composer-card {
+      position: relative;
+      border-radius: var(--r-card);
+      border: 1px solid var(--edge);
+      background-color: var(--card);
+      background-image: var(--caustic);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    }
+
+    .surface-composer-card:focus-within {
+      border-color: var(--edge-hi);
+      box-shadow: 0 0 0 1px var(--edge-hi);
+    }
+
+    .composer-rim-canvas {
+      position: absolute;
+      inset: -1px;
+      width: calc(100% + 2px);
+      height: calc(100% + 2px);
+      pointer-events: none;
+      border-radius: var(--r-card);
+      z-index: 3;
+    }
+
+    .composer-input-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .composer-input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--fg);
+      font-size: var(--t-body);
+      padding: 4px 2px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .composer-input::placeholder {
+      color: var(--fg-muted);
+    }
+
+    .composer-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+    }
+
+    .composer-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .send-btn {
+      appearance: none;
+      border: 0;
+      background: var(--send-grad);
+      color: var(--on-accent);
+      font-size: var(--t-sm);
+      font-weight: 700;
+      padding: 7px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out);
+    }
+
+    .send-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    .send-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Bottom Docked Desktop Pet Sanctuary */
+    .ide-pet-dock {
+      position: relative;
+      z-index: 2;
+      grid-column: 1 / -1;
+      grid-row: 2;
+      border-top: 1px solid var(--divider);
+      background-color: var(--sidebar);
+      overflow: hidden;
+    }
+
+    .ide-pet-canvas {
+      display: block;
+      width: 100%;
+      height: 114px;
+      cursor: pointer;
+    }
+
+    .pet-dock-bar {
+      position: absolute;
+      right: 16px;
+      top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+      background-color: var(--popover);
+      border: 1px solid var(--edge);
+      padding: 4px 10px;
+      border-radius: 9px;
+    }
+
+    .pet-dock-bar span {
+      pointer-events: none;
+    }
+
+    /* Shared Section Headings */
+    .sec-block {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .sec-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.625rem, 2.5vw, 2.25rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .sec-head p {
+      font-size: var(--t-body);
+      color: var(--fg-2);
+      max-width: 56ch;
+    }
+
+    /* Section 2: 4 Theme Quartet Gallery */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .theme-card {
+      appearance: none;
+      text-align: left;
+      width: 100%;
+      border-radius: var(--r-card);
+      border: 1px solid var(--divider);
+      background-color: var(--card);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+    }
+
+    .theme-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--edge-hi);
+    }
+
+    .theme-card.is-selected {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 1px var(--accent-1);
+    }
+
+    .theme-scene-preview {
+      width: 100%;
+      height: 132px;
+      display: block;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .theme-card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .theme-card-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .theme-card-name {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--fg);
+      line-height: 1.2;
+    }
+
+    .theme-card-meta {
+      font-size: var(--t-sm);
+      color: var(--fg-muted);
+      white-space: nowrap;
+    }
+
+    .theme-card-desc {
+      font-size: var(--t-body);
+      color: var(--fg-2);
+      max-width: 58ch;
+    }
+
+    .mini-swatch-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--divider);
+      overflow: hidden;
+    }
+
+    .mini-swatch-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--t-sm);
+      box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.14);
+    }
+
+    .theme-card-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--divider);
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+      flex-wrap: wrap;
+    }
+
+    /* Section 3: Optical Motion & Core Component Lab */
+    .lab-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .lab-sandbox {
+      position: relative;
+      border-radius: var(--r-card);
+      border: 1px solid var(--edge);
+      background-color: var(--card);
+      overflow: hidden;
+      min-height: 430px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .lab-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .lab-overlay-bar {
+      position: relative;
+      z-index: 2;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+
+    .lab-overlay-bar > * {
+      pointer-events: auto;
+    }
+
+    .lab-caption {
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+      background-color: var(--popover);
+      border: 1px solid var(--edge);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .lab-benches {
+      border-radius: var(--r-card);
+      border: 1px solid var(--edge);
+      background-color: var(--card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bench-row {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bench-row + .bench-row {
+      border-top: 1px solid var(--divider);
+    }
+
+    .bench-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bench-head h3 {
+      font-size: var(--t-body);
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .bench-head span {
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+    }
+
+    .vial-bench-body {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .vial-canvas-lg {
+      width: 72px;
+      height: 96px;
+      flex-shrink: 0;
+    }
+
+    .vial-ctrl-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .range-ctrl {
+      width: 100%;
+      accent-color: var(--accent-1);
+      cursor: pointer;
+    }
+
+    /* Hairline-framed demo strip (no nested card) */
+    .rim-demo-strip {
+      position: relative;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--divider);
+      background-color: var(--surface-tint);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .rim-demo-strip.is-streaming::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      padding: 1.5px;
+      background: var(--rim-grad);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Section 4: Pet Atelier & Action Encyclopedia */
+    .pet-stage-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .pet-zoom-panel {
+      border-radius: var(--r-card);
+      border: 1px solid var(--edge);
+      background-color: var(--card);
+      background-image: var(--caustic);
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .pet-zoom-canvas {
+      width: 100%;
+      height: 280px;
+      display: block;
+    }
+
+    .pet-pal-strip {
+      padding: 12px 18px;
+      border-top: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: var(--t-sm);
+    }
+
+    .pal-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pal-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1px solid var(--divider);
+    }
+
+    .pet-controls-panel {
+      border-radius: var(--r-card);
+      border: 1px solid var(--edge);
+      background-color: var(--card);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .ctrl-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ctrl-label {
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+      font-weight: 500;
+    }
+
+    .pet-desc-box {
+      padding-top: 14px;
+      border-top: 1px solid var(--divider);
+      font-size: var(--t-body);
+      color: var(--fg-2);
+    }
+
+    /* Section 5: Integration Blueprint & Token Export */
+    .spec-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .spec-table-wrap {
+      border-radius: var(--r-card);
+      border: 1px solid var(--edge);
+      background-color: var(--card);
+      overflow: hidden;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--t-sm);
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--divider);
+      vertical-align: top;
+    }
+
+    .spec-table th {
+      color: var(--fg-2);
+      font-weight: 600;
+      background-color: var(--surface-tint);
+    }
+
+    .spec-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .spec-json-box {
+      border-radius: var(--r-card);
+      border: 1px solid var(--edge);
+      background-color: var(--code-bg);
+      overflow: hidden;
+    }
+
+    .spec-json-head {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: var(--t-sm);
+      color: var(--fg-2);
+    }
+
+    .spec-json-pre {
+      margin: 0;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: var(--t-sm);
+      line-height: 1.55;
+      color: var(--code-fg);
+      max-height: 330px;
+      overflow: auto;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid var(--edge);
+      background-color: var(--card);
+      color: var(--fg);
+      font-size: var(--t-sm);
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .copy-btn:hover {
+      border-color: var(--edge-hi);
+    }
+
+    .footer-note {
+      padding-top: 24px;
+      border-top: 1px solid var(--divider);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: var(--t-sm);
+      color: var(--fg-muted);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .nav-links {
+        display: none;
+      }
+      .lab-layout,
+      .pet-stage-grid,
+      .spec-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .ide-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto 114px;
+      }
+      .ide-sidebar {
+        grid-column: 1;
+        grid-row: 1;
+        border-right: 0;
+        border-bottom: 1px solid var(--divider);
+      }
+      .ide-main {
+        grid-column: 1;
+        grid-row: 2;
+      }
+      .ide-pet-dock {
+        grid-column: 1;
+        grid-row: 3;
+      }
+      .theme-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 10px 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .brand {
+        order: 1;
+      }
+      .header-controls {
+        display: contents;
+      }
+      #motion-select {
+        order: 2;
+      }
+      #header-theme-tabs {
+        order: 3;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+      #header-theme-tabs .seg-btn {
+        padding: 6px 4px;
+        text-align: center;
+      }
+      #lab-layer-tabs {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+      #lab-layer-tabs .seg-btn {
+        text-align: center;
+      }
+      .lab-sandbox {
+        min-height: 460px;
+        padding-top: 22px;
+      }
+      .main-wrap {
+        padding: 14px 14px 64px;
+        gap: 56px;
+      }
+      .chat-scroll {
+        padding: 14px;
+      }
+      .composer-dock {
+        padding: 8px 14px 14px;
+      }
+      .pulse-popover {
+        right: 12px;
+        left: 12px;
+        width: auto;
+      }
+      .ide-shell {
+        grid-template-rows: auto auto auto;
+      }
+      .pet-dock-bar {
+        position: static;
+        border-radius: 0;
+        border-width: 1px 0 0 0;
+        justify-content: space-between;
+        padding: 8px 14px;
+      }
+      .spec-table-wrap {
+        overflow-x: auto;
+      }
+      .spec-table thead {
+        display: none;
+      }
+      .spec-table tr {
+        display: block;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .spec-table tr:last-child {
+        border-bottom: 0;
+      }
+      .spec-table td {
+        display: block;
+        padding: 2px 0;
+        border-bottom: 0;
+        word-break: break-word;
+      }
+      .spec-table td:first-child {
+        font-weight: 600;
+        color: var(--fg);
+      }
+      .spec-table td:nth-child(2) {
+        color: var(--fg-2);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .stream-caret {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="page-winter-canvas" id="page-winter-canvas" aria-hidden="true"></canvas>
+
+  <div class="page-shell">
+    <!-- Sticky Single-Line Header -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <a href="#stage-ide" class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polygon points="12,1.5 14.9,8.4 22,12 14.9,15.6 12,22.5 9.1,15.6 2,12 9.1,8.4" stroke="var(--accent-2)" stroke-width="1.4" fill="var(--accent-1)" fill-opacity="0.22" />
+            <polygon points="12,5 13.7,9.8 18.5,12 13.7,14.2 12,19 10.3,14.2 5.5,12 10.3,9.8" fill="var(--accent-3)" fill-opacity="0.82" />
+          </svg>
+          <span class="brand-title">Obsidian Prism</span>
+        </a>
+
+        <nav class="nav-links" aria-label="页面导航">
+          <a href="#stage-ide">工作台预览</a>
+          <a href="#section-themes">四款主题</a>
+          <a href="#section-lab">光学实验室</a>
+          <a href="#section-pets">圣诞桌宠</a>
+          <a href="#section-spec">集成参数</a>
+        </nav>
+
+        <div class="header-controls">
+          <div class="seg-group" role="tablist" aria-label="圣诞主题切换" id="header-theme-tabs">
+            <button type="button" class="seg-btn is-active" data-theme-id="xmas-pine">松雪极夜</button>
+            <button type="button" class="seg-btn" data-theme-id="xmas-noel">绯绒壁炉</button>
+            <button type="button" class="seg-btn" data-theme-id="xmas-alpine">圣莫里茨</button>
+            <button type="button" class="seg-btn" data-theme-id="xmas-chalet">冬日姜饼</button>
+          </div>
+
+          <select class="select-ctrl" id="motion-select" aria-label="动效等级">
+            <option value="full">完整动效</option>
+            <option value="subtle">柔和动效</option>
+            <option value="off">静止模式</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <!-- Section 1: Editorial Intro + Live Interactive IDE Stage -->
+      <section class="ide-stage-wrap" id="stage-ide">
+        <div class="stage-intro">
+          <h1 id="stage-headline">松雪极夜：北欧冷杉林与香槟金雪夜</h1>
+          <p id="stage-subtitle">专为 Obsidian Prism 打造的四套圣诞冬日视觉体系，集成了动态极光灯串、512K 液态晶瓶与像素圣诞桌宠。</p>
+        </div>
+
+        <div class="ide-shell" id="ide-shell" data-ide-state="idle">
+          <canvas class="ide-fx-canvas" id="ide-fx-canvas" aria-hidden="true"></canvas>
+
+          <aside class="ide-sidebar" aria-label="工作区会话栏">
+            <div class="sb-head">
+              <span class="sb-title">工作区会话</span>
+              <button type="button" class="sb-new-btn" id="btn-new-conv">新建对话</button>
+            </div>
+
+            <div class="sb-list" id="sb-list">
+              <button type="button" class="sb-row" aria-current="true" data-conv="0">
+                <span class="sb-row-title">圣诞冬日主题与桌宠联调</span>
+                <span class="sb-row-meta"><span>当前会话</span><span class="tabular">184K</span></span>
+              </button>
+              <button type="button" class="sb-row" aria-current="false" data-conv="1">
+                <span class="sb-row-title">地平线极光着色器与雪晶粒子</span>
+                <span class="sb-row-meta"><span>已保存</span><span class="tabular">96K</span></span>
+              </button>
+              <button type="button" class="sb-row" aria-current="false" data-conv="2">
+                <span class="sb-row-title">512K 液态晶瓶四段渐变校准</span>
+                <span class="sb-row-meta"><span>已保存</span><span class="tabular">242K</span></span>
+              </button>
+              <button type="button" class="sb-row" aria-current="false" data-conv="3">
+                <span class="sb-row-title">像素麋鹿角与圣诞帽图层规范</span>
+                <span class="sb-row-meta"><span>已保存</span><span class="tabular">68K</span></span>
+              </button>
+              <button type="button" class="sb-row" aria-current="false" data-conv="4">
+                <span class="sb-row-title">WCAG 对比度与气泡零模糊审计</span>
+                <span class="sb-row-meta"><span>已校验</span><span class="tabular">54K</span></span>
+              </button>
+            </div>
+
+            <div class="sb-swatch-block">
+              <span class="sb-swatch-label">圣诞色板快速切换</span>
+              <div class="sb-swatch-grid" id="sb-swatch-grid" role="group" aria-label="侧边栏主题色板"></div>
+            </div>
+
+            <div class="sb-foot">
+              <span id="sb-pet-pair">星渊猫 + 棱镜钳</span>
+              <span class="tabular">512K 上限</span>
+            </div>
+          </aside>
+
+          <div class="ide-main">
+            <div class="ide-main-bar">
+              <div class="conv-heading">
+                <h2 id="conv-title">圣诞冬日主题与桌宠联调</h2>
+                <span class="conv-sub" id="conv-state-label">待机状态</span>
+              </div>
+
+              <div class="ide-bar-actions">
+                <div class="seg-group" role="tablist" aria-label="IDE 运行状态" id="ide-state-tabs">
+                  <button type="button" class="seg-btn is-active" data-state="idle">待机</button>
+                  <button type="button" class="seg-btn" data-state="thinking">思考中</button>
+                  <button type="button" class="seg-btn" data-state="streaming">流式输出</button>
+                  <button type="button" class="seg-btn" data-state="done">任务完成</button>
+                </div>
+
+                <button type="button" class="pulse-trigger" id="btn-pulse-toggle" aria-expanded="false" aria-controls="pulse-popover">
+                  <svg id="glyph-crystal-svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"></svg>
+                  <span>Pulse 遥测</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Toggleable Pulse Shadow DOM Popover -->
+            <div class="pulse-popover" id="pulse-popover" role="dialog" aria-label="Pulse 上下文与推理强度面板">
+              <div class="pulse-top">
+                <canvas class="vial-canvas-sm" id="popover-vial-canvas" aria-hidden="true"></canvas>
+                <div class="pulse-metrics">
+                  <div class="pulse-metrics-title">512K 液态棱镜瓶</div>
+                  <div class="pulse-metrics-sub tabular" id="popover-vial-readout">当前上下文 184,320 / 512,000 tokens (36%)</div>
+                  <div class="pulse-metrics-sub" id="popover-theme-readout">晶核折射：松雪极夜</div>
+                </div>
+              </div>
+
+              <div class="effort-box">
+                <div class="effort-head">
+                  <span>推理强度 (Effort)</span>
+                  <span class="effort-val" id="pop-effort-label">High</span>
+                </div>
+                <div class="effort-track">
+                  <div class="effort-fill" id="pop-effort-fill"></div>
+                </div>
+                <div class="effort-stops" id="pop-effort-stops">
+                  <button type="button" class="effort-stop" data-level="0">Off</button>
+                  <button type="button" class="effort-stop" data-level="1">Low</button>
+                  <button type="button" class="effort-stop" data-level="2">Med</button>
+                  <button type="button" class="effort-stop is-on" data-level="3">High</button>
+                  <button type="button" class="effort-stop" data-level="4">Max</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chat Stream -->
+            <div class="chat-scroll" id="chat-scroll">
+              <div class="msg-user-wrap">
+                <div class="msg-user-bubble">
+                  切换成「<span id="msg-theme-name">松雪极夜</span>」查看整体对比度、流光背景，以及底部圣诞树、雪花球和像素桌宠的互动效果。
+                </div>
+              </div>
+
+              <div class="msg-assistant">
+                <button type="button" class="thought-toggle" id="btn-thought-toggle" aria-expanded="false">
+                  <span id="thought-arrow">+</span>
+                  <span>思考过程：已校验零模糊气泡与像素圣诞饰品对齐</span>
+                </button>
+                <div class="thought-body" id="thought-body" hidden>
+                  用户消息气泡保持零 backdrop-filter，主文本与次文本满足 WCAG AA 以上可读对比度，底部像素轨道采用整数倍缩放以保持圣诞树彩灯、雪花球与麋鹿角边缘锐利。
+                </div>
+                <p class="msg-prose" id="assistant-prose">
+                  已激活「松雪极夜」：深邃冷杉林底色搭配香槟金与冬青红点缀，星渊猫已戴上金色麋鹿角，棱镜钳戴着圣诞绒帽，点击底部圣诞树、水晶雪球或礼盒即可触发节日互动。<span class="stream-caret" aria-hidden="true"></span>
+                </p>
+                <div class="code-block">
+                  <div class="code-head">
+                    <span id="code-filename">cosmic-registry.js · xmas-pine</span>
+                    <span id="code-polarity-note">Dark Polarity</span>
+                  </div>
+                  <pre class="code-pre" id="ide-code-preview"></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Composer Card -->
+            <div class="composer-dock">
+              <form class="surface-composer-card" id="composer-form">
+                <canvas class="composer-rim-canvas" id="composer-rim-canvas" aria-hidden="true"></canvas>
+                <div class="composer-input-row">
+                  <input
+                    type="text"
+                    class="composer-input"
+                    id="composer-input"
+                    placeholder="输入消息测试流式光边、液态晶瓶波动与圣诞桌宠欢呼..."
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="composer-foot">
+                  <div class="composer-meta">
+                    <span id="composer-model-name">Gemini 4 Neon</span>
+                    <span>/</span>
+                    <span id="composer-effort-inline" class="tabular">High</span>
+                    <span>/</span>
+                    <span id="composer-pet-count">双宠伴随</span>
+                  </div>
+                  <button type="submit" class="send-btn">发送消息</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Bottom Docked Winter Pet Sanctuary -->
+          <div class="ide-pet-dock">
+            <canvas class="ide-pet-canvas" id="ide-pet-canvas" title="点击桌宠抚摸互动，点击圣诞树/雪花球/礼盒触发节日机关，点击空地投掷圣诞道具"></canvas>
+            <div class="pet-dock-bar">
+              <span id="dock-status-text">点击桌宠、圣诞树或雪花球互动</span>
+              <select class="select-ctrl" id="dock-count-select" aria-label="桌宠显示数量" style="height:28px;">
+                <option value="2" selected>双宠搭配</option>
+                <option value="4">四宠同台</option>
+                <option value="1">单宠专注</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Four Curated Christmas Themes -->
+      <section class="sec-block" id="section-themes">
+        <div class="sec-head">
+          <h2>四款现代圣诞主题全景</h2>
+          <p>两款深色夜读方案与两款浅色冬昼方案，点击任意方案卡片即可实时切换全站界面、着色器色带与桌宠装扮。</p>
+        </div>
+        <div class="theme-grid" id="theme-grid"></div>
+      </section>
+
+      <!-- Section 3: Winter Optical & Component Lab -->
+      <section class="sec-block" id="section-lab">
+        <div class="sec-head">
+          <h2>冬日光学动效与核心组件实验室</h2>
+          <p>在左侧画布任意位置点击触发多环流光涟漪与圣诞星芒爆发，右侧可实时调节液态晶瓶水位、推理强度与光边状态。</p>
+        </div>
+
+        <div class="lab-layout">
+          <div class="lab-sandbox">
+            <canvas class="lab-canvas" id="lab-fx-canvas"></canvas>
+            <div class="lab-overlay-bar">
+              <div class="seg-group" role="tablist" aria-label="动效图层过滤" id="lab-layer-tabs">
+                <button type="button" class="seg-btn is-active" data-layer="all">全景叠加</button>
+                <button type="button" class="seg-btn" data-layer="ribbon">地平线极光</button>
+                <button type="button" class="seg-btn" data-layer="particles">冬季粒子</button>
+                <button type="button" class="seg-btn" data-layer="lights">暖光灯串</button>
+              </div>
+              <span class="lab-caption">点击画布触发圣诞星芒涟漪</span>
+            </div>
+            <div class="lab-overlay-bar">
+              <span class="lab-caption" id="lab-fx-summary">冷杉极光丝带 · 树梢香槟灯串 · 六角雪晶漂移</span>
+            </div>
+          </div>
+
+          <div class="lab-benches">
+            <div class="bench-row">
+              <div class="bench-head">
+                <h3>512K 液态棱镜瓶</h3>
+                <span class="tabular" id="lab-vial-pct-text">36% (184K)</span>
+              </div>
+              <div class="vial-bench-body">
+                <canvas class="vial-canvas-lg" id="lab-vial-canvas" aria-hidden="true"></canvas>
+                <div class="vial-ctrl-col">
+                  <input type="range" class="range-ctrl" id="lab-vial-slider" min="8" max="94" value="36" aria-label="调整上下文占用率" />
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                    <span style="font-size:var(--t-sm);color:var(--fg-2);" id="lab-vial-spectrum-text">四段光谱：松雪极夜</span>
+                    <button type="button" class="sb-new-btn" id="btn-slosh-vial">晃动晶瓶</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bench-row">
+              <div class="bench-head">
+                <h3>晶核棱镜与推理强度</h3>
+                <span id="lab-effort-text">High · 棱镜主色</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:16px;">
+                <svg id="lab-crystal-svg" width="38" height="38" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;"></svg>
+                <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+                  <div class="effort-track">
+                    <div class="effort-fill" id="lab-effort-fill"></div>
+                  </div>
+                  <div class="effort-stops" id="lab-effort-stops">
+                    <button type="button" class="effort-stop" data-level="0">Off</button>
+                    <button type="button" class="effort-stop" data-level="1">Low</button>
+                    <button type="button" class="effort-stop" data-level="2">Med</button>
+                    <button type="button" class="effort-stop is-on" data-level="3">High</button>
+                    <button type="button" class="effort-stop" data-level="4">Max</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bench-row">
+              <div class="bench-head">
+                <h3>流光光边与零模糊气泡校验</h3>
+                <span id="lab-contrast-text">WCAG AAA 15.8:1</span>
+              </div>
+              <div class="rim-demo-strip is-streaming" id="lab-rim-demo">
+                <span style="font-size:var(--t-sm);color:var(--fg);">流式生成光边扫掠状态预览</span>
+                <button type="button" class="sb-new-btn" id="btn-toggle-rim-demo">切换静止态</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Christmas Mascot Atelier -->
+      <section class="sec-block" id="section-pets">
+        <div class="sec-head">
+          <h2>圣诞像素桌宠工坊</h2>
+          <p>严格沿用 Obsidian Prism 像素矩阵与整数倍缩放，为四款原生桌宠配置可切换的圣诞头饰、围巾与冬季交互道具。</p>
+        </div>
+
+        <div class="pet-stage-grid">
+          <div class="pet-zoom-panel">
+            <canvas class="pet-zoom-canvas" id="pet-zoom-canvas"></canvas>
+            <div class="pet-pal-strip">
+              <span id="pet-zoom-label">星渊猫 · 松雪极夜装扮</span>
+              <div class="pal-dots" id="pet-pal-dots"></div>
+            </div>
+          </div>
+
+          <div class="pet-controls-panel">
+            <div class="ctrl-block">
+              <span class="ctrl-label">选择原生桌宠物种</span>
+              <div class="seg-group" role="tablist" aria-label="桌宠物种选择" id="pet-species-tabs" style="width:100%;display:grid;grid-template-columns:repeat(4,1fr);">
+                <button type="button" class="seg-btn is-active" data-species="novaCat">星渊猫</button>
+                <button type="button" class="seg-btn" data-species="voidClawd">棱镜钳</button>
+                <button type="button" class="seg-btn" data-species="lumiPrism">晶核灵</button>
+                <button type="button" class="seg-btn" data-species="astralJelly">星云水母</button>
+              </div>
+            </div>
+
+            <div class="ctrl-block">
+              <span class="ctrl-label">节日动作与表情</span>
+              <div class="seg-group" role="tablist" aria-label="桌宠动作选择" id="pet-pose-tabs" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);">
+                <button type="button" class="seg-btn is-active" data-pose="walk">雪夜巡游</button>
+                <button type="button" class="seg-btn" data-pose="cocoa">捧热可可</button>
+                <button type="button" class="seg-btn" data-pose="think">仰望星光</button>
+                <button type="button" class="seg-btn" data-pose="cheer">铃铛欢呼</button>
+                <button type="button" class="seg-btn" data-pose="sleep">壁炉蜷睡</button>
+                <button type="button" class="seg-btn" data-pose="starry">星眸闪烁</button>
+              </div>
+            </div>
+
+            <div class="ctrl-block">
+              <span class="ctrl-label">伴随圣诞场景道具</span>
+              <select class="select-ctrl" id="pet-prop-select" aria-label="伴随圣诞道具">
+                <option value="tree">闪烁圣诞松树</option>
+                <option value="globe">玻璃水晶雪花球</option>
+                <option value="cocoa">暖冬热可可桌灯</option>
+                <option value="gift">丝带圣诞礼盒</option>
+                <option value="none">仅展示桌宠</option>
+              </select>
+            </div>
+
+            <div class="pet-desc-box" id="pet-outfit-desc">
+              佩戴分叉香槟金麋鹿角与冬青红果饰扣，系着深松针织围巾，在雪夜轨道上轻甩尾尖接住飘落的六角雪晶。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Plugin Integration Blueprint -->
+      <section class="sec-block" id="section-spec">
+        <div class="sec-head">
+          <h2>Obsidian Prism 插件架构映射</h2>
+          <p>当前选中主题的色彩令牌、着色器色段、512K 晶瓶色阶与桌宠调色板已直接映射至对应插件通道。</p>
+        </div>
+
+        <div class="spec-layout">
+          <div class="spec-table-wrap">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>插件文件通道</th>
+                  <th>映射字段</th>
+                  <th>当前主题参数</th>
+                </tr>
+              </thead>
+              <tbody id="spec-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="spec-json-box">
+            <div class="spec-json-head">
+              <span id="spec-json-title">xmas-pine.tokens.json</span>
+              <button type="button" class="copy-btn" id="btn-copy-spec">复制主题配置</button>
+            </div>
+            <pre class="spec-json-pre" id="spec-json-pre"></pre>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer-note">
+        <span>Obsidian Prism · 四款现代圣诞冬日主题交互预览</span>
+        <span>单文件独立工作台预览 · 零运行时插件文件修改</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const EFFORT_LABELS = ['Off', 'Low', 'Med', 'High', 'Max'];
+
+      const THEMES = {
+        'xmas-pine': {
+          id: 'xmas-pine',
+          name: '松雪极夜',
+          enName: 'Midnight Pine & Gold',
+          polarity: 'dark',
+          polarityLabel: '深色夜景',
+          headline: '松雪极夜：北欧冷杉林与香槟金雪夜',
+          subtitle: '深邃冷杉墨绿底色结合流动极光丝带、香槟金箔与冬青浆果红，营造静谧高对比度的冬夜工作台。',
+          contrastNote: 'WCAG AAA 15.8:1',
+          fxSummary: '冷杉极光丝带 · 树梢香槟灯串 · 六角雪晶漂移',
+          toyName: '金色雪橇铃',
+          signaturePair: ['novaCat', 'voidClawd'],
+          signatureText: '麋鹿角星渊猫 + 圣诞帽棱镜钳',
+          tokens: {
+            bg: '#050C0A',
+            sidebar: '#081512',
+            card: '#0D1F1A',
+            popover: '#112721',
+            surfaceTint: 'rgba(255,255,255,0.036)',
+            bubble: 'rgba(16,52,42,0.94)',
+            codeBg: '#071612',
+            codeBd: 'rgba(47,182,130,0.24)',
+            codeFg: '#BCEAD5',
+            fg: '#F2F7F4',
+            fg2: '#A6BEB5',
+            fgMuted: '#84A398',
+            accent1: '#2FB682',
+            accent2: '#E5BE67',
+            accent3: '#8CE6D8',
+            accent4: '#D9465A',
+            onAccent: '#04140E',
+            edge: 'rgba(47,182,130,0.22)',
+            edgeHi: 'rgba(229,190,103,0.56)',
+            divider: 'rgba(166,190,181,0.14)',
+            sendGrad: 'linear-gradient(135deg,#21966A,#2FB682 54%,#E5BE67)',
+            caustic: 'radial-gradient(64% 38% at 50% -6%,rgba(47,182,130,0.22),transparent 72%),radial-gradient(56% 36% at 88% 106%,rgba(229,190,103,0.16),transparent 74%)',
+            rimGrad: 'conic-gradient(#0E4A36,#2FB682 110deg,#8CE6D8 210deg,#E5BE67 300deg,#0E4A36)',
+            headerBg: 'rgba(5,12,10,0.84)',
+            shadow: '0 26px 64px -22px rgba(0,0,0,0.78)',
+          },
+          vial: ['#064E3B', '#189E6F', '#8CE6D8', '#E5BE67'],
+          tonePal: ['#189E6F', '#2FB682', '#E5BE67', '#D9465A'],
+          ribbon: ['rgba(24,158,111,0.22)', 'rgba(140,230,216,0.16)', 'rgba(229,190,103,0.14)'],
+          fairyColors: ['#E5BE67', '#8CE6D8', '#2FB682', '#D9465A'],
+          particleType: 'snow',
+          particleColors: ['#F2F7F4', '#8CE6D8', '#BCEAD5', '#E5BE67'],
+          burstColors: ['#2FB682', '#E5BE67', '#8CE6D8', '#D9465A'],
+          petAccessories: {
+            novaCat: { hat: 'antlers', scarf: 'pine', desc: '佩戴分叉香槟金麋鹿角与冬青红果饰扣，系着深松针织围巾，在雪夜轨道上轻甩尾尖接住飘落的六角雪晶。' },
+            voidClawd: { hat: 'santaHat', scarf: 'gold', desc: '戴着绯红毛绒圣诞帽与雪白绒球，钳尖挂着一枚小巧黄铜雪橇铃。' },
+            lumiPrism: { hat: 'starHalo', scarf: 'none', desc: '顶部悬停金色八角伯利恒星环，菱形晶面随极光同步折射松绿与暖金光芒。' },
+            astralJelly: { hat: 'auroraRibbon', scarf: 'none', desc: '半透明伞盖流淌松林极光纹路，触须间缓缓升起细碎银白雪晶气泡。' },
+          },
+          pets: {
+            novaCat: { d: '#0A3327', b: '#155D47', m: '#26946D', l: '#A7DFC8', p: '#D9465A', c: '#8CE6D8', t: '#2FB682', w: '#F2F7F4', g: '#E5BE67', k: '#04140E' },
+            voidClawd: { d: '#0A3327', b: '#135743', m: '#189E6F', l: '#8CE6D8', p: '#D9465A', c: '#E5BE67', t: '#2FB682', w: '#F2F7F4', g: '#F3D68A', k: '#04140E' },
+            lumiPrism: { d: '#083E30', b: '#189E6F', m: '#2FB682', l: '#D3F7EE', p: '#E5BE67', c: '#8CE6D8', v: '#135D47', w: '#FFFFFF', g: '#F3D68A', k: '#04140E' },
+            astralJelly: { d: '#0B3E44', b: '#126B72', m: '#2FB682', l: '#C5F5EC', p: '#D9465A', c: '#8CE6D8', v: '#0D5258', w: '#F2F7F4', g: '#E5BE67', k: '#04140E' },
+          },
+        },
+
+        'xmas-noel': {
+          id: 'xmas-noel',
+          name: '绯绒壁炉',
+          enName: 'Velvet Noel & Hearth',
+          polarity: 'dark',
+          polarityLabel: '深色暖夜',
+          headline: '绯绒壁炉：天鹅绒酒红与金箔余烬夜沙龙',
+          subtitle: '以巴黎冬夜客厅为灵感的酒红天鹅绒、古董金箔与壁炉暖火橙光，余烬轻升营造沉静丰润的节日书房氛围。',
+          contrastNote: 'WCAG AAA 15.2:1',
+          fxSummary: '壁炉暖金余烬上浮 · 爱迪生暖灯串 · 酒红丝绒流光',
+          toyName: '绯红玻璃彩球',
+          signaturePair: ['voidClawd', 'novaCat'],
+          signatureText: '圣诞绒帽小钳 + 热可可星猫',
+          tokens: {
+            bg: '#0F0709',
+            sidebar: '#170B0E',
+            card: '#211015',
+            popover: '#2A141A',
+            surfaceTint: 'rgba(255,238,232,0.04)',
+            bubble: 'rgba(66,20,31,0.94)',
+            codeBg: '#15090D',
+            codeBd: 'rgba(226,74,99,0.28)',
+            codeFg: '#FDE6B6',
+            fg: '#FBF2EE',
+            fg2: '#D4B5B9',
+            fgMuted: '#B28E94',
+            accent1: '#E24A63',
+            accent2: '#E9B95B',
+            accent3: '#F49552',
+            accent4: '#4AA87C',
+            onAccent: '#1E070C',
+            edge: 'rgba(226,74,99,0.24)',
+            edgeHi: 'rgba(233,185,91,0.58)',
+            divider: 'rgba(212,181,185,0.14)',
+            sendGrad: 'linear-gradient(135deg,#BE1842,#E24A63 52%,#E9B95B)',
+            caustic: 'radial-gradient(64% 38% at 50% -6%,rgba(226,74,99,0.24),transparent 72%),radial-gradient(56% 36% at 88% 106%,rgba(233,185,91,0.20),transparent 74%)',
+            rimGrad: 'conic-gradient(#7F122D,#E24A63 120deg,#E9B95B 220deg,#F49552 300deg,#7F122D)',
+            headerBg: 'rgba(15,7,9,0.86)',
+            shadow: '0 26px 64px -22px rgba(0,0,0,0.82)',
+          },
+          vial: ['#7F122D', '#D63855', '#F49552', '#FBE29D'],
+          tonePal: ['#BE1842', '#E24A63', '#E9B95B', '#F49552'],
+          ribbon: ['rgba(214,56,85,0.24)', 'rgba(244,149,82,0.18)', 'rgba(233,185,91,0.14)'],
+          fairyColors: ['#E9B95B', '#F49552', '#E24A63', '#FBE29D'],
+          particleType: 'ember',
+          particleColors: ['#F49552', '#E9B95B', '#FBE29D', '#FB7185'],
+          burstColors: ['#E24A63', '#E9B95B', '#F49552', '#4AA87C'],
+          petAccessories: {
+            voidClawd: { hat: 'santaHat', scarf: 'gold', desc: '戴着金边天鹅绒圣诞帽，双手举着刚烤好的金箔拐杖糖欢快打拍子。' },
+            novaCat: { hat: 'santaHat', scarf: 'plaid', desc: '系着苏格兰红绿格纹羊绒围巾，坐在壁炉边捧着冒白气的热可可杯。' },
+            lumiPrism: { hat: 'candleHalo', scarf: 'none', desc: '晶核内部跳动烛火琥珀光斑，边缘镀有一圈精致古董金箔丝边。' },
+            astralJelly: { hat: 'wreath', scarf: 'none', desc: '宛如一盏暖红冬夜纸灯笼水母，触须间跃动着细碎金色余烬星火。' },
+          },
+          pets: {
+            novaCat: { d: '#48131E', b: '#871E36', m: '#C93452', l: '#F7A9B8', p: '#F49552', c: '#E9B95B', t: '#E24A63', w: '#FBF2EE', g: '#FBE29D', k: '#1E070C' },
+            voidClawd: { d: '#52111D', b: '#9B1A38', m: '#E24A63', l: '#FECDD3', p: '#E9B95B', c: '#F49552', t: '#E24A63', w: '#FBF2EE', g: '#FBE29D', k: '#1E070C' },
+            lumiPrism: { d: '#6E2414', b: '#D63855', m: '#F46E7D', l: '#FFEAD5', p: '#E9B95B', c: '#F49552', v: '#8B2635', w: '#FFFBEB', g: '#FBE29D', k: '#1E070C' },
+            astralJelly: { d: '#581523', b: '#B91C42', m: '#E24A63', l: '#FDE6B6', p: '#E9B95B', c: '#F49552', v: '#7F122D', w: '#FBF2EE', g: '#FBE29D', k: '#1E070C' },
+          },
+        },
+
+        'xmas-alpine': {
+          id: 'xmas-alpine',
+          name: '圣莫里茨初雪',
+          enName: 'Alpine Snow & Holly',
+          polarity: 'light',
+          polarityLabel: '浅色冷昼',
+          headline: '圣莫里茨初雪：阿尔卑斯冰棱与冬青绯红',
+          subtitle: '如瑞士冬日晴空般清透的瓷白冰面，点缀冰川蓝宝石与鲜明冬青浆果红，保持全天候高对比度轻盈阅读感。',
+          contrastNote: 'WCAG AAA 14.7:1',
+          fxSummary: '冰川日光折射丝带 · 霜晶雪粉飘落 · 冰蓝灯串微光',
+          toyName: '冰晶雪花球',
+          signaturePair: ['lumiPrism', 'novaCat'],
+          signatureText: '雪花冠冕晶核灵 + 耳罩星渊猫',
+          tokens: {
+            bg: '#F4F8FC',
+            sidebar: '#E9F1F9',
+            card: '#FFFFFF',
+            popover: '#FFFFFF',
+            surfaceTint: 'rgba(14,102,156,0.052)',
+            bubble: 'rgba(219,237,252,0.96)',
+            codeBg: '#ECF3FA',
+            codeBd: 'rgba(14,102,156,0.22)',
+            codeFg: '#0C4A6E',
+            fg: '#0F2137',
+            fg2: '#3F5A78',
+            fgMuted: '#506C8A',
+            accent1: '#0E669C',
+            accent2: '#C4243D',
+            accent3: '#389AD8',
+            accent4: '#197856',
+            onAccent: '#FFFFFF',
+            edge: 'rgba(14,102,156,0.20)',
+            edgeHi: 'rgba(196,36,61,0.48)',
+            divider: 'rgba(15,33,55,0.12)',
+            sendGrad: 'linear-gradient(135deg,#1782C2,#0E669C 58%,#C4243D)',
+            caustic: 'radial-gradient(64% 38% at 50% -6%,rgba(56,154,216,0.20),transparent 72%),radial-gradient(56% 36% at 88% 106%,rgba(196,36,61,0.10),transparent 74%)',
+            rimGrad: 'conic-gradient(#0E669C,#389AD8 120deg,#B8E2FC 210deg,#C4243D 300deg,#0E669C)',
+            headerBg: 'rgba(244,248,252,0.88)',
+            shadow: '0 20px 48px -18px rgba(15,33,55,0.14)',
+          },
+          vial: ['#0A4F7A', '#1782C2', '#8CD3FA', '#C4243D'],
+          tonePal: ['#1782C2', '#0E669C', '#C4243D', '#197856'],
+          ribbon: ['rgba(23,130,194,0.16)', 'rgba(140,211,250,0.16)', 'rgba(196,36,61,0.10)'],
+          fairyColors: ['#389AD8', '#C4243D', '#8CD3FA', '#E5BE67'],
+          particleType: 'diamond',
+          particleColors: ['#0E669C', '#389AD8', '#FFFFFF', '#C4243D'],
+          burstColors: ['#0E669C', '#389AD8', '#C4243D', '#197856'],
+          petAccessories: {
+            lumiPrism: { hat: 'iceCrown', scarf: 'none', desc: '头顶浮现银白六角雪花冠冕，晶核折射出清澈阿尔卑斯蓝宝石与冬青红高光。' },
+            novaCat: { hat: 'earmuffs', scarf: 'pine', desc: '戴着天青软绒毛耳罩，领口点缀一枝冬青红果胸针在雪坡轻快漫步。' },
+            voidClawd: { hat: 'earmuffs', scarf: 'gold', desc: '戴着冰蓝保暖耳罩并捧起透明水晶雪球，每次轻拍都会弹跳旋转。' },
+            astralJelly: { hat: 'iceCrown', scarf: 'none', desc: '伞檐凝结晶莹霜花纹饰，飘动时带起清凉通透的冰棱气泡。' },
+          },
+          pets: {
+            novaCat: { d: '#0D3554', b: '#136094', m: '#298FD0', l: '#BCE2FA', p: '#C4243D', c: '#0E669C', t: '#389AD8', w: '#FFFFFF', g: '#E5BE67', k: '#0F2137' },
+            voidClawd: { d: '#0D3554', b: '#0E669C', m: '#298FD0', l: '#D9EFFC', p: '#C4243D', c: '#8CD3FA', t: '#389AD8', w: '#FFFFFF', g: '#E5BE67', k: '#0F2137' },
+            lumiPrism: { d: '#0A4F7A', b: '#1782C2', m: '#389AD8', l: '#E3F4FE', p: '#C4243D', c: '#8CD3FA', v: '#0D5E91', w: '#FFFFFF', g: '#E5BE67', k: '#0F2137' },
+            astralJelly: { d: '#0E4C78', b: '#1782C2', m: '#5BB6EC', l: '#EDF8FF', p: '#C4243D', c: '#8CD3FA', v: '#136296', w: '#FFFFFF', g: '#E5BE67', k: '#0F2137' },
+          },
+        },
+
+        'xmas-chalet': {
+          id: 'xmas-chalet',
+          name: '冬日姜饼',
+          enName: 'Chalet Ginger & Spruce',
+          polarity: 'light',
+          polarityLabel: '浅色暖昼',
+          headline: '冬日姜饼：烘焙肉桂、白糖霜与松枝花环',
+          subtitle: '取自欧洲冬季木屋烘焙工坊，温柔燕麦糖霜底色搭配焦糖肉桂、松绿花环与蔓越莓红，长时间日间编写依然温润舒适。',
+          contrastNote: 'WCAG AAA 15.0:1',
+          fxSummary: '肉桂松绿丝带 · 蜜金窗台暖灯 · 糖粉星尘微光',
+          toyName: '红白拐杖糖',
+          signaturePair: ['novaCat', 'astralJelly'],
+          signatureText: '糖霜蝴蝶结猫 + 松枝花环水母',
+          tokens: {
+            bg: '#FAF4EB',
+            sidebar: '#F1E6D7',
+            card: '#FFFDF9',
+            popover: '#FFFFFF',
+            surfaceTint: 'rgba(174,80,22,0.055)',
+            bubble: 'rgba(246,231,206,0.96)',
+            codeBg: '#F5ECE0',
+            codeBd: 'rgba(174,80,22,0.22)',
+            codeFg: '#71320C',
+            fg: '#251811',
+            fg2: '#5D4334',
+            fgMuted: '#6E5140',
+            accent1: '#AE5016',
+            accent2: '#1B6B46',
+            accent3: '#B8293D',
+            accent4: '#C98218',
+            onAccent: '#FFFFFF',
+            edge: 'rgba(174,80,22,0.22)',
+            edgeHi: 'rgba(27,107,70,0.48)',
+            divider: 'rgba(37,24,17,0.12)',
+            sendGrad: 'linear-gradient(135deg,#C9721A,#AE5016 54%,#1B6B46)',
+            caustic: 'radial-gradient(64% 38% at 50% -6%,rgba(201,130,24,0.20),transparent 72%),radial-gradient(56% 36% at 88% 106%,rgba(27,107,70,0.12),transparent 74%)',
+            rimGrad: 'conic-gradient(#AE5016,#C98218 120deg,#1B6B46 220deg,#B8293D 300deg,#AE5016)',
+            headerBg: 'rgba(250,244,235,0.88)',
+            shadow: '0 20px 48px -18px rgba(72,40,14,0.14)',
+          },
+          vial: ['#7C340D', '#C9721A', '#1B6B46', '#B8293D'],
+          tonePal: ['#C9721A', '#AE5016', '#1B6B46', '#B8293D'],
+          ribbon: ['rgba(201,114,26,0.16)', 'rgba(27,107,70,0.13)', 'rgba(184,41,61,0.10)'],
+          fairyColors: ['#C98218', '#B8293D', '#1B6B46', '#F3D68A'],
+          particleType: 'sugar',
+          particleColors: ['#C98218', '#1B6B46', '#B8293D', '#FFFBEB'],
+          burstColors: ['#AE5016', '#1B6B46', '#B8293D', '#C98218'],
+          petAccessories: {
+            novaCat: { hat: 'icingBow', scarf: 'cranberry', desc: '耳尖点缀白糖霜波浪描边，领口系着一颗蔓越莓红蝴蝶结。' },
+            astralJelly: { hat: 'wreath', scarf: 'none', desc: '伞盖戴着一圈云杉松枝与红果编织的圣诞花环，在晨光中轻盈漂浮。' },
+            voidClawd: { hat: 'icingCrown', scarf: 'none', desc: '戴着糖霜花边小皇冠与迷你拐杖糖，用钳子跟着节拍轻轻敲击。' },
+            lumiPrism: { hat: 'starHalo', scarf: 'none', desc: '散发蜂蜜琥珀光泽的多面晶核，顶端悬着一颗焦糖烘焙圣诞星。' },
+          },
+          pets: {
+            novaCat: { d: '#592B15', b: '#9E5120', m: '#C9721A', l: '#FBE5B8', p: '#B8293D', c: '#1B6B46', t: '#C98218', w: '#FFFDF9', g: '#E5B23E', k: '#251811' },
+            voidClawd: { d: '#592B15', b: '#AE5016', m: '#C9721A', l: '#FBE5B8', p: '#B8293D', c: '#1B6B46', t: '#C98218', w: '#FFFDF9', g: '#E5B23E', k: '#251811' },
+            lumiPrism: { d: '#7C340D', b: '#C9721A', m: '#D98E2B', l: '#FEF0C7', p: '#1B6B46', c: '#B8293D', v: '#914313', w: '#FFFDF9', g: '#E5B23E', k: '#251811' },
+            astralJelly: { d: '#144D32', b: '#1B6B46', m: '#C9721A', l: '#FEF3D6', p: '#B8293D', c: '#4AA87C', v: '#17593A', w: '#FFFDF9', g: '#E5B23E', k: '#251811' },
+          },
+        },
+      };
+
+      const SPECIES_META = {
+        novaCat: { label: '星渊猫', code: 'novaCat' },
+        voidClawd: { label: '棱镜钳', code: 'voidClawd' },
+        lumiPrism: { label: '晶核灵', code: 'lumiPrism' },
+        astralJelly: { label: '星云水母', code: 'astralJelly' },
+      };
+
+      // Authentic Obsidian Prism pixel-art matrices from vendor/cat-sanctuary/cat-sanctuary-client.js
+      const COSMIC_CAT_BASE = [
+        '......c.............',
+        '.....cwc............',
+        '..ll..c...ll........',
+        '.lppd....dppl.......',
+        '.lpmlmmmmmlpl....tt.',
+        '.dmmmmmmmmmmb...tct.',
+        'dmmbmmmmmmbmmb..dml.',
+        'dmbcwmmmwcbmmb.dmmb.',
+        'dmpmmwwwmmpmmb.dmb..',
+        'dmbmmwkwmmbmmbdmmb..',
+        'dmbmmmmmmmbmmbmmb...',
+        '.dbbbbbbbbbbbbbd....',
+        '.dbbwbbbbbbwbbbd....',
+        '..dwwbddddbwwbd.....',
+        '..dddd....dddd......',
+        '....................',
+      ];
+      const COSMIC_CAT_TAILS = [
+        ['...tt.', '..tct.', '..dml.', '.dmmb.', '.dmb..', 'dmmb..', 'mmb...'],
+        ['..tt..', '.tct..', '.dml..', '.dmmb.', '.dmb..', 'dmmb..', 'mmb...'],
+        ['....tt', '...tct', '...dml', '..dmmb', '.dmmb.', 'dmmb..', 'mmb...'],
+        ['..ctc.', '..tlt.', '..dml.', '.dmmb.', '.dmb..', 'dmmb..', 'mmb...'],
+      ];
+      const COSMIC_CAT_LOAF = [
+        '....................',
+        '....................',
+        '....................',
+        '....................',
+        '....ll....ll........',
+        '...lppd..dppl.......',
+        '..dmmmmmmmmmmb......',
+        '.dmmbmmmmmmbmmb..tt.',
+        'dmbddmmmmddmmmb.tct.',
+        'dmpmmwwwwmmpmmbtml..',
+        'dmbmmmmmmmmmmbmmb...',
+        'dbbbbbbbbbbbbbbb....',
+        '.dbwwbbbbbwwbbbd....',
+        '..ddddddddddddd.....',
+        '....................',
+        '....................',
+      ];
+      const COSMIC_LUMI_BASE = [
+        '.......ww.......',
+        '......wccw......',
+        '.....wcclvw.....',
+        '....wccclvvw....',
+        '...wccclvvvpw...',
+        '..wcckllvvkpvw..',
+        '.wccckllvvkpvvw.',
+        '.wbbblllvvvpppw.',
+        '..wbbllvvvppdw..',
+        '...wblvvvppdw...',
+        '....wlvvppdw....',
+        '.....wvppdw.....',
+        '......wpdw......',
+        '.......ww.......',
+        '................',
+        '................',
+      ];
+      const COSMIC_JELLY_A = [
+        '.....cccccc.....',
+        '...ccwmmmmwcc...',
+        '..cmmppmmppmmc..',
+        '.cmppmvvvvmppmc.',
+        '.cpvvvwwwwvvvpc.',
+        '.cpvkcvvvvckvpc.',
+        '.cpvvvppppvvvpc.',
+        '..dvvvvvvvvvvd..',
+        '..cc..mm..pp..c.',
+        '...c..m...p..c..',
+        '..c...m....p..c.',
+        '...c..v...m..c..',
+        '......v...m.....',
+        '.......v........',
+        '................',
+        '................',
+      ];
+      const COSMIC_JELLY_B = [
+        '................',
+        '....cccccccc....',
+        '..ccwmmmmmmwcc..',
+        '.cmppmvvvvmppmc.',
+        '.cpvvvwwwwvvvpc.',
+        '.cpvkcvvvvckvpc.',
+        '.cpvvvppppvvvpc.',
+        '..dvvvvvvvvvvd..',
+        '...c..m...p..c..',
+        '..c....m..p...c.',
+        '...c..m....p.c..',
+        '....c.v...m.c...',
+        '.....v.....m....',
+        '................',
+        '................',
+        '................',
+      ];
+      const COSMIC_JELLY_C = [
+        '....cccccccc....',
+        '..ccwmmmmmmwcc..',
+        '.cmmppmmmmppmmc.',
+        '.cmppmvvvvmppmc.',
+        '.cpvvvwwwwvvvpc.',
+        '.cpvkcvvvvckvpc.',
+        '.cpvvvppppvvvpc.',
+        '..dvvvvvvvvvvd..',
+        '...cc.mm..pp.c..',
+        '..c...m...p...c.',
+        '...c..m...p..c..',
+        '..c...v....m..c.',
+        '.....v....m.....',
+        '......v.........',
+        '................',
+        '................',
+      ];
+      const COSMIC_CLAWD_BASE = [
+        '.......wc.......',
+        '......cpwc......',
+        '..llllllllllll..',
+        '..############..',
+        '..##c######c##..',
+        '..##w######w##..',
+        '..############..',
+        'pp############pp',
+        'ss############ss',
+        '..ssssssssssss..',
+        '...#.#....#.#...',
+        '...#.#....#.#...',
+        '................',
+      ];
+      const COSMIC_CLAWD_SLEEP = [
+        '................',
+        '................',
+        '................',
+        '................',
+        '..llllllllllll..',
+        '..############..',
+        '..##ss####ss##..',
+        '..############..',
+        'ss############ss',
+        '..ssssssssssss..',
+        '................',
+        '................',
+        '................',
+      ];
+      const COSMIC_EMOTES = {
+        heart: ['.p.p.', 'ppppp', 'ppwpp', '.ppp.', '..p..'],
+        star: ['..c..', '..c..', 'ccwcc', '..c..', '..c..'],
+        zzz: ['cccc.', '..c..', '.c...', 'cccc.'],
+      };
+
+      const state = {
+        themeId: 'xmas-pine',
+        motion: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'full',
+        ideState: 'idle',
+        effortLevel: 3,
+        vialPct: 0.36,
+        vialSlosh: 0,
+        pulseOpen: false,
+        thoughtOpen: false,
+        labLayer: 'all',
+        labRimStreaming: true,
+        petSpecies: 'novaCat',
+        petPose: 'walk',
+        petAtelierProp: 'tree',
+        dockCount: 2,
+        streamTimer: null,
+        doneTimer: null,
+      };
+
+      const rootEl = document.documentElement;
+      const ideShell = document.getElementById('ide-shell');
+      const topbar = document.getElementById('topbar');
+
+      window.addEventListener('scroll', () => {
+        topbar.classList.toggle('is-scrolled', window.scrollY > 12);
+      }, { passive: true });
+
+      document.getElementById('motion-select').value = state.motion;
+      rootEl.setAttribute('data-motion', state.motion);
+
+      function buildCrystalGlyphSvg(svgEl, theme, sizePx) {
+        const t = theme.tokens;
+        svgEl.setAttribute('width', String(sizePx));
+        svgEl.setAttribute('height', String(sizePx));
+        svgEl.innerHTML = `
+          <polygon points="12,1.5 14.8,8.5 22,12 14.8,15.5 12,22.5 9.2,15.5 2,12 9.2,8.5" fill="${t.accent1}" fill-opacity="0.26" stroke="${t.accent2}" stroke-width="1.3" />
+          <polygon points="12,4.5 13.7,9.8 19,12 13.7,14.2 12,19.5 10.3,14.2 5,12 10.3,9.8" fill="${t.accent3}" fill-opacity="0.82" />
+          <circle cx="12" cy="12" r="2.2" fill="${t.accent2}" />
+        `;
+      }
+
+      function applyThemeTokens(theme) {
+        const t = theme.tokens;
+        const rs = rootEl.style;
+        rs.setProperty('--bg', t.bg);
+        rs.setProperty('--sidebar', t.sidebar);
+        rs.setProperty('--card', t.card);
+        rs.setProperty('--popover', t.popover);
+        rs.setProperty('--surface-tint', t.surfaceTint);
+        rs.setProperty('--bubble', t.bubble);
+        rs.setProperty('--code-bg', t.codeBg);
+        rs.setProperty('--code-bd', t.codeBd);
+        rs.setProperty('--code-fg', t.codeFg);
+        rs.setProperty('--fg', t.fg);
+        rs.setProperty('--fg-2', t.fg2);
+        rs.setProperty('--fg-muted', t.fgMuted);
+        rs.setProperty('--accent-1', t.accent1);
+        rs.setProperty('--accent-2', t.accent2);
+        rs.setProperty('--accent-3', t.accent3);
+        rs.setProperty('--accent-4', t.accent4);
+        rs.setProperty('--on-accent', t.onAccent);
+        rs.setProperty('--edge', t.edge);
+        rs.setProperty('--edge-hi', t.edgeHi);
+        rs.setProperty('--divider', t.divider);
+        rs.setProperty('--send-grad', t.sendGrad);
+        rs.setProperty('--caustic', t.caustic);
+        rs.setProperty('--rim-grad', t.rimGrad);
+        rs.setProperty('--header-bg', t.headerBg);
+        rs.setProperty('--shadow-surface', t.shadow);
+        rootEl.setAttribute('data-xmas-theme', theme.id);
+        rootEl.setAttribute('data-polarity', theme.polarity);
+      }
+
+      function renderSidebarSwatches() {
+        const grid = document.getElementById('sb-swatch-grid');
+        grid.innerHTML = Object.values(THEMES)
+          .map((th) => {
+            const active = th.id === state.themeId ? 'is-active' : '';
+            const bgGrad = `linear-gradient(135deg, ${th.tokens.bg} 38%, ${th.tokens.accent1} 74%, ${th.tokens.accent2})`;
+            return `<button type="button" class="sb-swatch-tile ${active}" data-theme-id="${th.id}" title="${th.name}" aria-label="切换至${th.name}" style="background:${bgGrad};"></button>`;
+          })
+          .join('');
+        grid.querySelectorAll('.sb-swatch-tile').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.themeId = btn.dataset.themeId;
+            updateThemeUI();
+          });
+        });
+      }
+
+      function renderThemeGrid() {
+        const grid = document.getElementById('theme-grid');
+        grid.innerHTML = Object.values(THEMES)
+          .map((th) => {
+            const isSel = th.id === state.themeId;
+            const sw = [
+              th.tokens.bg,
+              th.tokens.card,
+              th.tokens.accent1,
+              th.tokens.accent2,
+              th.tokens.accent3,
+              th.tokens.accent4,
+            ];
+            return `
+              <button type="button" class="theme-card ${isSel ? 'is-selected' : ''}" data-theme-id="${th.id}">
+                <canvas class="theme-scene-preview" data-scene-theme="${th.id}" aria-hidden="true"></canvas>
+                <div class="theme-card-body">
+                  <div class="theme-card-top">
+                    <span class="theme-card-name">${th.name} · ${th.enName}</span>
+                    <span class="theme-card-meta">${th.polarityLabel} · ${th.contrastNote}</span>
+                  </div>
+                  <p class="theme-card-desc">${th.subtitle}</p>
+                  <div class="mini-swatch-strip">
+                    ${sw.map((c) => `<div class="mini-swatch-cell" style="background-color:${c};"></div>`).join('')}
+                  </div>
+                  <div class="theme-card-foot">
+                    <span>看板桌宠：${th.signatureText}</span>
+                    <span>互动道具：${th.toyName}</span>
+                  </div>
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+
+        grid.querySelectorAll('.theme-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.themeId = btn.dataset.themeId;
+            updateThemeUI();
+            document.getElementById('stage-ide').scrollIntoView({ behavior: state.motion === 'off' ? 'auto' : 'smooth', block: 'start' });
+          });
+        });
+
+        drawThemeCardScenes();
+      }
+
+      function drawThemeCardScenes() {
+        document.querySelectorAll('.theme-scene-preview').forEach((canvas) => {
+          const th = THEMES[canvas.dataset.sceneTheme];
+          if (!th) return;
+          const rect = canvas.getBoundingClientRect();
+          const w = Math.max(280, Math.round(rect.width || 560));
+          const h = Math.max(120, Math.round(rect.height || 132));
+          const dpr = Math.min(2, window.devicePixelRatio || 1);
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+          const ctx = canvas.getContext('2d');
+          ctx.save();
+          ctx.scale(dpr, dpr);
+
+          // Sky / Surface backdrop
+          const sky = ctx.createLinearGradient(0, 0, w, h);
+          sky.addColorStop(0, th.tokens.bg);
+          sky.addColorStop(0.65, th.tokens.sidebar);
+          sky.addColorStop(1, th.tokens.card);
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, w, h);
+
+          // Flowing aurora / hearth silk wave
+          ctx.beginPath();
+          ctx.moveTo(0, h);
+          for (let x = 0; x <= w; x += 16) {
+            const y = h * 0.62 + Math.sin(x * 0.015 + (th.polarity === 'light' ? 1.2 : 0.3)) * 16;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          const ribGrad = ctx.createLinearGradient(0, h * 0.35, 0, h);
+          ribGrad.addColorStop(0, th.tokens.accent1 + '44');
+          ribGrad.addColorStop(1, 'transparent');
+          ctx.fillStyle = ribGrad;
+          ctx.fill();
+
+          // Subtle pine tree silhouettes on right side
+          const trees = [
+            { x: w * 0.78, s: 1.0 },
+            { x: w * 0.86, s: 1.22 },
+            { x: w * 0.93, s: 0.85 },
+          ];
+          trees.forEach((tr) => {
+            ctx.fillStyle = th.polarity === 'dark' ? th.tokens.popover : th.tokens.accent1 + '22';
+            const thh = 56 * tr.s;
+            ctx.beginPath();
+            ctx.moveTo(tr.x, h - thh);
+            ctx.lineTo(tr.x - 16 * tr.s, h);
+            ctx.lineTo(tr.x + 16 * tr.s, h);
+            ctx.closePath();
+            ctx.fill();
+          });
+
+          // Fairy light garland arc across top
+          ctx.strokeStyle = th.tokens.divider;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, 14);
+          ctx.quadraticCurveTo(w * 0.5, 42, w, 12);
+          ctx.stroke();
+
+          for (let i = 1; i <= 11; i++) {
+            const t = i / 12;
+            const bx = w * t;
+            const by = (1 - t) * (1 - t) * 14 + 2 * (1 - t) * t * 42 + t * t * 12;
+            const col = th.fairyColors[i % th.fairyColors.length];
+            ctx.fillStyle = col + '44';
+            ctx.beginPath();
+            ctx.arc(bx, by + 3, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(bx, by + 3, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Stars / snow specks
+          for (let s = 0; s < 16; s++) {
+            const sx = ((s * 67 + 23) % 94) * 0.01 * w;
+            const sy = ((s * 43 + 19) % 72) * 0.01 * h + 16;
+            ctx.fillStyle = th.particleColors[s % th.particleColors.length];
+            ctx.globalAlpha = 0.72;
+            ctx.beginPath();
+            ctx.arc(sx, sy, (s % 3 === 0 ? 2.1 : 1.3), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          // Mini pixel pet duo preview on bottom-left of scene
+          ctx.imageSmoothingEnabled = false;
+          drawMascotSprite(ctx, th.signaturePair[0], th.id, 'walk', 1, 24, h - 54, 3, false);
+          drawMascotSprite(ctx, th.signaturePair[1], th.id, 'cheer', 2, 92, h - 54, 3, false);
+
+          ctx.restore();
+        });
+      }
+
+      function updateSpecSection(theme) {
+        const rows = [
+          ['cosmic-registry.js', 'DARK_STYLES / LIGHT_STYLES', `${theme.id} (${theme.polarity})`],
+          ['cat-sanctuary-client.js', 'COSMIC_THEME_CSS surface', `bg ${theme.tokens.bg} · bubble ${theme.tokens.bubble}`],
+          ['ripple-core.js', 'Horizon 丝带色域与节日粒子', `${theme.fxSummary}`],
+          ['vial-core.js', '512K 液态晶瓶四段渐变', theme.vial.join(' -> ')],
+          ['upstream-client.js', 'Effort Slider TONE_PAL', theme.tonePal.join(' / ')],
+          ['cat-sanctuary-client.js', '圣诞看板桌宠与互动道具', `${theme.signatureText} · ${theme.toyName}`],
+        ];
+        document.getElementById('spec-tbody').innerHTML = rows
+          .map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="tabular">${r[2]}</td></tr>`)
+          .join('');
+
+        document.getElementById('spec-json-title').textContent = `${theme.id}.tokens.json`;
+        const specObj = {
+          id: theme.id,
+          name: theme.name,
+          polarity: theme.polarity,
+          surface: {
+            background: theme.tokens.bg,
+            sidebar: theme.tokens.sidebar,
+            card: theme.tokens.card,
+            userBubble: theme.tokens.bubble,
+            backdropFilterOnBubble: 'none',
+          },
+          accents: [theme.tokens.accent1, theme.tokens.accent2, theme.tokens.accent3, theme.tokens.accent4],
+          vial4Stops: theme.vial,
+          effortTonePal: theme.tonePal,
+          signaturePets: theme.signaturePair,
+          festiveToy: theme.toyName,
+        };
+        document.getElementById('spec-json-pre').textContent = JSON.stringify(specObj, null, 2);
+      }
+
+      function updateEffortUI() {
+        const theme = THEMES[state.themeId];
+        const lvl = state.effortLevel;
+        const pct = [6, 25, 50, 75, 100][lvl];
+        const col = lvl === 0 ? theme.tokens.fgMuted : theme.tonePal[lvl - 1];
+        const lbl = EFFORT_LABELS[lvl];
+
+        document.getElementById('pop-effort-label').textContent = lbl;
+        document.getElementById('composer-effort-inline').textContent = lbl;
+        document.getElementById('lab-effort-text').textContent = `${lbl} · 圣诞光谱色阶`;
+
+        ['pop-effort-fill', 'lab-effort-fill'].forEach((id) => {
+          const el = document.getElementById(id);
+          el.style.width = `${pct}%`;
+          el.style.backgroundColor = col;
+        });
+
+        document.querySelectorAll('#pop-effort-stops .effort-stop, #lab-effort-stops .effort-stop').forEach((b) => {
+          b.classList.toggle('is-on', Number(b.dataset.level) === lvl);
+        });
+      }
+
+      function updatePetAtelierPanel() {
+        const theme = THEMES[state.themeId];
+        const sp = state.petSpecies;
+        const pal = theme.pets[sp];
+        const acc = theme.petAccessories[sp];
+        document.getElementById('pet-zoom-label').textContent = `${SPECIES_META[sp].label} · ${theme.name}装扮`;
+        document.getElementById('pet-outfit-desc').textContent = acc.desc;
+
+        const palKeys = [pal.d, pal.b, pal.m, pal.l, pal.p, pal.c, pal.g, pal.w];
+        document.getElementById('pet-pal-dots').innerHTML = palKeys
+          .map((c) => `<span class="pal-dot" title="${c}" style="background-color:${c};"></span>`)
+          .join('');
+      }
+
+      function updateThemeUI() {
+        const theme = THEMES[state.themeId];
+        applyThemeTokens(theme);
+
+        document.getElementById('stage-headline').textContent = theme.headline;
+        document.getElementById('stage-subtitle').textContent = theme.subtitle;
+        document.getElementById('msg-theme-name').textContent = theme.name;
+        document.getElementById('sb-pet-pair').textContent = theme.signatureText;
+        document.getElementById('popover-theme-readout').textContent = `晶核折射：${theme.name}`;
+        document.getElementById('code-filename').textContent = `cosmic-registry.js · ${theme.id}`;
+        document.getElementById('code-polarity-note').textContent =
+          theme.polarity === 'dark' ? 'Dark Polarity' : 'Light Polarity';
+        document.getElementById('lab-fx-summary').textContent = theme.fxSummary;
+        document.getElementById('lab-vial-spectrum-text').textContent = `四段光谱：${theme.name}`;
+        document.getElementById('lab-contrast-text').textContent = theme.contrastNote;
+        document.getElementById('assistant-prose').innerHTML =
+          `已激活「${theme.name}」：${theme.subtitle}点击底部圣诞树、水晶雪球或礼盒即可触发节日互动。<span class="stream-caret" aria-hidden="true"></span>`;
+
+        document.getElementById('ide-code-preview').textContent = [
+          `export const ${theme.id.replace('-', '_').toUpperCase()} = {`,
+          `  polarity: '${theme.polarity}',`,
+          `  surface: { bg: '${theme.tokens.bg}', card: '${theme.tokens.card}', bubble: '${theme.tokens.bubble}' },`,
+          `  vialStops: ['${theme.vial.join("', '")}'],`,
+          `  signaturePets: ['${theme.signaturePair.join("', '")}'],`,
+          `};`,
+        ].join('\n');
+
+        document.querySelectorAll('#header-theme-tabs .seg-btn').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.themeId === theme.id);
+        });
+
+        buildCrystalGlyphSvg(document.getElementById('glyph-crystal-svg'), theme, 16);
+        buildCrystalGlyphSvg(document.getElementById('lab-crystal-svg'), theme, 38);
+
+        renderSidebarSwatches();
+        renderThemeGrid();
+        updateEffortUI();
+        updatePetAtelierPanel();
+        updateSpecSection(theme);
+        syncDockPetsToTheme();
+        seedParticlesForCanvas(pageFx, theme);
+        seedParticlesForCanvas(ideFx, theme);
+        seedParticlesForCanvas(labFx, theme);
+      }
+
+      // ------------------------------------------------------------------
+      // Canvas FX Engine (Winter Sky + Fairy-Light Garland + Ribbons + Particles + Ripples)
+      // ------------------------------------------------------------------
+      const pageFx = { canvas: document.getElementById('page-winter-canvas'), particles: [], ripples: [], isPageBg: true };
+      const ideFx = { canvas: document.getElementById('ide-fx-canvas'), particles: [], ripples: [] };
+      const labFx = { canvas: document.getElementById('lab-fx-canvas'), particles: [], ripples: [] };
+
+      function seedParticlesForCanvas(ctxObj, theme) {
+        const count = ctxObj.isPageBg ? 52 : ctxObj === labFx ? 56 : 36;
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+          arr.push({
+            x: Math.random(),
+            y: Math.random(),
+            size: 1.6 + Math.random() * 3.0,
+            speed: 0.00016 + Math.random() * 0.00034,
+            drift: (Math.random() - 0.5) * 0.00022,
+            phase: Math.random() * Math.PI * 2,
+            color: theme.particleColors[i % theme.particleColors.length],
+            rot: Math.random() * Math.PI,
+          });
+        }
+        ctxObj.particles = arr;
+      }
+
+      function spawnRipple(ctxObj, nx, ny) {
+        const theme = THEMES[state.themeId];
+        ctxObj.ripples.push({
+          x: nx,
+          y: ny,
+          age: 0,
+          colors: theme.burstColors,
+        });
+      }
+
+      function drawFairyGarland(ctx, w, tSec, theme, motionMul, dropMax) {
+        const bulbs = 18;
+        ctx.save();
+        ctx.strokeStyle = theme.tokens.divider;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 6);
+        ctx.quadraticCurveTo(w * 0.5, dropMax, w, 6);
+        ctx.stroke();
+
+        for (let i = 1; i < bulbs; i++) {
+          const t = i / bulbs;
+          const bx = w * t;
+          const by = (1 - t) * (1 - t) * 6 + 2 * (1 - t) * t * dropMax + t * t * 6;
+          const col = theme.fairyColors[i % theme.fairyColors.length];
+          const tw = 0.55 + 0.45 * Math.sin(tSec * (2.2 + (i % 4) * 0.5) * (motionMul || 0.2) + i * 1.1);
+          ctx.fillStyle = col;
+          ctx.globalAlpha = 0.18 * tw;
+          ctx.beginPath();
+          ctx.arc(bx, by + 4, 11, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalAlpha = 0.55 + 0.4 * tw;
+          ctx.beginPath();
+          ctx.arc(bx, by + 4, 2.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawFxFrame(ctxObj, tSec, layerFilter) {
+        const canvas = ctxObj.canvas;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const tw = Math.round(rect.width * dpr);
+        const th = Math.round(rect.height * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+        const theme = THEMES[state.themeId];
+        const motionMul = state.motion === 'off' ? 0 : state.motion === 'subtle' ? 0.42 : 1;
+
+        // Top ambient glow & garland for full-page canopy or lab 'lights' layer
+        if (ctxObj.isPageBg) {
+          const glow = ctx.createRadialGradient(rect.width * 0.5, 0, 20, rect.width * 0.5, 0, rect.width * 0.65);
+          glow.addColorStop(0, theme.tokens.accent1 + (theme.polarity === 'dark' ? '1E' : '14'));
+          glow.addColorStop(1, 'transparent');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, rect.width, rect.height * 0.55);
+          drawFairyGarland(ctx, rect.width, tSec, theme, motionMul, 34);
+        }
+
+        // 1. Horizon Silk Ribbon
+        if (!ctxObj.isPageBg && (layerFilter === 'all' || layerFilter === 'ribbon')) {
+          const baseY = rect.height * 0.64;
+          theme.ribbon.forEach((col, idx) => {
+            ctx.beginPath();
+            const amp = (18 + idx * 9) * (motionMul === 0 ? 0.5 : 1);
+            const freq = 0.0044 + idx * 0.0017;
+            const shift = tSec * (0.5 + idx * 0.2) * motionMul;
+            ctx.moveTo(0, rect.height);
+            for (let x = 0; x <= rect.width + 24; x += 24) {
+              const y =
+                baseY +
+                Math.sin(x * freq + shift + idx * 1.4) * amp +
+                Math.cos(x * freq * 0.6 - shift * 0.7) * (amp * 0.45);
+              ctx.lineTo(x, y);
+            }
+            ctx.lineTo(rect.width, rect.height);
+            ctx.closePath();
+            const grad = ctx.createLinearGradient(0, baseY - 64, 0, rect.height);
+            grad.addColorStop(0, col);
+            grad.addColorStop(1, 'transparent');
+            ctx.fillStyle = grad;
+            ctx.fill();
+          });
+        }
+
+        if (ctxObj === labFx && (layerFilter === 'all' || layerFilter === 'lights')) {
+          drawFairyGarland(ctx, rect.width, tSec, theme, motionMul, 74);
+        }
+
+        // 2. Seasonal Particles (snow / ember / diamond / sugar)
+        if (layerFilter === 'all' || layerFilter === 'particles') {
+          const pType = theme.particleType;
+          const alphaBase = ctxObj.isPageBg ? 0.42 : 0.72;
+          for (const p of ctxObj.particles) {
+            if (motionMul > 0) {
+              if (pType === 'ember') {
+                p.y -= p.speed * 15 * motionMul;
+                p.x += Math.sin(tSec * 1.3 + p.phase) * 0.0003 * motionMul;
+                if (p.y < -0.04) {
+                  p.y = 1.04;
+                  p.x = Math.random();
+                }
+              } else {
+                p.y += p.speed * 13 * motionMul;
+                p.x += (p.drift + Math.sin(tSec * 0.85 + p.phase) * 0.0002) * motionMul;
+                if (p.y > 1.04) {
+                  p.y = -0.04;
+                  p.x = Math.random();
+                }
+              }
+              if (p.x > 1.02) p.x = -0.02;
+              if (p.x < -0.02) p.x = 1.02;
+            }
+
+            const pxX = p.x * rect.width;
+            const pxY = p.y * rect.height;
+            ctx.save();
+            ctx.translate(pxX, pxY);
+            ctx.rotate(p.rot + tSec * 0.28 * motionMul);
+            ctx.globalAlpha = pType === 'ember' ? alphaBase + 0.14 : alphaBase;
+
+            if (pType === 'snow') {
+              ctx.strokeStyle = p.color;
+              ctx.lineWidth = 1.1;
+              const r = p.size * 1.45;
+              for (let a = 0; a < 3; a++) {
+                ctx.rotate(Math.PI / 3);
+                ctx.beginPath();
+                ctx.moveTo(-r, 0);
+                ctx.lineTo(r, 0);
+                ctx.stroke();
+              }
+            } else if (pType === 'diamond') {
+              ctx.fillStyle = p.color;
+              const r = p.size * 1.2;
+              ctx.beginPath();
+              ctx.moveTo(0, -r);
+              ctx.lineTo(r * 0.65, 0);
+              ctx.lineTo(0, r);
+              ctx.lineTo(-r * 0.65, 0);
+              ctx.closePath();
+              ctx.fill();
+            } else if (pType === 'sugar') {
+              ctx.fillStyle = p.color;
+              const r = p.size * 1.05;
+              ctx.fillRect(-r * 0.5, -r * 0.5, r, r);
+            } else {
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              ctx.arc(0, 0, p.size * 0.82, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        // 3. Click Ripples + 8-point Starburst
+        for (let i = ctxObj.ripples.length - 1; i >= 0; i--) {
+          const rp = ctxObj.ripples[i];
+          rp.age += motionMul === 0 ? 0.04 : 0.017 * (0.6 + motionMul * 0.4);
+          if (rp.age >= 1) {
+            ctxObj.ripples.splice(i, 1);
+            continue;
+          }
+          const rx = rp.x * rect.width;
+          const ry = rp.y * rect.height;
+          rp.colors.slice(0, 3).forEach((col, ringIdx) => {
+            const prog = Math.max(0, rp.age - ringIdx * 0.1);
+            if (prog <= 0) return;
+            const radius = prog * Math.min(rect.width, rect.height) * 0.42;
+            ctx.beginPath();
+            ctx.arc(rx, ry, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = col;
+            ctx.globalAlpha = Math.max(0, (1 - prog) * 0.72);
+            ctx.lineWidth = 2.0 - prog;
+            ctx.stroke();
+          });
+
+          // Starburst spokes
+          const starR = rp.age * 36;
+          ctx.strokeStyle = theme.tokens.accent2;
+          ctx.globalAlpha = Math.max(0, (1 - rp.age) * 0.75);
+          ctx.lineWidth = 1.2;
+          for (let s = 0; s < 4; s++) {
+            const ang = (s * Math.PI) / 4;
+            ctx.beginPath();
+            ctx.moveTo(rx - Math.cos(ang) * starR, ry - Math.sin(ang) * starR);
+            ctx.lineTo(rx + Math.cos(ang) * starR, ry + Math.sin(ang) * starR);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // ------------------------------------------------------------------
+      // 512K Liquid Crystal Telemetry Vial Renderer
+      // ------------------------------------------------------------------
+      function drawVial(canvasId, fillRatio, tSec, slosh) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const tw = Math.round(rect.width * dpr);
+        const th = Math.round(rect.height * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+        const theme = THEMES[state.themeId];
+        const stops = theme.vial;
+        const motionMul = state.motion === 'off' ? 0 : state.motion === 'subtle' ? 0.45 : 1;
+
+        const padX = 10;
+        const padY = 8;
+        const vw = rect.width - padX * 2;
+        const vh = rect.height - padY * 2;
+        const r = 12;
+
+        function traceFlask() {
+          ctx.beginPath();
+          ctx.roundRect(padX, padY, vw, vh, r);
+        }
+
+        ctx.save();
+        traceFlask();
+        ctx.clip();
+
+        const liqTop = padY + vh * (1 - fillRatio);
+        const waveAmp = (2.1 + slosh * 6.5) * (motionMul === 0 ? 0.2 : 1);
+        ctx.beginPath();
+        ctx.moveTo(padX - 4, padY + vh + 4);
+        ctx.lineTo(padX - 4, liqTop);
+        for (let x = padX; x <= padX + vw + 4; x += 4) {
+          const y = liqTop + Math.sin(x * 0.15 + tSec * 3.2 * motionMul) * waveAmp;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(padX + vw + 4, padY + vh + 4);
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(0, padY + vh, 0, padY);
+        grad.addColorStop(0, stops[0]);
+        grad.addColorStop(0.42, stops[1]);
+        grad.addColorStop(0.78, stops[2]);
+        grad.addColorStop(1, stops[3]);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Festive snow / gold-leaf bubbles rising inside glass
+        for (let b = 0; b < 5; b++) {
+          const prog = (tSec * 0.26 * motionMul + b * 0.23) % 1;
+          const by = padY + vh - prog * (vh * fillRatio * 0.85);
+          const bx = padX + vw * (0.2 + ((b * 0.19) % 0.65));
+          if (by > liqTop + 4) {
+            ctx.beginPath();
+            ctx.arc(bx, by, 1.5, 0, Math.PI * 2);
+            ctx.fillStyle = b % 2 === 0 ? 'rgba(255,255,255,0.68)' : theme.tokens.accent2;
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // Outer glass rim & vertical highlight
+        traceFlask();
+        ctx.strokeStyle = theme.tokens.edgeHi;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(padX + 5, padY + 10);
+        ctx.lineTo(padX + 5, padY + vh - 10);
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // ------------------------------------------------------------------
+      // Composer Optical Rim Canvas (Only active during thinking/streaming)
+      // ------------------------------------------------------------------
+      function drawComposerRim(tSec) {
+        const canvas = document.getElementById('composer-rim-canvas');
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const tw = Math.round(rect.width * dpr);
+        const th = Math.round(rect.height * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+        const active = state.ideState === 'thinking' || state.ideState === 'streaming';
+        if (active && state.motion !== 'off') {
+          const theme = THEMES[state.themeId];
+          const angle = tSec * (state.ideState === 'streaming' ? 2.4 : 1.3);
+          const grad = ctx.createConicGradient(angle, rect.width * 0.5, rect.height * 0.5);
+          grad.addColorStop(0, 'transparent');
+          grad.addColorStop(0.18, theme.tokens.accent1);
+          grad.addColorStop(0.36, theme.tokens.accent2);
+          grad.addColorStop(0.55, theme.tokens.accent3);
+          grad.addColorStop(0.76, 'transparent');
+          grad.addColorStop(1, 'transparent');
+
+          ctx.beginPath();
+          ctx.roundRect(1.5, 1.5, rect.width - 3, rect.height - 3, 16);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // ------------------------------------------------------------------
+      // Authentic Obsidian Prism Pixel Mascot Engine + Christmas Props
+      // ------------------------------------------------------------------
+      function px(ctx, ox, oy, scale, x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(ox + x * scale), Math.round(oy + y * scale), Math.round(w * scale), Math.round(h * scale));
+      }
+
+      function drawGrid(ctx, grid, pal, ox, oy, scale) {
+        for (let y = 0; y < grid.length; y++) {
+          const row = grid[y];
+          for (let x = 0; x < row.length; x++) {
+            const ch = row[x];
+            if (ch === '.') continue;
+            const col = pal[ch] || pal.m;
+            if (!col) continue;
+            px(ctx, ox, oy, scale, x, y, 1, 1, col);
+          }
+        }
+      }
+
+      function drawEmote(ctx, key, pal, ox, oy, scale) {
+        const em = COSMIC_EMOTES[key];
+        if (!em) return;
+        drawGrid(ctx, em, pal, ox, oy, scale);
+      }
+
+      function drawMascotSprite(ctx, species, themeId, pose, tick, ox, oy, scale, flipX) {
+        const theme = THEMES[themeId];
+        const pal = theme.pets[species];
+        const acc = theme.petAccessories[species];
+        const blink = tick % 24 === 23;
+        const sec = tick * 0.18;
+        const bob =
+          pose === 'sleep'
+            ? 1
+            : pose === 'cheer'
+            ? (tick % 4 < 2 ? -2 : 0)
+            : pose === 'walk'
+            ? (tick % 4 < 2 ? 0 : -1)
+            : 0;
+
+        ctx.save();
+        const gridWidth = species === 'novaCat' ? 20 : 16;
+        if (flipX) {
+          ctx.translate(ox + gridWidth * scale, oy);
+          ctx.scale(-1, 1);
+          ox = 0;
+          oy = 0;
+        }
+
+        const y0 = oy + bob * scale;
+
+        // Ground shadow
+        px(ctx, ox, oy, scale, 3, 14, gridWidth - 6, 2, 'rgba(0,0,0,0.24)');
+
+        if (species === 'novaCat') {
+          let g;
+          if (pose === 'sleep') {
+            g = COSMIC_CAT_LOAF.slice();
+          } else {
+            g = COSMIC_CAT_BASE.slice();
+            const tail = COSMIC_CAT_TAILS[tick % 4];
+            for (let i = 0; i < 7; i++) g[4 + i] = g[4 + i].slice(0, 14) + tail[i];
+            if (blink) g[7] = 'dmbddmmmwddmmb' + tail[3];
+            else if (pose === 'cheer') {
+              g[6] = 'dmbcmmmmmmcbmb' + tail[2];
+              g[7] = 'dmcbcmwmmcbcmb' + tail[3];
+              g[8] = 'dmpmmwpwmmpmmb' + tail[4];
+            } else if (pose === 'starry') {
+              g[6] = 'dmbcbmmmmbcbmb' + tail[2];
+              g[7] = 'dmcwcbmmbcwcmb' + tail[3];
+              g[8] = 'dmpcbwwwmbcpmb' + tail[4];
+            }
+          }
+          drawGrid(ctx, g, pal, ox, y0, scale);
+        } else if (species === 'voidClawd') {
+          let g;
+          if (pose === 'sleep') {
+            g = COSMIC_CLAWD_SLEEP.slice();
+          } else {
+            g = COSMIC_CLAWD_BASE.slice();
+            if (pose === 'think') {
+              g[3] = '..#cccc##cccc#..';
+              g[4] = '..#cwwc##cwwc#..';
+              g[5] = '..#cccc##cccc#..';
+            } else if (blink) {
+              g[4] = '..############..';
+              g[5] = '..##ss####ss##..';
+            } else if (pose === 'cheer') {
+              g[4] = '..##c######c##..';
+              g[5] = '..#c#c####c#c#..';
+            }
+          }
+          const clawPal = { ...pal, '#': pal.m, s: pal.d };
+          drawGrid(ctx, g, clawPal, ox, y0 + 2 * scale, scale);
+        } else if (species === 'lumiPrism') {
+          const fl = pose === 'sleep' ? 1 : Math.round(Math.sin(sec * 1.6) * 1);
+          const g = COSMIC_LUMI_BASE.slice();
+          if (blink || pose === 'sleep') {
+            g[5] = '..wcccllvvvpvw..';
+            g[6] = '.wcckklvvkkpvvw.';
+          } else if (pose === 'cheer' || pose === 'starry') {
+            g[5] = '..wcccllvvvpvw..';
+            g[6] = '.wcckclvvpkpvvw.';
+          }
+          drawGrid(ctx, g, pal, ox, y0 + fl * scale, scale);
+          if (pose !== 'sleep') {
+            const ang = sec * 1.4;
+            for (let k = 0; k < 2; k++) {
+              const a = ang + k * Math.PI;
+              const sx = 7 + Math.round(Math.cos(a) * 8);
+              const sy = 6 + Math.round(Math.sin(a) * 2);
+              px(ctx, ox, y0 + fl * scale, scale, sx, sy, 2, 2, k === 0 ? pal.c : pal.g);
+            }
+          }
+        } else {
+          const frames = [COSMIC_JELLY_A, COSMIC_JELLY_B, COSMIC_JELLY_C];
+          const g = frames[tick % 3].slice();
+          if (blink || pose === 'sleep') g[5] = '.cpvkkvvvvkkvpc.';
+          else if (pose === 'cheer') {
+            g[4] = '.cpvkvwvvvvkvpc.';
+            g[5] = '.cpkvkvvvvkvkpc.';
+          }
+          drawGrid(ctx, g, pal, ox, y0, scale);
+        }
+
+        // Authentic Pixel Christmas Accessories Overlay (aligned to 16/20px width)
+        const cx = species === 'novaCat' ? 0 : 0;
+        const headY = pose === 'sleep' ? 2 : 0;
+
+        if (acc.hat === 'antlers') {
+          // Branching golden reindeer antlers + red holly berry
+          px(ctx, ox, y0, scale, 2 + cx, headY - 2, 1, 4, pal.g);
+          px(ctx, ox, y0, scale, 1 + cx, headY - 3, 2, 1, pal.g);
+          px(ctx, ox, y0, scale, 3 + cx, headY - 2, 2, 1, pal.g);
+          px(ctx, ox, y0, scale, 11 + cx, headY - 2, 1, 4, pal.g);
+          px(ctx, ox, y0, scale, 11 + cx, headY - 3, 2, 1, pal.g);
+          px(ctx, ox, y0, scale, 9 + cx, headY - 2, 2, 1, pal.g);
+          px(ctx, ox, y0, scale, 6 + cx, headY + 1, 2, 1, '#D9465A');
+        } else if (acc.hat === 'santaHat') {
+          const hx = species === 'novaCat' ? 2 : 3;
+          px(ctx, ox, y0, scale, hx, headY + 1, 10, 2, pal.w);
+          px(ctx, ox, y0, scale, hx + 1, headY - 1, 8, 2, '#D9465A');
+          px(ctx, ox, y0, scale, hx + 3, headY - 3, 5, 2, '#C4243D');
+          px(ctx, ox, y0, scale, hx + 8, headY - 2, 2, 2, pal.w);
+        } else if (acc.hat === 'starHalo' || acc.hat === 'candleHalo') {
+          px(ctx, ox, y0, scale, 7, headY - 3, 2, 3, pal.g);
+          px(ctx, ox, y0, scale, 6, headY - 2, 4, 1, pal.g);
+        } else if (acc.hat === 'iceCrown' || acc.hat === 'icingCrown') {
+          px(ctx, ox, y0, scale, 4, headY, 8, 1, pal.w);
+          px(ctx, ox, y0, scale, 4, headY - 2, 1, 2, pal.c);
+          px(ctx, ox, y0, scale, 7, headY - 3, 2, 3, pal.g);
+          px(ctx, ox, y0, scale, 11, headY - 2, 1, 2, pal.c);
+        } else if (acc.hat === 'earmuffs') {
+          const ex = species === 'novaCat' ? 0 : 1;
+          px(ctx, ox, y0, scale, ex, headY + 5, 2, 3, pal.p);
+          px(ctx, ox, y0, scale, ex + 13, headY + 5, 2, 3, pal.p);
+          px(ctx, ox, y0, scale, ex + 2, headY + 1, 11, 1, pal.w);
+        } else if (acc.hat === 'wreath') {
+          px(ctx, ox, y0, scale, 3, headY + 1, 10, 2, '#1B6B46');
+          px(ctx, ox, y0, scale, 5, headY + 1, 1, 1, '#C4243D');
+          px(ctx, ox, y0, scale, 10, headY + 1, 1, 1, '#C4243D');
+          px(ctx, ox, y0, scale, 7, headY + 1, 2, 1, '#E5BE67');
+        } else if (acc.hat === 'icingBow') {
+          px(ctx, ox, y0, scale, 2, headY + 2, 3, 1, pal.w);
+          px(ctx, ox, y0, scale, 10, headY + 2, 3, 1, pal.w);
+          px(ctx, ox, y0, scale, 6, headY + 10, 4, 2, '#B8293D');
+        } else if (acc.hat === 'auroraRibbon') {
+          px(ctx, ox, y0, scale, 5, headY + 1, 6, 1, pal.g);
+          px(ctx, ox, y0, scale, 6, headY + 2, 4, 1, pal.c);
+        }
+
+        // Scarf overlay on cats & clawds
+        if (acc.scarf === 'pine' || acc.scarf === 'plaid' || acc.scarf === 'cranberry') {
+          const sc = acc.scarf === 'pine' ? '#1B6B46' : acc.scarf === 'plaid' ? '#C4243D' : '#B8293D';
+          const sx = species === 'novaCat' ? 3 : 3;
+          px(ctx, ox, y0, scale, sx, 10, 9, 2, sc);
+          px(ctx, ox, y0, scale, sx + 7, 11, 2, 3, pal.g);
+        }
+
+        // Festive Pose Props & Emotes
+        if (pose === 'cocoa') {
+          px(ctx, ox, y0, scale, 14, 8, 3, 4, '#8B4513');
+          px(ctx, ox, y0, scale, 14, 8, 3, 1, '#FFFDF9');
+          const st = tick % 4 < 2 ? 0 : 1;
+          px(ctx, ox, y0, scale, 15 - st, 5, 1, 2, 'rgba(255,255,255,0.75)');
+        } else if (pose === 'think') {
+          px(ctx, ox, y0, scale, 14, -2, 2, 2, pal.c);
+          px(ctx, ox, y0, scale, 16, -4, 2, 2, pal.g);
+        } else if (pose === 'cheer') {
+          drawEmote(ctx, 'heart', pal, ox + 5 * scale, y0 - 6 * scale, scale);
+        } else if (pose === 'starry') {
+          drawEmote(ctx, 'star', pal, ox + 5 * scale, y0 - 6 * scale, scale);
+        } else if (pose === 'sleep') {
+          const zShift = tick % 6 < 3 ? 0 : -1;
+          drawEmote(ctx, 'zzz', pal, ox + 13 * scale, y0 + (1 + zShift) * scale, scale);
+        }
+
+        ctx.restore();
+      }
+
+      // Interactive Pixel Christmas Floor Props
+      function drawPixelChristmasTree(ctx, ox, oy, scale, tick, theme) {
+        const twinkle = tick % 6;
+        // Trunk & Pot
+        px(ctx, ox, oy, scale, 6, 15, 4, 3, '#6E3B1E');
+        px(ctx, ox, oy, scale, 5, 17, 6, 2, '#9A2535');
+        // Layered Evergreen Tiers
+        px(ctx, ox, oy, scale, 2, 12, 12, 3, '#135D47');
+        px(ctx, ox, oy, scale, 3, 9, 10, 3, '#187559');
+        px(ctx, ox, oy, scale, 4, 6, 8, 3, '#1E8D6C');
+        px(ctx, ox, oy, scale, 6, 3, 4, 3, '#2FB682');
+        // Golden Star Topper
+        px(ctx, ox, oy, scale, 7, 0, 2, 3, '#E5BE67');
+        px(ctx, ox, oy, scale, 6, 1, 4, 1, '#FBE29D');
+        // Twinkling Ornaments
+        px(ctx, ox, oy, scale, 5, 7, 1, 1, twinkle < 3 ? '#D9465A' : '#E5BE67');
+        px(ctx, ox, oy, scale, 10, 10, 1, 1, twinkle >= 3 ? '#8CE6D8' : '#D9465A');
+        px(ctx, ox, oy, scale, 4, 13, 1, 1, twinkle % 2 === 0 ? '#E5BE67' : '#FFFFFF');
+        px(ctx, ox, oy, scale, 11, 13, 1, 1, twinkle % 2 === 1 ? '#8CE6D8' : '#E5BE67');
+      }
+
+      function drawPixelSnowGlobe(ctx, ox, oy, scale, tick, shakeFrames, theme) {
+        // Wooden Base
+        px(ctx, ox, oy, scale, 3, 14, 10, 3, '#6E3B1E');
+        px(ctx, ox, oy, scale, 4, 13, 8, 1, '#E5BE67');
+        // Glass Dome
+        px(ctx, ox, oy, scale, 3, 4, 10, 9, 'rgba(140,230,216,0.22)');
+        px(ctx, ox, oy, scale, 5, 3, 6, 1, 'rgba(255,255,255,0.45)');
+        px(ctx, ox, oy, scale, 2, 6, 1, 6, 'rgba(255,255,255,0.35)');
+        px(ctx, ox, oy, scale, 13, 6, 1, 6, 'rgba(255,255,255,0.25)');
+        // Mini Pine inside Globe
+        px(ctx, ox, oy, scale, 7, 7, 2, 5, '#1B6B46');
+        px(ctx, ox, oy, scale, 6, 10, 4, 2, '#2FB682');
+        px(ctx, ox, oy, scale, 4, 12, 8, 1, '#FFFFFF');
+        // Swirling snow dots inside dome (intensifies when clicked!)
+        const count = shakeFrames > 0 ? 7 : 3;
+        for (let i = 0; i < count; i++) {
+          const sx = 4 + ((tick * 2 + i * 3) % 8);
+          const sy = 5 + ((tick + i * 2) % 7);
+          px(ctx, ox, oy, scale, sx, sy, 1, 1, '#FFFFFF');
+        }
+      }
+
+      function drawPixelGiftBox(ctx, ox, oy, scale, openFrames, theme) {
+        const lidLift = openFrames > 0 ? -2 : 0;
+        // Box body
+        px(ctx, ox, oy, scale, 3, 8, 10, 8, theme.tokens.accent4);
+        px(ctx, ox, oy, scale, 7, 8, 2, 8, theme.tokens.accent2);
+        // Lid
+        px(ctx, ox, oy, scale, 2, 6 + lidLift, 12, 2, theme.tokens.accent1);
+        px(ctx, ox, oy, scale, 6, 4 + lidLift, 4, 2, theme.tokens.accent2);
+        if (openFrames > 0) {
+          px(ctx, ox, oy, scale, 5, 2, 2, 2, '#FBE29D');
+          px(ctx, ox, oy, scale, 10, 1, 2, 2, theme.tokens.accent3);
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // Docked Pet Sanctuary Simulation + Interactive Props
+      // ------------------------------------------------------------------
+      const dockPets = [];
+      let dockToy = null;
+      const dockParticles = [];
+      let globeShakeFrames = 0;
+      let giftOpenFrames = 0;
+      let treeSparkFrames = 0;
+
+      function syncDockPetsToTheme() {
+        const theme = THEMES[state.themeId];
+        const order =
+          state.dockCount === 1
+            ? [theme.signaturePair[0]]
+            : state.dockCount === 2
+            ? [...theme.signaturePair]
+            : ['novaCat', 'voidClawd', 'lumiPrism', 'astralJelly'];
+
+        dockPets.length = 0;
+        order.forEach((sp, i) => {
+          dockPets.push({
+            species: sp,
+            x: 110 + i * 140,
+            dir: i % 2 === 0 ? 1 : -1,
+            speed: 0.44 + (i % 3) * 0.11,
+            happyUntil: 0,
+          });
+        });
+        document.getElementById('composer-pet-count').textContent =
+          state.dockCount === 1 ? '单宠专注' : state.dockCount === 2 ? '双宠伴随' : '四宠同台';
+      }
+
+      function drawIdePetDock(nowMs, tick) {
+        const canvas = document.getElementById('ide-pet-canvas');
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const tw = Math.round(rect.width * dpr);
+        const th = Math.round(rect.height * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+        const theme = THEMES[state.themeId];
+        const maxX = Math.max(220, rect.width - 260);
+        const motionMul = state.motion === 'off' ? 0 : state.motion === 'subtle' ? 0.5 : 1;
+
+        // Subtle winter floor line
+        ctx.strokeStyle = theme.tokens.divider;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(16, 94);
+        ctx.lineTo(rect.width - 16, 94);
+        ctx.stroke();
+
+        // Floor Interactive Props: Tree (left), Snow Globe & Gift Box (right-center)
+        const treeX = 24;
+        const globeX = Math.max(240, rect.width * 0.62);
+        const giftX = Math.max(300, rect.width * 0.72);
+        drawPixelChristmasTree(ctx, treeX, 38, 3, tick, theme);
+        drawPixelSnowGlobe(ctx, globeX, 44, 3, tick, globeShakeFrames, theme);
+        drawPixelGiftBox(ctx, giftX, 46, 3, giftOpenFrames, theme);
+
+        if (globeShakeFrames > 0) globeShakeFrames--;
+        if (giftOpenFrames > 0) giftOpenFrames--;
+        if (treeSparkFrames > 0) treeSparkFrames--;
+
+        // Draw festive thrown toy
+        if (dockToy) {
+          dockToy.age += 0.016;
+          if (dockToy.age > 5) {
+            dockToy = null;
+          } else {
+            const ty = 64 - Math.abs(Math.sin(dockToy.age * 7)) * 16;
+            px(ctx, dockToy.x - 8, ty, 3, 0, 0, 4, 4, theme.tokens.accent2);
+            px(ctx, dockToy.x - 8, ty, 3, 1, 1, 2, 2, theme.tokens.accent4);
+          }
+        }
+
+        // Update & draw pets
+        dockPets.forEach((pet) => {
+          let pose = 'walk';
+          if (state.ideState === 'thinking') pose = 'think';
+          else if (state.ideState === 'streaming' || state.ideState === 'done') pose = 'cheer';
+          if (nowMs < pet.happyUntil) pose = 'cheer';
+
+          if (motionMul > 0 && pose !== 'think') {
+            if (dockToy) {
+              const dx = dockToy.x - pet.x;
+              if (Math.abs(dx) > 14) {
+                pet.dir = dx > 0 ? 1 : -1;
+                pet.x += pet.dir * 1.45 * motionMul;
+              } else {
+                pose = 'cheer';
+              }
+            } else {
+              pet.x += pet.dir * pet.speed * motionMul;
+              if (pet.x < 86) {
+                pet.x = 86;
+                pet.dir = 1;
+              } else if (pet.x > maxX) {
+                pet.x = maxX;
+                pet.dir = -1;
+              }
+            }
+          }
+          drawMascotSprite(ctx, pet.species, state.themeId, pose, tick, pet.x, 44, 3, pet.dir < 0);
+        });
+
+        // Floating sparkle particles
+        for (let i = dockParticles.length - 1; i >= 0; i--) {
+          const dp = dockParticles[i];
+          dp.y -= 0.75;
+          dp.life -= 0.025;
+          if (dp.life <= 0) {
+            dockParticles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = dp.life;
+          px(ctx, dp.x, dp.y, 3, 0, 0, 2, 2, dp.color);
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.restore();
+      }
+
+      // Zoomed 8x Pixel Atelier Canvas
+      function drawZoomPetStage(tick) {
+        const canvas = document.getElementById('pet-zoom-canvas');
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const tw = Math.round(rect.width * dpr);
+        const th = Math.round(rect.height * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+        const theme = THEMES[state.themeId];
+        const floorY = Math.round(rect.height * 0.8);
+
+        ctx.strokeStyle = theme.tokens.divider;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(28, floorY);
+        ctx.lineTo(rect.width - 28, floorY);
+        ctx.stroke();
+
+        const scale = 8;
+        const hasProp = state.petAtelierProp !== 'none';
+        const petW = (state.petSpecies === 'novaCat' ? 20 : 16) * scale;
+        const ox = Math.round(hasProp ? rect.width * 0.38 - petW * 0.5 : (rect.width - petW) * 0.5);
+        const oy = Math.round(floorY - 15 * scale);
+
+        drawMascotSprite(ctx, state.petSpecies, state.themeId, state.petPose, tick, ox, oy, scale, false);
+
+        if (hasProp) {
+          const propX = Math.round(rect.width * 0.66);
+          const propScale = 6;
+          if (state.petAtelierProp === 'tree') {
+            drawPixelChristmasTree(ctx, propX, floorY - 19 * propScale, propScale, tick, theme);
+          } else if (state.petAtelierProp === 'globe') {
+            drawPixelSnowGlobe(ctx, propX, floorY - 17 * propScale, propScale, tick, 1, theme);
+          } else if (state.petAtelierProp === 'gift') {
+            drawPixelGiftBox(ctx, propX, floorY - 16 * propScale, propScale, tick % 12 < 6 ? 1 : 0, theme);
+          } else if (state.petAtelierProp === 'cocoa') {
+            px(ctx, propX, floorY - 12 * propScale, propScale, 2, 5, 10, 7, '#8B4513');
+            px(ctx, propX, floorY - 12 * propScale, propScale, 2, 5, 10, 2, '#FFFDF9');
+            px(ctx, propX, floorY - 12 * propScale, propScale, 12, 7, 2, 3, '#8B4513');
+            const st = tick % 4 < 2 ? 0 : 1;
+            px(ctx, propX, floorY - 12 * propScale, propScale, 5 + st, 1, 1, 3, theme.tokens.accent2);
+            px(ctx, propX, floorY - 12 * propScale, propScale, 8 - st, 2, 1, 2, theme.tokens.accent3);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // ------------------------------------------------------------------
+      // Interactions & Event Wiring
+      // ------------------------------------------------------------------
+      document.querySelectorAll('#header-theme-tabs .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.themeId = btn.dataset.themeId;
+          updateThemeUI();
+        });
+      });
+
+      document.getElementById('motion-select').addEventListener('change', (e) => {
+        state.motion = e.target.value;
+        rootEl.setAttribute('data-motion', state.motion);
+      });
+
+      function setIdeState(next) {
+        state.ideState = next;
+        ideShell.setAttribute('data-ide-state', next);
+        document.querySelectorAll('#ide-state-tabs .seg-btn').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.state === next);
+        });
+        const labels = { idle: '待机状态', thinking: '正在思考', streaming: '流式生成中', done: '任务完成' };
+        document.getElementById('conv-state-label').textContent = labels[next];
+        if (next === 'done') {
+          state.vialSlosh = 1.0;
+          dockPets.forEach((p) => { p.happyUntil = performance.now() + 2200; });
+        }
+      }
+
+      document.querySelectorAll('#ide-state-tabs .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setIdeState(btn.dataset.state));
+      });
+
+      document.querySelectorAll('.sb-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          document.querySelectorAll('.sb-row').forEach((r) => r.setAttribute('aria-current', 'false'));
+          row.setAttribute('aria-current', 'true');
+          document.getElementById('conv-title').textContent = row.querySelector('.sb-row-title').textContent;
+        });
+      });
+
+      document.getElementById('btn-new-conv').addEventListener('click', () => {
+        const scroll = document.getElementById('chat-scroll');
+        const theme = THEMES[state.themeId];
+        scroll.innerHTML = `
+          <div class="msg-user-wrap">
+            <div class="msg-user-bubble">新建冬日会话：当前激活「${theme.name}」。</div>
+          </div>
+          <div class="msg-assistant">
+            <p class="msg-prose">已创建空白对话画布，可以直接在下方输入消息测试流式光边与桌宠欢呼效果。<span class="stream-caret" aria-hidden="true"></span></p>
+          </div>
+        `;
+        spawnRipple(ideFx, 0.5, 0.5);
+      });
+
+      document.getElementById('btn-thought-toggle').addEventListener('click', () => {
+        state.thoughtOpen = !state.thoughtOpen;
+        document.getElementById('thought-body').hidden = !state.thoughtOpen;
+        document.getElementById('thought-arrow').textContent = state.thoughtOpen ? '-' : '+';
+        document.getElementById('btn-thought-toggle').setAttribute('aria-expanded', String(state.thoughtOpen));
+      });
+
+      const pulseBtn = document.getElementById('btn-pulse-toggle');
+      const pulsePop = document.getElementById('pulse-popover');
+      pulseBtn.addEventListener('click', () => {
+        state.pulseOpen = !state.pulseOpen;
+        pulsePop.classList.toggle('is-open', state.pulseOpen);
+        pulseBtn.setAttribute('aria-expanded', String(state.pulseOpen));
+      });
+
+      document.querySelectorAll('.effort-stop').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.effortLevel = Number(btn.dataset.level);
+          updateEffortUI();
+        });
+      });
+
+      // Composer live submit choreography
+      document.getElementById('composer-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('composer-input');
+        const text = input.value.trim() || '测试圣诞冬日流光波纹与桌宠庆祝';
+        input.value = '';
+
+        const scroll = document.getElementById('chat-scroll');
+        const userWrap = document.createElement('div');
+        userWrap.className = 'msg-user-wrap';
+        userWrap.innerHTML = `<div class="msg-user-bubble"></div>`;
+        userWrap.querySelector('.msg-user-bubble').textContent = text;
+        scroll.appendChild(userWrap);
+
+        const ast = document.createElement('div');
+        ast.className = 'msg-assistant';
+        const p = document.createElement('p');
+        p.className = 'msg-prose';
+        ast.appendChild(p);
+        scroll.appendChild(ast);
+        scroll.scrollTop = scroll.scrollHeight;
+
+        const theme = THEMES[state.themeId];
+        state.vialSlosh = 1.0;
+        spawnRipple(ideFx, 0.55, 0.82);
+
+        clearTimeout(state.streamTimer);
+        clearTimeout(state.doneTimer);
+        setIdeState('thinking');
+        p.innerHTML = '正在编排光学色带与像素桌宠节拍...<span class="stream-caret" aria-hidden="true"></span>';
+
+        state.streamTimer = setTimeout(() => {
+          setIdeState('streaming');
+          const reply = `已在「${theme.name}」主题下完成实时渲染校验：流式光边、512K 液态晶瓶波动以及底部圣诞桌宠均已同步至最新状态。`;
+          let idx = 0;
+          const typer = setInterval(() => {
+            idx = Math.min(reply.length, idx + 4);
+            p.innerHTML = `${reply.slice(0, idx)}<span class="stream-caret" aria-hidden="true"></span>`;
+            scroll.scrollTop = scroll.scrollHeight;
+            if (idx >= reply.length) {
+              clearInterval(typer);
+              state.doneTimer = setTimeout(() => {
+                setIdeState('done');
+                state.vialPct = Math.min(0.92, state.vialPct + 0.05);
+                const pct = Math.round(state.vialPct * 100);
+                const k = Math.round(state.vialPct * 512);
+                document.getElementById('lab-vial-slider').value = String(pct);
+                document.getElementById('lab-vial-pct-text').textContent = `${pct}% (${k}K)`;
+                document.getElementById('popover-vial-readout').textContent =
+                  `当前上下文 ${(k * 1000).toLocaleString()} / 512,000 tokens (${pct}%)`;
+              }, 350);
+            }
+          }, 40);
+        }, 550);
+      });
+
+      // Pet Sanctuary Click (Petting, Props, or Toy Toss)
+      document.getElementById('ide-pet-canvas').addEventListener('click', (e) => {
+        const canvas = e.currentTarget;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const theme = THEMES[state.themeId];
+
+        const treeX = 24;
+        const globeX = Math.max(240, rect.width * 0.62);
+        const giftX = Math.max(300, rect.width * 0.72);
+
+        if (x >= treeX && x <= treeX + 52) {
+          treeSparkFrames = 45;
+          document.getElementById('dock-status-text').textContent = '点亮了圣诞松树星光';
+          for (let i = 0; i < 6; i++) {
+            dockParticles.push({
+              x: treeX + 10 + Math.random() * 28,
+              y: 34 + Math.random() * 24,
+              life: 1,
+              color: i % 2 === 0 ? theme.tokens.accent2 : theme.tokens.accent4,
+            });
+          }
+          dockPets.forEach((p) => { p.happyUntil = performance.now() + 1800; });
+          return;
+        }
+
+        if (x >= globeX && x <= globeX + 52) {
+          globeShakeFrames = 75;
+          document.getElementById('dock-status-text').textContent = '摇动水晶雪花球，雪花纷飞';
+          for (let i = 0; i < 6; i++) {
+            dockParticles.push({
+              x: globeX + 8 + Math.random() * 32,
+              y: 40 + Math.random() * 18,
+              life: 1,
+              color: '#FFFFFF',
+            });
+          }
+          return;
+        }
+
+        if (x >= giftX && x <= giftX + 52) {
+          giftOpenFrames = 55;
+          document.getElementById('dock-status-text').textContent = '拆开圣诞礼盒，星芒飞出';
+          for (let i = 0; i < 6; i++) {
+            dockParticles.push({
+              x: giftX + 12 + Math.random() * 24,
+              y: 40 + Math.random() * 16,
+              life: 1,
+              color: i % 2 === 0 ? theme.tokens.accent2 : theme.tokens.accent3,
+            });
+          }
+          return;
+        }
+
+        let hitPet = null;
+        for (const p of dockPets) {
+          if (Math.abs(x - (p.x + 26)) < 30) {
+            hitPet = p;
+            break;
+          }
+        }
+        if (hitPet) {
+          hitPet.happyUntil = performance.now() + 2000;
+          document.getElementById('dock-status-text').textContent = `抚摸了 ${SPECIES_META[hitPet.species].label}`;
+          for (let i = 0; i < 4; i++) {
+            dockParticles.push({
+              x: hitPet.x + 12 + i * 9,
+              y: 36 - i * 4,
+              life: 1,
+              color: theme.tokens.accent4,
+            });
+          }
+        } else {
+          dockToy = { x: Math.max(88, Math.min(rect.width - 80, x)), age: 0 };
+          document.getElementById('dock-status-text').textContent = `投出了 ${theme.toyName}`;
+        }
+      });
+
+      document.getElementById('dock-count-select').addEventListener('change', (e) => {
+        state.dockCount = Number(e.target.value);
+        syncDockPetsToTheme();
+      });
+
+      // Lab Controls
+      document.getElementById('lab-fx-canvas').addEventListener('click', (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        spawnRipple(labFx, (e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height);
+      });
+
+      document.querySelectorAll('#lab-layer-tabs .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.labLayer = btn.dataset.layer;
+          document.querySelectorAll('#lab-layer-tabs .seg-btn').forEach((b) => {
+            b.classList.toggle('is-active', b === btn);
+          });
+        });
+      });
+
+      document.getElementById('lab-vial-slider').addEventListener('input', (e) => {
+        const pct = Number(e.target.value);
+        state.vialPct = pct / 100;
+        state.vialSlosh = Math.max(state.vialSlosh, 0.55);
+        const k = Math.round((pct / 100) * 512);
+        document.getElementById('lab-vial-pct-text').textContent = `${pct}% (${k}K)`;
+        document.getElementById('popover-vial-readout').textContent =
+          `当前上下文 ${(k * 1000).toLocaleString()} / 512,000 tokens (${pct}%)`;
+      });
+
+      document.getElementById('btn-slosh-vial').addEventListener('click', () => {
+        state.vialSlosh = 1.0;
+      });
+
+      document.getElementById('btn-toggle-rim-demo').addEventListener('click', (e) => {
+        state.labRimStreaming = !state.labRimStreaming;
+        const box = document.getElementById('lab-rim-demo');
+        box.classList.toggle('is-streaming', state.labRimStreaming);
+        e.currentTarget.textContent = state.labRimStreaming ? '切换静止态' : '开启流式态';
+      });
+
+      // Pet Atelier Controls
+      document.querySelectorAll('#pet-species-tabs .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.petSpecies = btn.dataset.species;
+          document.querySelectorAll('#pet-species-tabs .seg-btn').forEach((b) => {
+            b.classList.toggle('is-active', b === btn);
+          });
+          updatePetAtelierPanel();
+        });
+      });
+
+      document.querySelectorAll('#pet-pose-tabs .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.petPose = btn.dataset.pose;
+          document.querySelectorAll('#pet-pose-tabs .seg-btn').forEach((b) => {
+            b.classList.toggle('is-active', b === btn);
+          });
+        });
+      });
+
+      document.getElementById('pet-prop-select').addEventListener('change', (e) => {
+        state.petAtelierProp = e.target.value;
+      });
+
+      // Copy Spec JSON
+      document.getElementById('btn-copy-spec').addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        const txt = document.getElementById('spec-json-pre').textContent;
+        try {
+          await navigator.clipboard.writeText(txt);
+          btn.textContent = '已复制配置';
+          setTimeout(() => { btn.textContent = '复制主题配置'; }, 1800);
+        } catch {
+          btn.textContent = '请手动选中复制';
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        drawThemeCardScenes();
+      });
+
+      // ------------------------------------------------------------------
+      // Unified Animation Loop
+      // ------------------------------------------------------------------
+      function frame(nowMs) {
+        const tSec = nowMs * 0.001;
+        const tick = state.motion === 'off' ? 0 : Math.floor(nowMs / (state.motion === 'subtle' ? 280 : 170));
+        state.vialSlosh = Math.max(0, state.vialSlosh - 0.016);
+
+        drawFxFrame(pageFx, tSec, 'all');
+        drawFxFrame(ideFx, tSec, 'all');
+        drawFxFrame(labFx, tSec, state.labLayer);
+
+        drawVial('lab-vial-canvas', state.vialPct, tSec, state.vialSlosh);
+        if (state.pulseOpen) {
+          drawVial('popover-vial-canvas', state.vialPct, tSec, state.vialSlosh);
+        }
+
+        drawComposerRim(tSec);
+        drawIdePetDock(nowMs, tick);
+        drawZoomPetStage(tick);
+
+        requestAnimationFrame(frame);
+      }
+
+      updateThemeUI();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
