@@ -10,6 +10,43 @@
   const RIPPLE_INTRO_MS = 1600;
   const AURA_IDLE_SLEEP_MS = 1200;
 
+  const cfQ = (p, s) => s.split('|').map((v) => `[${p}="${v}"]`).join(',');
+  const CF_BASE =
+    'button,a[href],summary,label,select,input,textarea,.cursor-pointer,[contenteditable="true"],[contenteditable=""],[role^="menuitem"],' +
+    cfQ('role', 'button|link|option|tab|switch|checkbox|radio|slider|combobox|treeitem|textbox');
+  const CF_SKIP =
+    CF_BASE +
+    ',.agy-sidebar-row,.ag-v2-cat-sanctuary,.ag-prism-thought-overlay,.prose,.markdown-body,.surface-composer-card,[data-markdown-root],[data-op-thought-panel="1"],[data-lexical-editor="true"],#antigravity\\.agentSidePanelInputBox,' +
+    cfQ('data-testid', 'conversation-row-sidebar|conversation-row-history|project-header|pinned-section-header|agent-response|planner-response-text|artifact-view|agent-input-box');
+  const CF_SHDW = CF_BASE + ',.chip,.q-row,.act-btn,.pv-btn,.ctx-mcard[data-clickable="1"]';
+  const CF_COL = /^(?:thinking|worked-for|tool-group)-collapsible/;
+
+  function shouldSkipClickFx(ev) {
+    if (!ev) return false;
+    const r = ev.target, e = r && r.nodeType === 3 ? r.parentElement : r;
+    if (e) {
+      if (e.isContentEditable === true) return true;
+      try { if (e.closest?.(CF_SKIP)) return true; } catch {}
+      for (let c = e, i = 0; c && i < 12; c = c.parentElement, i++) {
+        const t = c.previousElementSibling?.getAttribute?.('data-testid');
+        if (t && CF_COL.test(t)) return true;
+      }
+      try {
+        const cur = (typeof window !== 'undefined' ? window : G)?.getComputedStyle?.(e)?.cursor;
+        if (e.nodeType === 1 && (cur === 'pointer' || cur === 'grab')) return true;
+      } catch {}
+    }
+    try {
+      const p = ev.composedPath?.();
+      if (Array.isArray(p)) for (let i = 0; i < p.length && i < 12; i++) {
+        const n = p[i];
+        if (!n || n === r) break;
+        if (n.nodeType === 1 && (n.isContentEditable === true || n.matches?.(CF_SHDW))) return true;
+      }
+    } catch {}
+    return false;
+  }
+
   const parseAmbientScale = (raw) =>
     G.__agPrismRipple?.parseAmbientScale
       ? G.__agPrismRipple.parseAmbientScale(raw)
@@ -241,25 +278,18 @@
       const caf = (id) => id && cancelAnimationFrame(id);
       const hP = () => Boolean(document.hidden || wb || isAB());
 
-      const isPixelRainbow = () => {
-        const html = getRootHtml();
-        const sp = resolveSpectrumMode(isDarkTheme());
-        return isCosStr(sp) || (sp === 'rainbow' && html?.getAttribute?.('data-ag-rainbow-style') === 'pixel');
-      };
       const syncG = (w, h) => {
         if (w <= 0 || h <= 0) return;
         const sp = resolveSpectrumMode(isDarkTheme());
         const isOpt = sp === 'silk' || sp === 'champagne';
         const isCos = isCosStr(sp);
-        const pxMode = isPixelRainbow();
-        const scale = (isOpt || isCos) ? M.min(window.devicePixelRatio || 1, 2) : pxMode ? 1 : 0.6;
+        const scale = (isOpt || isCos) ? M.min(window.devicePixelRatio || 1, 2) : 0.6;
         let gw = w, gh = h;
         if (isCos && M.abs(scale - M.round(scale)) > 0.01 && typeof host.getBoundingClientRect === 'function') {
           const r = gR(host);
           if (r && r.width > 0 && r.height > 0) { gw = r.width; gh = r.height; }
         }
-        if (pxMode && !isCos) setAttrIfChanged(glowCanvas, 'data-ag-rainbow-pixel', '1');
-        else if (glowCanvas.hasAttribute?.('data-ag-rainbow-pixel')) glowCanvas.removeAttribute('data-ag-rainbow-pixel');
+        if (glowCanvas.hasAttribute?.('data-ag-rainbow-pixel')) glowCanvas.removeAttribute('data-ag-rainbow-pixel');
         state.glow?.resize?.(gw, gh, scale);
         if (!glowCanvas.width || !glowCanvas.height) {
           glowCanvas.width = M.max(1, M.round(gw * scale));
@@ -595,6 +625,7 @@
 
       state.onPress = (ev) => {
         if (ev.button !== 0 || motionReduced() || resolveAmbientScale() <= 0.001 || G.__agSkipClk?.(ev.target)) return;
+        if (shouldSkipClickFx(ev)) return;
         if (!isAB()) wb = false;
         const rect = typeof host.getBoundingClientRect === 'function' ? gR(host) : gR(canvas);
         cachedCanvasRect = rect;
@@ -725,7 +756,7 @@
     };
   }
 
-  const api = { createHomeRippleController };
+  const api = { createHomeRippleController, shouldSkipClickFx };
   if (typeof module === 'object' && module.exports) module.exports = api;
   G.__agPrismHomeRippleHost = api;
 })(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this);

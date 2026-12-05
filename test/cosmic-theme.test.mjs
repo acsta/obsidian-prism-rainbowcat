@@ -367,6 +367,12 @@ test('4. Channel 8 Cosmic Sanctuary mounts 4 companions + 4 distinct sci-fi toys
   assert.ok(mountedCss.textContent.includes('--ag-cos-r-card:16px'));
   assert.ok(mountedCss.textContent.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));
   assert.equal(mountedCss.textContent.includes('unknown-style'), false);
+  assert.ok(mountedCss.textContent.includes('--_fr:color-mix(in srgb,var(--primary) 42%,transparent)!important;'), 'Cosmic base must define focus ring token --_fr');
+  assert.ok(mountedCss.textContent.includes('--ag-cs-tonal-3:#0E1C38!important;'), 'Cosmic cobalt must override tonal-3 so tables/headers stay cobalt blue instead of purple');
+  assert.ok(mountedCss.textContent.includes('--ag-cs-tonal-3:#13112D!important;'), 'Cosmic violet must declare dedicated indigo-violet tonal-3');
+  assert.ok(mountedCss.textContent.includes('--ag-cs-tonal-3:#F2E4CC!important;'), 'Cosmic dawn light must use distinct warm table header tint');
+  assert.ok(mountedCss.textContent.includes('--ag-cs-tonal-3:#FAF0C8!important;'), 'Cosmic honey light must use distinct honey table header tint');
+  assert.ok(mountedCss.textContent.includes('--ag-cs-tonal-3:#E5F2E4!important;'), 'Cosmic verdant light must use distinct sage table header tint');
   cssPal = 'obsidian';
   catSanctuary.syncCosmicThemeStyle(cssDoc);
   assert.equal(mountedCss, null);
@@ -738,10 +744,19 @@ test('9. Pulse Shadow DOM popups (#quota-card/#context-card/#cache-card/#speed-c
   const cosLine = ifSrc.slice(ifSrc.indexOf(':host-context(html[data-ag-cs-palette="cosmic"])'));
   assert.equal(cosLine.includes('--_qa:linear-gradient(135deg,rgba(32,20,58,.96),rgba(17,12,38,.96))!'), false, 'inline-fallback.js cosmic fallback must not use !important to crush Channel 8 light styles');
 
-  // 2) buildCosmicPulseShadowCss covers all 12 styles with high specificity and zero dark-Nova leak on light styles
+  // 2) buildCosmicPulseShadowCss covers all 12 styles with high specificity, strict cosmic-only scoping, and zero dark-Nova leak on light styles
   for (const st of ['nova', 'violet', 'cobalt', 'emerald', 'crimson', 'eclipse', 'dawn', 'honey', 'verdant', 'sakura', 'glacier', 'wisteria']) {
     const css = catSanctuary.buildCosmicPulseShadowCss(st, false);
-    assert.ok(css.includes(':host-context(html[data-ag-cs-style][data-ag-cs-palette="cosmic"])'), `${st} Pulse CSS must out-specify inline-fallback`);
+    const scope = ':host-context(html[data-ag-cs-style][data-ag-cs-style][data-ag-cs-palette="cosmic"])';
+    assert.ok(css.includes(scope), `${st} Pulse CSS must strictly scope & out-specify inline-fallback`);
+    // Every top-level selector group must start with the cosmic :host-context scope (zero bare :host / .card / .context-ring::after leak!)
+    const blocks = css.split('}').map((b) => b.trim()).filter(Boolean);
+    for (const blk of blocks) {
+      const selPart = blk.slice(0, blk.indexOf('{'));
+      for (const s of selPart.split(',')) {
+        assert.ok(s.trim().startsWith(scope), `${st} selector must stay strictly scoped to cosmic: ${s.trim()}`);
+      }
+    }
     for (const sel of ['.q-row.q-active', '.q-head-model', '.q-bar>i', '.q-tag', '.ctx-mcard', '.ctx-model-dl dd', '.act-btn', '.context-ring::after']) {
       assert.ok(css.includes(sel), `${st} Pulse CSS must explicitly style ${sel}`);
     }
@@ -988,4 +1003,172 @@ test('12. Layout & UX guard: wide Markdown tables are unclipped and click FX ski
   const homeSrc = fs.readFileSync(path.join(ROOT, 'home-ripple-host.js'), 'utf8');
   assert.ok(uiSrc.includes('__agSkipClk'), 'ui-runtime click ripple must check __agSkipClk');
   assert.ok(homeSrc.includes('__agSkipClk'), 'home-ripple-host onPress must check __agSkipClk');
+});
+
+test('13. Rainbow & Fluid aesthetic overhaul: Rainbow pixel mode removed, Silk/Champagne/Rainbow Pulse & Vial mutually independent with zero Cosmic leakage', () => {
+  // 1) Rainbow pixel settings completely removed
+  assert.equal(settingsPanel.PRISM_SETTINGS_SCHEMA.rainbowStyle, undefined);
+  assert.equal(settingsPanel.PRISM_SETTINGS_SCHEMA.rainbowPixelSize, undefined);
+  assert.equal(Object.prototype.hasOwnProperty.call(cdp.DEFAULT_CONFIG, 'rainbowStyle'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(cdp.DEFAULT_CONFIG, 'rainbowPixelSize'), false);
+
+  // 2) style.css carries upgraded Silk (pearlescent organza), Champagne (obsidian liquid gold + platinum secondary), and Rainbow (zero grain)
+  const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+  assert.equal(css.includes('--ag-grain-svg'), false, 'Dirty SVG grain overlay must be removed from Rainbow');
+  assert.ok(css.includes('--background:#F8F7FC !important') && css.includes('--sidebar:#F0EFF7 !important'), 'Silk must use pearlescent ivory canvas & mist sidebar');
+  assert.ok(css.includes('--background:#080706 !important') && css.includes('--sidebar:#110F0D !important') && css.includes('--secondary-foreground:#CFCBC4 !important'), 'Champagne must use velvet obsidian canvas, brushed obsidian sidebar & platinum secondary text');
+  assert.ok(css.includes('--background:#080A11 !important') && css.includes('--background:#FAFBFD !important'), 'Rainbow must use obsidian dark & porcelain light surfaces');
+  assert.ok(css.includes('html[data-ag-cs-style][data-ag-cs-palette="silk"]') && css.includes('.ces-set{background:rgba(255,255,255,.97)'), 'Silk must style its own light .ces-set popover');
+  assert.ok(css.includes('html[data-ag-cs-style][data-ag-cs-palette="champagne"]') && css.includes('.ces-set{background:rgba(16,13,10,.97)'), 'Champagne must style its own obsidian .ces-set popover');
+  assert.ok(css.includes('html[data-ag-cs-style][data-ag-cs-palette="champagne"] :is(.light,.light-theme,.theme-light,[data-theme="light"],[data-agy-theme="light"])'), 'Champagne must seal CSS variables against hostile Light host wrappers');
+  assert.ok(css.includes('html[data-ag-cs-style][data-ag-cs-palette="silk"] :is(.dark,.dark-theme,.theme-dark,[data-theme="dark"],[data-agy-theme="dark"])'), 'Silk must seal CSS variables against hostile Dark host wrappers');
+  assert.ok(css.includes('[data-testid="conversation-row-sidebar"][data-selected="true"]:not([data-ag-cs-row-running="1"])::after,& .agy-sidebar-row[data-selected="true"]:not([data-ag-cs-row-running="1"])::after{display:none !important;content:none !important;}'), 'Silk & Champagne floating capsules must suppress the 2.5px left accent bar');
+
+  // 3) inline-fallback.js defines independent Pulse Shadow DOM themes for Silk, Champagne, and Dark/Light Rainbow with explicit context-ring holes & #context-card specificity
+  const ifSrc = fs.readFileSync(path.join(ROOT, 'vendor', 'pulse-dashboard', 'inline-fallback.js'), 'utf8');
+  assert.ok(ifSrc.includes(':host-context(html[data-ag-cs-palette="silk"]) .context-ring::after{$7#F8F7FC!}'), 'Silk Pulse must paint pearlescent context-ring hole');
+  assert.ok(ifSrc.includes(':host-context(html[data-ag-cs-palette="champagne"]) .context-ring::after{$7#080706!}'), 'Champagne Pulse must paint obsidian context-ring hole');
+  assert.ok(ifSrc.includes(':host-context(html[data-ag-cs-palette="champagne"]) #context-card[data-ag-pulse-vial-mode] .pv-seg[data-layer-slice="0"]'), 'Champagne #context-card token bar must beat fallback ID specificity');
+  assert.ok(ifSrc.includes(':host-context(html[data-ag-cs-palette="silk"]) #context-card[data-ag-pulse-vial-mode] .pv-seg[data-layer-slice="0"]'), 'Silk #context-card token bar must beat fallback ID specificity');
+  assert.ok(ifSrc.includes(':host-context(html[data-ag-cs-accent="rainbow"]) .context-ring::after{$7#080A11!}'), 'Dark Rainbow Pulse must paint obsidian context-ring hole');
+  assert.ok(ifSrc.includes(':host-context(html[data-ag-cs-theme="light"][data-ag-cs-accent="rainbow"]) .context-ring::after{$7#FAFBFD!}'), 'Light Rainbow Pulse must paint porcelain context-ring hole');
+
+  // 4) vial-core.js gives Champagne, Silk & Rainbow dedicated 512K Liquid Vial spectra (fixing cobalt-blue Molten Gold & Rainbow bugs)
+  const vialSrc = fs.readFileSync(path.join(ROOT, 'vial-core.js'), 'utf8');
+  assert.ok(vialSrc.includes("if (pal === 'champagne' || pal === 'silk') return pal;"), 'vial-core must detect silk & champagne palettes');
+  assert.ok(vialSrc.includes("rawTone === 'rainbow'") && vialSrc.includes("rawPal === 'rainbow'"), 'vial-core must preserve rainbow accentTone so Rainbow 512K Vial uses u_accent=4.0 instead of Cobalt');
+  assert.ok(vialSrc.includes('if (u_accent > 12.5)') && vialSrc.includes("champagne: [[0, '#5C2406']") && vialSrc.includes("silk: [[0, '#14B8A6']"), 'vial-core WebGL2 & 2D fallback must render molten gold & organza silk liquids');
+
+  // 5) cdp.js fast-refresh & ui-runtime.js actively purge #ag-prism-cosmic-pulse-css on non-cosmic palettes
+  const cdpRefresh = cdp.buildConfigRefreshExpression({ ...cdp.DEFAULT_CONFIG, palette: 'silk' });
+  assert.ok(cdpRefresh.includes('#ag-prism-cosmic-pulse-css'), 'Fast config refresh must purge Cosmic Pulse shadow styles when leaving cosmic');
+  const uiSrc = fs.readFileSync(path.join(ROOT, 'ui-runtime.js'), 'utf8');
+  assert.ok(uiSrc.includes('#ag-prism-cosmic-pulse-css'), 'ui-runtime must purge Cosmic Pulse shadow styles when switching away from cosmic');
+});
+
+test('14. Sidebar sticky header opacity & click FX target exclusion (buttons, agent output, user input box)', () => {
+  // 1) Cosmic CSS defines host-proof --ag-sb-surf & --_rb, prevents sticky bleed-through, keeps project action buttons unobstructed, and removes double selected accent bar
+  const cosCss = catSanctuary.COSMIC_THEME_CSS;
+  for (const hex of ['#080612', '#070613', '#050B18', '#EDE0C7', '#FAF1C9', '#E5EFE3']) {
+    assert.ok(cosCss.includes(`--ag-sb-surf:${hex}!important;`), `COSMIC_THEME_CSS must pin explicit --ag-sb-surf:${hex} immune to host --sidebar overrides`);
+  }
+  assert.ok(
+    cosCss.includes('[data-testid="sidebar-split"]>div:first-child [role="navigation"]{position:relative!important;isolation:isolate!important;background-color:transparent!important;background-image:none!important;--sidebar:var(--ag-sb-surf)!important;--color-sidebar:var(--ag-sb-surf)!important;}'),
+    'COSMIC_THEME_CSS must re-pin --sidebar to --ag-sb-surf on navigation and float ambient wash on ::after'
+  );
+  assert.ok(
+    cosCss.includes('[data-testid="sidebar-split"]>div:first-child :is([class*="overflow-y"] .bg-sidebar,[data-testid="section-header"]):not(button):not([data-testid="project-header"]):not([data-testid="conversation-row-sidebar"]):not(.agy-sidebar-row):not([data-selected="true"]){background-color:var(--ag-sb-surf)!important;}'),
+    'COSMIC_THEME_CSS must paint opaque --ag-sb-surf on scrollable .bg-sidebar/section-header while excluding project-header buttons'
+  );
+  assert.ok(
+    cosCss.includes('[data-testid="sidebar-split"]>div:first-child :is([data-testid="pinned-section-header"],[data-testid="coordinator-section-header"]){background-color:var(--ag-sb-surf)!important;z-index:2;}'),
+    'COSMIC_THEME_CSS must keep pinned/coordinator headers opaque at z-index:2 above scrolling rows'
+  );
+  assert.equal(cosCss.includes('z-index:10;'), false, 'COSMIC_THEME_CSS must never force z-index:10 on sticky/bg-sidebar (buries project row +/more action buttons)');
+  assert.equal(cosCss.includes('inset 2.5px 0 0 var(--primary)'), false, 'COSMIC_THEME_CSS must not draw duplicate inset left accent bar colliding with style.css ::after pill');
+  assert.equal(/[^\x00-\x7F]/.test(cosCss), false, 'COSMIC_THEME_CSS must remain pure ASCII');
+  assert.equal(cosCss.includes(':has('), false, 'COSMIC_THEME_CSS must have zero :has() selectors');
+
+  // 2) Target exclusion helpers in both cat-sanctuary-client.js and home-ripple-host.js
+  const homeRippleHost = require(path.join(ROOT, 'home-ripple-host.js'));
+  const checkers = [
+    ['cosmic', catSanctuary.shouldSkipCosmicClickFx],
+    ['homeRipple', homeRippleHost.shouldSkipClickFx],
+  ];
+
+  const makeMockTarget = ({ matchTokens = [], prevTestId = '', contentEditable = false, cursor = 'default' } = {}) => {
+    const tokens = new Set(matchTokens);
+    const matchesSimple = (sel) =>
+      String(sel)
+        .split(',')
+        .map((s) => s.trim())
+        .some((part) => tokens.has(part));
+    const el = {
+      nodeType: 1,
+      isContentEditable: contentEditable,
+      previousElementSibling: prevTestId ? { getAttribute: (k) => (k === 'data-testid' ? prevTestId : null) } : null,
+      parentElement: null,
+      matches: matchesSimple,
+      closest: (sel) => (matchesSimple(sel) ? el : null),
+      _cursor: cursor,
+    };
+    return el;
+  };
+
+  const origGetComputedStyle = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = (el) => ({ cursor: el?._cursor || 'default' });
+  try {
+    for (const [label, fn] of checkers) {
+      assert.equal(typeof fn, 'function', `${label} must export click-FX skip helper`);
+      // Clickable buttons & controls -> skipped
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['button'] }) }), true, `${label}: <button> skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[role="button"]'] }) }), true, `${label}: role=button skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['.cursor-pointer'] }) }), true, `${label}: .cursor-pointer skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[data-testid="conversation-row-sidebar"]'] }) }), true, `${label}: sidebar row skipped`);
+      assert.equal(fn({ target: makeMockTarget({ cursor: 'pointer' }) }), true, `${label}: computed cursor:pointer skipped`);
+      // Shadow DOM button via composedPath -> skipped
+      const shadowHost = makeMockTarget({});
+      const shadowChip = makeMockTarget({ matchTokens: ['.chip'] });
+      assert.equal(
+        fn({ target: shadowHost, composedPath: () => [shadowChip, { nodeType: 11 }, shadowHost] }),
+        true,
+        `${label}: Shadow DOM clickable .chip skipped`
+      );
+      // Agent text output -> skipped
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[data-testid="agent-response"]'] }) }), true, `${label}: agent-response skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[data-testid="planner-response-text"]'] }) }), true, `${label}: planner-response-text skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[data-markdown-root]'] }) }), true, `${label}: data-markdown-root skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[data-testid="artifact-view"]'] }) }), true, `${label}: artifact-view skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['.ag-prism-thought-overlay'] }) }), true, `${label}: thought overlay skipped`);
+      assert.equal(fn({ target: makeMockTarget({ prevTestId: 'thinking-collapsible-trigger' }) }), true, `${label}: expanded thought sibling skipped`);
+      // User input box -> skipped
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[data-testid="agent-input-box"]'] }) }), true, `${label}: agent-input-box skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['.surface-composer-card'] }) }), true, `${label}: surface-composer-card skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['[data-lexical-editor="true"]'] }) }), true, `${label}: lexical editor skipped`);
+      assert.equal(fn({ target: makeMockTarget({ matchTokens: ['textarea'] }) }), true, `${label}: textarea skipped`);
+      assert.equal(fn({ target: makeMockTarget({ contentEditable: true }) }), true, `${label}: isContentEditable skipped`);
+      // Blank canvas / empty area -> allowed!
+      assert.equal(fn({ target: makeMockTarget({}) }), false, `${label}: blank background allowed`);
+      assert.equal(fn({ button: 0, clientX: 200, clientY: 200 }), false, `${label}: targetless synthetic event allowed`);
+    }
+
+    // 3) syncCosmicClickFx end-to-end: spawns burst on empty background, suppresses on button/agent-output/composer
+    const listeners = new Map();
+    const appended = [];
+    const origWin = globalThis.window;
+    const fakeWin = {
+      addEventListener: (t, cb) => listeners.set(t, cb),
+      removeEventListener: (t) => listeners.delete(t),
+      getComputedStyle: (el) => ({ cursor: el?._cursor || 'default' }),
+      matchMedia: () => ({ matches: false }),
+    };
+    const fakeDoc = {
+      documentElement: {
+        getAttribute: (k) => (k === 'data-ag-cs-palette' ? 'cosmic' : k === 'data-ag-cosmic-style' ? 'dawn' : k === 'data-ag-cs-motion' ? 'ultra' : k === 'data-ag-cs-ambient' ? '1' : null),
+      },
+      body: { appendChild: (el) => { appended.push(el); return el; } },
+      createElement: () => ({ className: '', style: { cssText: '' }, setAttribute() {}, appendChild() {}, remove() {} }),
+    };
+    globalThis.window = fakeWin;
+    try {
+      catSanctuary.syncCosmicClickFx(fakeDoc, true);
+      const onDown = listeners.get('pointerdown');
+      assert.equal(typeof onDown, 'function', 'syncCosmicClickFx must bind pointerdown');
+      onDown({ button: 0, clientX: 120, clientY: 160, target: makeMockTarget({ matchTokens: ['button'] }) });
+      onDown({ button: 0, clientX: 120, clientY: 160, target: makeMockTarget({ matchTokens: ['[data-testid="agent-response"]'] }) });
+      onDown({ button: 0, clientX: 120, clientY: 160, target: makeMockTarget({ matchTokens: ['[data-testid="agent-input-box"]'] }) });
+      assert.equal(appended.length, 0, 'excluded targets must spawn 0 cosmic click bursts');
+      onDown({ button: 0, clientX: 120, clientY: 160, target: makeMockTarget({}) });
+      assert.equal(appended.length, 1, 'empty canvas click must spawn 1 cosmic click burst');
+      catSanctuary.syncCosmicClickFx(fakeDoc, false);
+    } finally {
+      globalThis.window = origWin;
+    }
+
+    // 4) ui-runtime triggerOpticalWaveClick delegates to homeRippleMod.shouldSkipClickFx
+    const uiSrc = fs.readFileSync(path.join(ROOT, 'ui-runtime.js'), 'utf8');
+    assert.ok(uiSrc.includes('homeRippleMod?.shouldSkipClickFx?.(ev)'), 'ui-runtime triggerOpticalWaveClick must apply click-FX target exclusions');
+  } finally {
+    globalThis.getComputedStyle = origGetComputedStyle;
+  }
 });

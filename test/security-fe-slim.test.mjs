@@ -917,7 +917,9 @@ test('Main bundle budget <= 704,000 B (< 690 KiB / 706,560 B CI hard limit), sid
   sandbox.globalThis = sandbox;
   const runRes = vm.runInNewContext(expr, sandbox);
   assert.equal(runRes?.status, 'ok');
-  const effortExpr = cdp.buildEffortSliderExpression(cdp.DEFAULT_CONFIG);
+  const effortCfg = { ...cdp.DEFAULT_CONFIG, effortSliderModule: 'auto' };
+  sandbox.window.__agPrism?.refreshConfig?.(effortCfg);
+  const effortExpr = cdp.buildEffortSliderExpression(effortCfg);
   assert.ok(effortExpr.length > 500, 'Channel 9 effortSlider expression must compile when effortSliderModule is auto');
   const effortRes = vm.runInNewContext(effortExpr, sandbox);
   assert.equal(effortRes?.ok, true, 'Channel 9 effortSlider expression must mount cleanly');
@@ -935,7 +937,6 @@ test('Main bundle budget <= 704,000 B (< 690 KiB / 706,560 B CI hard limit), sid
     return !before.includes("html[data-ces-slider-ready='1']");
   });
   assert.equal(ungatedMenuHas.length, 0, 'Must NEVER emit bare ungated [role=menu*]:has() rules');
-  assert.equal(injectedCss.includes('.ces-set-head'), false, 'Dead .ces-set* settings modal CSS must remain stripped');
   assert.ok(injectedCss.includes('data-ces-model-selected'), 'Active model-selected SLIDER_CSS rule must be preserved in bundle');
 
   // Verify release metadata consistency

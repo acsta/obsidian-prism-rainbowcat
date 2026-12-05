@@ -798,14 +798,6 @@
         return Boolean(html?.getAttribute?.('data-ag-cs-palette') === 'cosmic' && html?.getAttribute?.('data-ag-cosmic-bg') === 'scrim');
       }
 
-      function isPixelRainbowMode() {
-        const sp = resolveSpectrum();
-        const html = typeof document !== 'undefined' ? document.documentElement : null;
-        if (String(sp || '').startsWith('cosmic-') || html?.getAttribute?.('data-ag-cs-palette') === 'cosmic') return true;
-        const isRb = sp === 'rainbow' || (sp === undefined && html?.getAttribute?.('data-ag-cs-accent') === 'rainbow');
-        return Boolean(isRb && html?.getAttribute?.('data-ag-rainbow-style') === 'pixel');
-      }
-
       function applySize(w, parentH, isExact = false) {
         if (isH()) return releaseBacking();
         const isCos = isCosmicMode();
@@ -816,9 +808,7 @@
         const rph = M.max(0, Number(parentH || 0));
         const hRatio = (isCos || scrimMode) ? 1 : isOptPal ? 0.5 : CONV_AURA_HEIGHT_RATIO;
         const h = rph > 0 ? M.max(isOptPal ? 260 : 1, M.round(rph * hRatio)) : 0;
-        const pxMode = isPixelRainbowMode();
-        if (pxMode && !isCos) setAttrIfChanged(glowCanvas, 'data-ag-rainbow-pixel', '1');
-        else if (glowCanvas.hasAttribute?.('data-ag-rainbow-pixel')) glowCanvas.removeAttribute('data-ag-rainbow-pixel');
+        if (glowCanvas.hasAttribute?.('data-ag-rainbow-pixel')) glowCanvas.removeAttribute('data-ag-rainbow-pixel');
         if (isCos) setAttrIfChanged(host, 'data-ag-cosmic-full', '1');
         else if (host.hasAttribute?.('data-ag-cosmic-full')) host.removeAttribute('data-ag-cosmic-full');
         if (host.style) {
@@ -835,8 +825,6 @@
         const rawDpr = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
         const dpr = (isOptPal || isCos)
           ? M.min(rawDpr, 2)
-          : pxMode
-          ? 1
           : rippleCore?.resolveHorizonDpr
           ? rippleCore.resolveHorizonDpr(rawDpr, 0.72)
           : M.min(rawDpr, 1) * 0.72;

@@ -12,7 +12,8 @@
 
   function pick(lang, arr) {
     const idx = Object.prototype.hasOwnProperty.call(LANG_INDEX, lang) ? LANG_INDEX[lang] : 0;
-    return arr[idx] !== undefined ? arr[idx] : arr[0];
+    const v = arr[idx];
+    return v !== undefined && v !== '' ? v : (idx === 2 && arr[1]) || arr[0];
   }
 
   // Unified 5-language table for Obsidian Prism UI [zh-CN, zh-TW, yue, en, ja]
@@ -649,12 +650,6 @@
     optToneAmber: ['琥珀金', '琥珀金', '琥珀金', 'Amber', 'アンバー'],
     optToneMono: ['极简单色', '極簡單色', '極簡單色', 'Monochrome', 'モノクロ'],
     optToneRainbow: ['彩虹渐变', '彩虹漸變', '彩虹漸變', 'Rainbow', 'レインボー'],
-    setRainbowStyleTitle: ['彩虹光晕风格', '彩虹光暈風格', '彩虹光暈風格', 'Rainbow Horizon Style', '虹グロウスタイル'],
-    setRainbowStyleDesc: ['切换底部彩虹的像素 Bayer 抖动或柔光极光效果。', '切換底部彩虹的像素 Bayer 抖動或柔光極光效果。', '切換底邊彩虹嘅像素 Bayer 抖動或者柔光極光。', 'Switch bottom rainbow between crisp Bayer pixel dither and soft aurora.', '下部レインボーをピクセルBayerか柔光オーロラで切替えます。'],
-    optRainbowPixel: ['像素 Bayer', '像素 Bayer', '像素 Bayer', 'Pixel Bayer', 'ピクセル'],
-    optRainbowAurora: ['柔光极光', '柔光極光', '柔光極光', 'Soft Aurora', 'オーロラ'],
-    setRainbowPixelSizeTitle: ['像素彩虹粒度', '像素彩虹粒度', '像素彩虹大細', 'Rainbow Pixel Size', 'ピクセル粒度'],
-    setRainbowPixelSizeDesc: ['调节像素彩虹方格尺寸（6px 刚好为猫咪像素 2 倍）。', '調節像素彩虹方格尺寸（6px 剛好為貓咪像素 2 倍）。', '調節像素彩虹方格大細（6px 啱啱好係貓咪像素 2 倍）。', 'Pixel block size for Bayer rainbow (6px = 2x cat pixel).', 'Bayer虹のブロックサイズ（6pxは猫ピクセルの2倍）。'],
     optCosmic: ['星渊星云', '星淵星雲', '星淵星雲', 'Cosmic', '星淵星雲'],
     setCosmicStyleTitle: ['星渊风格', '星淵風格', '星淵風格', 'Cosmic Style', '星淵スタイル'],
     setCosmicStyleDesc: ['12款深浅星渊风格与对应桌宠。', '12款深淺星淵風格與對應桌寵。', '12款深淺星淵風格同對應桌寵。', '12 dark/light cosmic styles & pets.', '12種の明暗スタイルとペット。'],
@@ -863,6 +858,15 @@
     out.optClaude = out.optWarm;
     out.optViewImmersive = out.optThoughtImmersive;
     out.optViewBilingual = out.optThoughtBilingual;
+    const en = lang === 'en' || lang === 'ja';
+    out.modulesRiskNotice = en ? '⚠ Host RPC/hook/local modules default Off to lower ToS risk.' : '⚠ 下列模块涉内部RPC/Hook/本地端口，默认关以降ToS风险，主力号慎开。';
+    out.thoughtRiskNotice = en ? '⚠ Default Off: unofficial GTX or external AI.' : '⚠ 默认关：机翻走非公开GTX，AI润色外发第三方。';
+    const dOff = en ? ' (Off)' : '（默认关）';
+    (en ? 'RPC|Studio RPC|Hook|Local|External|Perm' : '内部RPC|Studio RPC|宿主Hook|本地端口|外联|权限Hook').split('|').forEach((v, i) => { out['rb' + i] = '⚠ ' + v; });
+    (en
+      ? 'Quota/status RPC (ToS risk)|Studio pulls usage RPC (Classic default)|Hooks React & menu events|Hooks model effort|127.0.0.1 preview & CDP|Unofficial GTX / external AI|Internal permission API'
+      : '内部配额RPC（ToS灰区）|Studio拉取用量/配额RPC（默认经典）|遍历React模拟菜单事件|监听回填推理档位|127.0.0.1预览与CDP|非公开GTX/外发第三方|内部接口读写项目权限'
+    ).split('|').forEach((v, i) => { out['rn' + i] = v + (i === 1 ? '' : dOff); });
     out.swarmSplitSub = (mainPct, subPct) =>
       lang === 'zh-CN'
         ? `主会话 ${mainPct}% · 子代理 ${subPct}%`

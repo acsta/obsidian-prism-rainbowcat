@@ -93,10 +93,11 @@
     out.lightPreset = out.lightPreset === 'alabaster' ? 'alabaster' : 'crystal';
     out.motionLevel = pickOf(out.motionLevel, 'off|subtle|standard|ultra', 'ultra');
     out.targetFps = pickOf(out.targetFps, '60|120|180|native', '180');
-    for (const k of ['telemetryModule', 'effortSliderModule', 'hostLocalization']) out[k] = pickOf(out[k], 'on|off', 'auto');
+    for (const k of ['telemetryModule', 'effortSliderModule']) out[k] = pickOf(out[k], 'auto|on', 'off');
+    out.hostLocalization = pickOf(out.hostLocalization, 'on|off', 'auto');
     out.thoughtTranslate = pickOf(out.thoughtTranslate, 'machine|ai', 'off');
     out.thoughtTrigger = out.thoughtTrigger === 'expand' ? 'expand' : 'preload';
-    out.homeLayout = out.homeMode = pickOf(out.homeLayout ?? out.homeMode, 'classic|off', 'studio');
+    out.homeLayout = out.homeMode = pickOf(out.homeLayout ?? out.homeMode, 'studio|off', 'classic');
     for (const [bKey, sKey] of BOOL_ALIAS_PAIRS) {
       const v = out[bKey] !== undefined ? out[bKey] : out[sKey];
       const on = v === undefined ? true : v !== false && v !== 'off';
@@ -109,8 +110,6 @@
     for (const k of ['sidebarNavFold', 'sidebarStudio', 'autoUpdate']) out[k] = out[k] === 'on' || out[k] === true ? 'on' : 'off';
     for (const k of ['smoothCaret', 'contextMenu']) out[k] = out[k] === undefined ? true : out[k] !== false && out[k] !== 'off';
     out.accentTone = pickOf(out.accentTone, 'follow|cobalt|iris|amber|mono|rainbow', 'follow');
-    out.rainbowStyle = out.rainbowStyle === 'pixel' ? 'pixel' : 'aurora';
-    out.rainbowPixelSize = pickOf(String(out.rainbowPixelSize ?? '6'), '4|6|8', '6');
     out.cosmicStyle = COS_REG ? COS_REG.normStyle(out.cosmicStyle) : 'nova';
     out.cosmicPixelSize = pickOf(String(out.cosmicPixelSize ?? '4'), '4|6|8', '4');
     out.cosmicBgMode = out.cosmicBgMode === 'scrim' ? 'scrim' : 'horizon';
@@ -124,8 +123,8 @@
     out.codeFont = pickOf(out.codeFont, 'default|jetbrains|cascadia|sfmono', 'default');
     out.ambientIntensity = pickOf(String(out.ambientIntensity ?? '100'), '0|35|70|100', '100');
     out.thoughtView = out.thoughtView === 'bilingual' ? 'bilingual' : 'immersive';
-    out.omniModule = out.omniModule === 'off' || out.omniModule === false ? 'off' : 'on';
-    out.effortMemory = out.effortMemory === 'off' || out.effortMemory === false ? 'off' : 'on';
+    out.omniModule = out.omniModule === 'on' || out.omniModule === true ? 'on' : 'off';
+    out.effortMemory = out.effortMemory === 'on' || out.effortMemory === true ? 'on' : 'off';
     out.linkTarget = out.linkTarget === 'external' ? 'external' : 'builtin';
     out.updateChannel = out.updateChannel === 'beta' ? 'beta' : 'stable';
     const rawLang = (out.language && out.language !== 'auto' ? out.language : '') || (out.lang && out.lang !== 'auto' ? out.lang : '');
@@ -280,7 +279,7 @@
   const routeConfigDirtyFlags = (prevCfg, nextCfg, patch) => {
     dirtyFlags.g = true;
     const any = (s) => s.split('|').some((k) => prevCfg[k] !== nextCfg[k] || O.hasOwn(patch, k));
-    if (any('palette|lightPreset|accentTone|rainbowStyle|rainbowPixelSize|cosmicStyle|cosmicPixelSize|cosmicBgMode|chatScene|ambientIntensity|cornerStyle|codeFont|codeLigatures')) dirtyFlags.t = true;
+    if (any('palette|lightPreset|accentTone|cosmicStyle|cosmicPixelSize|cosmicBgMode|chatScene|ambientIntensity|cornerStyle|codeFont|codeLigatures')) dirtyFlags.t = true;
     if (any('accentTone|palette|cosmicStyle|composerRestyle|placeholderStyle|mascot|catCount|mascotSize|catProps|catQuietMode|smoothCaret|telemetryModule|motionLevel|language')) dirtyFlags.c = true;
     if (any('homeLayout|homeRipple|language')) dirtyFlags.r = true;
     if (any('sidebarRestyle|sidebarCompact|sidebarNavFold')) dirtyFlags.s = true;
@@ -368,15 +367,13 @@
   const getMotionLevel = () => pickOf(cfg.motionLevel, 'off|subtle|standard|ultra', 'ultra');
   const getTargetFps = () => pickOf(String(cfg.targetFps || ''), '60|120|180|native', '180');
   const getMinFrameGapMs = () => ({ native: 0, 60: 15.2, 120: 7.5 })[getTargetFps()] ?? 4.8;
-  const getTelemetryMode = () => pickOf(cfg.telemetryModule, 'on|off', 'auto');
-  const getEffortSliderMode = () => pickOf(cfg.effortSliderModule, 'on|off', 'auto');
-  const getEffortMemoryMode = () => (cfg.effortMemory === 'off' || cfg.effortMemory === false ? 'off' : 'on');
+  const getTelemetryMode = () => pickOf(cfg.telemetryModule, 'auto|on', 'off');
+  const getEffortSliderMode = () => pickOf(cfg.effortSliderModule, 'auto|on', 'off');
+  const getEffortMemoryMode = () => (cfg.effortMemory === 'on' || cfg.effortMemory === true ? 'on' : 'off');
   const getHostLocalizationMode = () => pickOf(cfg.hostLocalization, 'on|off', 'auto');
   const getThoughtTranslateMode = () => pickOf(cfg.thoughtTranslate, 'machine|ai', 'off');
   const getThoughtTriggerTiming = () => (cfg.thoughtTrigger === 'expand' ? 'expand' : 'preload');
   const getAccentTone = () => pickOf(cfg.accentTone, 'cobalt|iris|amber|mono|rainbow', 'follow');
-  const getRainbowStyle = () => (cfg.rainbowStyle === 'pixel' ? 'pixel' : 'aurora');
-  const getRainbowPixelSize = () => pickOf(String(cfg.rainbowPixelSize ?? '6'), '4|6|8', '6');
   const getCosmicStyle = () => (COS_REG ? COS_REG.normStyle(cfg.cosmicStyle) : 'nova');
   const getCosmicPixelSize = () => pickOf(String(cfg.cosmicPixelSize ?? '4'), '4|6|8', '4');
   const getCosmicBgMode = () => (cfg.cosmicBgMode === 'scrim' ? 'scrim' : 'horizon');
@@ -393,7 +390,7 @@
   const getAmbientFloat = () => Number(getAmbientIntensitySetting()) / 100;
   const getAmbientCssValue = () => String(getAmbientFloat());
   const getThoughtView = () => (cfg.thoughtView === 'bilingual' ? 'bilingual' : 'immersive');
-  const getOmniMode = () => (cfg.omniModule === 'off' || cfg.omniModule === false ? 'off' : 'on');
+  const getOmniMode = () => (cfg.omniModule === 'on' || cfg.omniModule === true ? 'on' : 'off');
   const getLinkTarget = () => (cfg.linkTarget === 'external' ? 'external' : 'builtin');
 
   const resolveAuraSpectrumMode = () => {
@@ -774,8 +771,6 @@
           lightPreset: getLightPreset(),
           motionLevel: getMotionLevel(),
           accentTone: getAccentTone(),
-          rainbowStyle: getRainbowStyle(),
-          rainbowPixelSize: getRainbowPixelSize(),
           catCount: getCatCount(),
           mascotSize: getMascotSize(),
           catProps: getCatProps(),
@@ -1138,7 +1133,7 @@
         'thought-translate': getThoughtTranslateMode(), accent: effAccent, corners: getCornerStyle(),
         'scroll-bottom': cfg.scrollBottomMotion === 'instant' ? 'instant' : 'smooth', 'code-font': getCodeFont(),
         ligatures: isCodeLigaturesEnabled() ? '1' : '0', ambient: getAmbientCssValue(),
-        home: cfg.homeLayout === 'classic' ? 'classic' : cfg.homeLayout === 'off' ? 'off' : 'studio',
+        home: cfg.homeLayout === 'studio' ? 'studio' : cfg.homeLayout === 'off' ? 'off' : 'classic',
         composer: cfg.composerRestyle === false ? 'off' : 'on', 'logo-ink': cfg.logoInk === 'foreground' ? 'foreground' : 'accent',
         sidebar: cfg.sidebarRestyle === false ? 'off' : 'on', 'sidebar-compact': cfg.sidebarCompact === true ? 'on' : 'off',
         'sb-fold': cfg.sidebarNavFold === 'on' ? 'on' : 'off', mascot: cfg.mascot || 'crab', lang,
@@ -1147,13 +1142,8 @@
       for (const [k, v] of [['', VERSION], ['-omni', getOmniMode()], ['-link-target', getLinkTarget()], ['-sidebar-studio', cfg.sidebarStudio === 'on' ? 'on' : 'off']]) {
         setAttrIfChanged(html, 'data-ag-prism' + k, v);
       }
-      if (effAccent === 'rainbow') {
-        setAttrIfChanged(html, 'data-ag-rainbow-style', getRainbowStyle());
-        setAttrIfChanged(html, 'data-ag-rainbow-px', getRainbowPixelSize());
-      } else {
-        if (ha(html, 'data-ag-rainbow-style')) ra(html, 'data-ag-rainbow-style');
-        if (ha(html, 'data-ag-rainbow-px')) ra(html, 'data-ag-rainbow-px');
-      }
+      if (ha(html, 'data-ag-rainbow-style')) ra(html, 'data-ag-rainbow-style');
+      if (ha(html, 'data-ag-rainbow-px')) ra(html, 'data-ag-rainbow-px');
       if (palette === 'cosmic') {
         setAttrIfChanged(html, 'data-ag-cosmic-style', getCosmicStyle());
         setAttrIfChanged(html, 'data-ag-cosmic-px', getCosmicPixelSize());
@@ -1162,6 +1152,16 @@
         if (ha(html, 'data-ag-cosmic-style')) ra(html, 'data-ag-cosmic-style');
         if (ha(html, 'data-ag-cosmic-px')) ra(html, 'data-ag-cosmic-px');
         if (ha(html, 'data-ag-cosmic-bg')) ra(html, 'data-ag-cosmic-bg');
+        try { D.getElementById?.('ag-prism-cosmic-css')?.remove?.(); } catch {}
+        try {
+          qa(D, '#ag-pulse-status-bar,#ag-prism-pulse-bar,[data-ag-pulse-bar="true"],[data-ag-prism-pulse-bar]').forEach((h) => {
+            const sr = h?.shadowRoot;
+            if (!sr) return;
+            sr.querySelector?.('#ag-prism-cosmic-pulse-css')?.remove?.();
+            sr.querySelector?.('#usage-dashboard')?.shadowRoot?.querySelector?.('#ag-prism-cosmic-pulse-css')?.remove?.();
+          });
+        } catch {}
+        try { (W.__agCosmicCleanup || GT.__agCosmicCleanup)?.(); } catch {}
       }
       const chatScene = isOptPal ? 'off' : getChatScene();
       if (chatScene !== 'off') setAttrIfChanged(html, 'data-ag-chat-scene', chatScene);
@@ -1202,7 +1202,7 @@
         lastAppliedLang = lang;
         if (prevLang) refreshOpenUiForLanguage();
       }
-      const themeKey = `${palette}|${lightPreset}|${dark ? 'd' : 'l'}|${getAccentTone()}|${getRainbowStyle()}|${getRainbowPixelSize()}|${getCosmicStyle()}|${getCosmicPixelSize()}|${getCosmicBgMode()}|${getChatScene()}|${getAmbientIntensitySetting()}|${getCornerStyle()}`;
+      const themeKey = `${palette}|${lightPreset}|${dark ? 'd' : 'l'}|${getAccentTone()}|${getCosmicStyle()}|${getCosmicPixelSize()}|${getCosmicBgMode()}|${getChatScene()}|${getAmbientIntensitySetting()}|${getCornerStyle()}`;
       if (themeKey !== lastThemeKey) {
         lastThemeKey = themeKey;
         refreshOptics();
@@ -2886,6 +2886,8 @@
   };
 
   const triggerOpticalWaveClick = (ev) => {
+    if (typeof ev?.button === 'number' && ev.button !== 0) return;
+    if (homeRippleMod?.shouldSkipClickFx?.(ev)) return;
     const pal = getEffectivePalette();
     if ((pal !== 'silk' && pal !== 'champagne' && pal !== 'cosmic') || !isMotionStandardOrUltra()) return;
     const t = ev?.target;
@@ -3211,7 +3213,7 @@
     activePollMs = nextMs;
     pollTimer = setInterval(() => {
       if (destroyed || D.hidden) return;
-      const expectedThemeKey = `${getEffectivePalette()}|${getLightPreset()}|${isDarkTheme() ? 'd' : 'l'}|${getAccentTone()}|${getRainbowStyle()}|${getRainbowPixelSize()}|${getCosmicStyle()}|${getCosmicPixelSize()}|${getCosmicBgMode()}|${getChatScene()}|${getAmbientIntensitySetting()}|${getCornerStyle()}`;
+      const expectedThemeKey = `${getEffectivePalette()}|${getLightPreset()}|${isDarkTheme() ? 'd' : 'l'}|${getAccentTone()}|${getCosmicStyle()}|${getCosmicPixelSize()}|${getCosmicBgMode()}|${getChatScene()}|${getAmbientIntensitySetting()}|${getCornerStyle()}`;
       if (expectedThemeKey !== lastThemeKey || !ha(de(), 'data-ag-prism')) applyRootAttrs();
       ensurePulseCardObserver();
       if (homeStudioCtl.wasHero() && cfg.homeLayout === 'studio') homeStudioCtl.scheduleUsageRollupRefresh(1800);
@@ -3305,8 +3307,6 @@
           thoughtTrigger: getThoughtTriggerTiming(),
           thoughtView: getThoughtView(),
           accentTone: getAccentTone(),
-          rainbowStyle: getRainbowStyle(),
-          rainbowPixelSize: getRainbowPixelSize(),
           catCount: getCatCount(),
           mascotSize: getMascotSize(),
           catProps: getCatProps(),
@@ -3393,6 +3393,14 @@
         '#ag-prism-settings-v101-css, #ag-prism-cosmic-css, #ag-prism-omni-css, #ag-prism-motion-off-css, .ag-omni-dock, .ag-omni-menu, .ag-prism-omni-menu, .ag-prism-omni-pane, .ag-cs-ctx-menu, .ag-cs-ctx-toast, .ag-cs-sb-more-wrap, [data-ag-prism-omni-owned="1"], .ag-cs-liftoff-veil, .ag-cs-sidebar-glide-pill, .ag-cs-pill-glide, .ag-cs-conv-aura-host, .ag-cs-conv-glow, .ag-cs-prism-rim-cv, .ag-cs-code-fold-btn, .ag-cs-nav-outline-popover, .ag-cs-model-glyph, .ag-cs-panel-row-glyph, [data-testid="orchestrator-effort-bar"], .ag-cs-thinking-spark, .ag-cs-orbital-backdrop, .ag-cs-perf-backdrop, .ag-v2-habitat-prop, #' +
           SETTINGS_SEC_ID
       ).forEach((el) => el.remove());
+      try {
+        qa(D, '#ag-pulse-status-bar,#ag-prism-pulse-bar,[data-ag-pulse-bar="true"],[data-ag-prism-pulse-bar]').forEach((h) => {
+          const sr = h?.shadowRoot;
+          if (!sr) return;
+          sr.querySelector?.('#ag-prism-cosmic-pulse-css')?.remove?.();
+          sr.querySelector?.('#usage-dashboard')?.shadowRoot?.querySelector?.('#ag-prism-cosmic-pulse-css')?.remove?.();
+        });
+      } catch {}
       const html = de();
       if (html) {
         for (const s of 'style|theme|palette|light-preset|motion|target-fps|telemetry|effort-slider|thought-translate|home|composer|logo-ink|sidebar|sidebar-compact|sidebar-collapsed|sb-fold|has-crab|model-menu|takeover-open|lang|cjk|accent|corners|code-font|ligatures|ambient|win-blur|scroll-bottom|resizing|mascot-drag|mascot'.split('|')) {

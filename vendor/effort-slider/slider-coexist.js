@@ -328,8 +328,8 @@
 
     function sync(cfg) {
       const raw = cfg && cfg.effortSliderModule;
-      mode = raw === 'on' || raw === 'off' ? raw : 'auto';
-      rememberEffort = !(cfg && (cfg.effortMemory === 'off' || cfg.effortMemory === false));
+      mode = raw === 'on' || raw === 'auto' ? raw : 'off';
+      rememberEffort = Boolean(cfg && (cfg.effortMemory === 'on' || cfg.effortMemory === true));
       if (mode === 'off') {
         yielded = false;
         stopInst();

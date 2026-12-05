@@ -41,17 +41,20 @@
   const S_ON = O.freeze(mkSp(['on', 'off']));
   const S_OFF = O.freeze(mkSp(['on', 'off'], 'off'));
   const S_AUTO = O.freeze(mkSp(['auto', 'on', 'off']));
+  const S_AUTO_OFF = O.freeze(mkSp(['auto', 'on', 'off'], 'off'));
   const S_T = O.freeze(mkSp([true, false]));
   const S_F = O.freeze(mkSp([true, false], false));
 
   const COS_REG = G.__agCosmicReg || (typeof require === 'function' ? require('./cosmic-registry.js') : null);
   const COS_STYLES = COS_REG ? [...COS_REG.STYLES] : ['nova'];
+  const RISK_META = {
+    telemetryModule: 'h00', homeLayout: 'w11', effortSliderModule: 'w22',
+    effortMemory: 'w23', omniModule: 'w34', thoughtTranslate: 'w45', sidebarStudio: 'h56',
+  };
   const PRISM_SETTINGS_SCHEMA = O.freeze({
     palette: mkSp(['obsidian', 'host', 'warm', 'silk', 'champagne', 'rainbow', 'cosmic'], null, { claude: 'warm' }),
     lightPreset: mkSp(['crystal', 'alabaster']),
     accentTone: mkSp(['follow', 'cobalt', 'iris', 'amber', 'mono', 'rainbow']),
-    rainbowStyle: mkSp(['aurora', 'pixel'], 'aurora'),
-    rainbowPixelSize: mkSp(['4', '6', '8'], '6'),
     cosmicStyle: mkSp(COS_STYLES, 'nova'),
     cosmicPixelSize: mkSp(['4', '6', '8'], '4'),
     cosmicBgMode: mkSp(['horizon', 'scrim'], 'horizon'),
@@ -60,7 +63,7 @@
     ambientIntensity: mkSp(['0', '35', '70', '100'], '100'),
     motionLevel: mkSp(['off', 'subtle', 'standard', 'ultra'], 'ultra'),
     targetFps: mkSp(['60', '120', '180', 'native'], '180'),
-    homeLayout: mkSp(['studio', 'classic', 'off']),
+    homeLayout: mkSp(['studio', 'classic', 'off'], 'classic'),
     homeRipple: S_T,
     logoInk: mkSp(['accent', 'foreground']),
     language: mkSp(['zh-CN', 'zh-TW', 'yue', 'en', 'ja']),
@@ -83,10 +86,10 @@
     thoughtTranslate: mkSp(['off', 'machine', 'ai']),
     thoughtTrigger: mkSp(['preload', 'expand']),
     thoughtView: mkSp(['immersive', 'bilingual']),
-    telemetryModule: S_AUTO,
-    effortSliderModule: S_AUTO,
-    effortMemory: S_ON,
-    omniModule: S_ON,
+    telemetryModule: S_AUTO_OFF,
+    effortSliderModule: S_AUTO_OFF,
+    effortMemory: S_OFF,
+    omniModule: S_OFF,
     linkTarget: mkSp(['builtin', 'external']),
     sidebarStudio: S_OFF,
     autoUpdate: S_OFF,
@@ -122,7 +125,7 @@
       const normFn = G.__agCsI18n?.normalizeLanguage;
       val = typeof normFn === 'function' && nav ? normFn(nav) : /^ja\b/i.test(nav) ? 'ja' : /^en\b/i.test(nav) ? 'en' : /^zh[-_](?:HK|MO)/i.test(nav) ? 'yue' : /^zh[-_](?:TW|Hant)/i.test(nav) ? 'zh-TW' : 'zh-CN';
     }
-    if ((key === 'omniModule' || key === 'sidebarStudio' || key === 'autoUpdate' || key === 'sidebarNavFold' || key === 'catProps') && typeof val === 'boolean') val = val ? 'on' : 'off';
+    if ((key === 'omniModule' || key === 'effortMemory' || key === 'sidebarStudio' || key === 'autoUpdate' || key === 'sidebarNavFold' || key === 'catProps') && typeof val === 'boolean') val = val ? 'on' : 'off';
     if (typeof spec.default === 'string' && typeof val === 'number' && Number.isFinite(val)) val = String(val);
     return spec.allowed.includes(val) ? { valid: true, value: val } : { valid: false };
   };
@@ -443,14 +446,11 @@
       if (flBtn) setPress(flBtn, optPal);
       const flRow = qs(rootEl, '[data-ag-cs-subrow="fluidStyle"]');
       if (flRow) setRowVis(flRow, optPal);
-      const rbw = !optPal && !isCos && !amb0 && (pal === 'rainbow' || E('accentTone') === 'rainbow');
       const curMascot = E('mascot');
       const catOn = curMascot === 'cat' || curMascot === 'cosmic', mLv = E('motionLevel'), mOff = mLv === 'off';
       for (const [ck, vis] of [
         ['lightPreset', pal === 'obsidian' && isLightTheme],
         ['accentTone', !optPal && !isCos && pal !== 'rainbow'],
-        ['rainbowStyle', rbw],
-        ['rainbowPixelSize', rbw && E('rainbowStyle') === 'pixel'],
         ['cosmicStyle', isCos],
         ['cosmicPixelSize', isCos && !amb0],
         ['cosmicBgMode', isCos && !amb0],
@@ -741,8 +741,6 @@
             RS('palette', [['host', U('optHost')], ['warm', warmLbl], ['obsidian', U('optObsidian')], ['rainbow', U('optToneRainbow')], ['cosmic', U('optCosmic', '星渊星云')]]),
             RS('lightPreset', [['crystal', U('optLightCrystal')], ['alabaster', U('optLightAlabaster')]]),
             RS('accentTone', [['follow', U('optToneFollow')], ['cobalt', U('optToneCobalt')], ['iris', U('optToneIris')], ['amber', U('optToneAmber')], ['mono', U('optToneMono')]]),
-            RS('rainbowStyle', [['aurora', U('optRainbowAurora')], ['pixel', U('optRainbowPixel')]]),
-            RS('rainbowPixelSize', [['4', '4px'], ['6', '6px'], ['8', '8px']]),
             RS('cosmicStyle', COS_STYLES.map((k) => [k, U('optCosmic' + k[0].toUpperCase() + k.slice(1))])),
             RS('cosmicPixelSize', [['4', '4px'], ['6', '6px'], ['8', '8px']]),
             RS('cosmicBgMode', [['horizon', U('optCosmicBgHorizon')], ['scrim', U('optCosmicBgScrim')]]),
@@ -788,7 +786,7 @@
             {
               id: 'appearance',
               sections: [
-                { id: 'theme', title: U('appSecTheme'), keys: ['palette', 'lightPreset', 'accentTone', 'rainbowStyle', 'rainbowPixelSize', 'cosmicStyle', 'cosmicPixelSize', 'cosmicBgMode'] },
+                { id: 'theme', title: U('appSecTheme'), keys: ['palette', 'lightPreset', 'accentTone', 'cosmicStyle', 'cosmicPixelSize', 'cosmicBgMode'] },
                 { id: 'atmos', title: U('appSecAtmos'), keys: ['chatScene', 'mascot', 'catCount', 'mascotSize', 'catProps', 'catQuietMode'] },
                 { id: 'fine', title: U('appSecFine'), fold: 1, keys: ['motionLevel', 'targetFps', 'ambientIntensity', 'cornerStyle', 'homeLayout', 'homeRipple', 'logoInk'] },
               ],
@@ -799,21 +797,28 @@
             { id: 'beta', title: U('grpBeta'), keys: ['sidebarStudio'] },
           ];
 
-          const CHILD1 = new Set(['lightPreset', 'accentTone', 'rainbowStyle', 'cosmicStyle', 'cosmicPixelSize', 'cosmicBgMode', 'catCount', 'mascotSize', 'catProps', 'catQuietMode', 'targetFps', 'homeRipple', 'logoInk']);
+          const CHILD1 = new Set(['lightPreset', 'accentTone', 'cosmicStyle', 'cosmicPixelSize', 'cosmicBgMode', 'catCount', 'mascotSize', 'catProps', 'catQuietMode', 'targetFps', 'homeRipple', 'logoInk']);
 
           const buildRow = (r) => {
             const row = mkEl('div');
             if (r.sub) { sa(row, 'data-ag-cs-subrow', r.sub); sa(row, 'data-ag-cs-child', 1); }
             else {
               sa(row, 'data-ag-cs-row', r.key);
-              const clv = r.key === 'rainbowPixelSize' ? 2 : CHILD1.has(r.key) ? 1 : 0;
-              if (clv) sa(row, 'data-ag-cs-child', clv);
+              if (CHILD1.has(r.key)) sa(row, 'data-ag-cs-child', 1);
             }
             const tSpan = mkEl('span', '', r.title);
             sa(tSpan, 'data-k', 't');
+            const titleLine = ap(mkEl('div', 'ag-cs-settings-title-line'), tSpan);
             const dSpan = mkEl('span', 'whitespace-pre-wrap', r.desc);
             sa(dSpan, 'data-k', 'd');
-            const textCol = ap(mkEl('div', 'flex-1'), ap(mkEl('div', 'ag-cs-settings-title-line'), tSpan), dSpan);
+            const rm = !r.sub && RISK_META[r.key];
+            let rNote = null;
+            if (rm) {
+              const addR = (c, a, k, p) => { const t = U(k), e = t && mkEl('span', c, t); if (e) { sa(e, a, 1); sa(e, 'data-rl', rm[0]); if (p) ap(p, e); } return e || null; };
+              addR('ag-rb', 'data-ag-cs-risk-badge', 'rb' + rm[1], titleLine);
+              rNote = addR('ag-rn', 'data-ag-cs-risk-note', 'rn' + rm[2]);
+            }
+            const textCol = ap(mkEl('div', 'flex-1'), titleLine, dSpan, rNote);
 
             const isPal = r.key === 'palette' && !r.sub;
             if (isPal) sa(row, 'data-ag-cs-layout', 'palette');
@@ -1010,10 +1015,11 @@
               const list = mkCard(grp.keys);
               if (grp.id === 'thought') thoughtListEl = list;
               ap(grpEl, mkEl('div', 'ag-cs-settings-subhead', grp.title));
-              if (grp.id === 'beta') {
-                const bNote = mkEl('div', 'ag-cs-beta-notice', U('betaPlaceholderNotice'));
-                sa(bNote, 'data-testid', 'prism-beta-notice');
-                ap(grpEl, bNote);
+              const gNotice = { modules: ['modulesRiskNotice', 'prism-modules-risk-notice'], thought: ['thoughtRiskNotice', 'prism-thought-risk-notice'], beta: ['betaPlaceholderNotice', 'prism-beta-notice'] }[grp.id];
+              if (gNotice) {
+                const nEl = mkEl('div', 'ag-cs-beta-notice', U(gNotice[0]));
+                sa(nEl, 'data-testid', gNotice[1]);
+                ap(grpEl, nEl);
               }
               ap(grpEl, list);
               if (grp.id === 'beta') {

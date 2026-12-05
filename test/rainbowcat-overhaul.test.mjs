@@ -188,9 +188,9 @@ test('1. SCENE_PRESETS.ultra preserves mascot, cozyEco keeps cat mascot, and 5 r
   assert.equal(SCENE_PRESETS.cozyEco.catQuietMode, 'auto');
 
   const exampleCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'config.example.json'), 'utf8'));
+  assert.equal(PRISM_SETTINGS_SCHEMA.rainbowStyle, undefined, 'rainbowStyle pixel toggle must be removed');
+  assert.equal(PRISM_SETTINGS_SCHEMA.rainbowPixelSize, undefined, 'rainbowPixelSize must be removed');
   for (const [k, def] of [
-    ['rainbowStyle', 'aurora'],
-    ['rainbowPixelSize', '6'],
     ['catCount', '4'],
     ['catProps', 'on'],
     ['catQuietMode', 'auto'],
@@ -426,7 +426,7 @@ test('6. ripple-core.js Bayer 4x4 pixel rainbow (WebGL2 shader + 2D renderer) an
   assert.ok(rippleSrc.includes('float bayer4(vec2 c)'), 'WebGL2 fragment shader must include bayer4 ordered dithering');
   assert.ok(rippleSrc.includes('uniform float uPixelSize;'), 'WebGL2 fragment shader must expose uPixelSize uniform');
 
-  // Verify 2D Bayer rainbow renderer produces quantized 6x6 blocks with non-zero alpha
+  // Verify 2D Rainbow aurora renders smoothly without pixel blocks (pixel mode removed from rainbow)
   const w = 96, h = 48;
   let lastImg = null;
   const mockCanvas = {
@@ -435,11 +435,7 @@ test('6. ripple-core.js Bayer 4x4 pixel rainbow (WebGL2 shader + 2D renderer) an
     ownerDocument: {
       hidden: false,
       documentElement: {
-        getAttribute(k) {
-          if (k === 'data-ag-rainbow-style') return 'pixel';
-          if (k === 'data-ag-rainbow-px') return '6';
-          return null;
-        },
+        getAttribute() { return null; },
       },
     },
     getContext(kind) {
@@ -455,29 +451,12 @@ test('6. ripple-core.js Bayer 4x4 pixel rainbow (WebGL2 shader + 2D renderer) an
   const horizon = rippleCore.mountBrandHorizonGlow(mockCanvas, { force2D: true });
   try {
     horizon.resize(w, h, 1);
-    const drew = horizon.draw(1200, { dark: false, still: false, spectrum: 'rainbow', rainbowStyle: 'pixel', rainbowPixelSize: 6, ambientIntensity: 1, reach: 0.26 });
-    assert.equal(drew, true, '2D Bayer rainbow draw() must execute');
-    assert.ok(lastImg && lastImg.data.length === w * h * 4, '2D Bayer rainbow must render ImageData');
-
-    // Find at least one painted 6x6 block and verify all 36 pixels share identical RGBA
-    let paintedBlocks = 0;
-    for (let by = 0; by < h; by += 6) {
-      for (let bx = 0; bx < w; bx += 6) {
-        const baseIdx = (by * w + bx) * 4;
-        const r0 = lastImg.data[baseIdx], g0 = lastImg.data[baseIdx + 1], b0 = lastImg.data[baseIdx + 2], a0 = lastImg.data[baseIdx + 3];
-        if (a0 > 0) paintedBlocks += 1;
-        for (let dy = 0; dy < 6; dy++) {
-          for (let dx = 0; dx < 6; dx++) {
-            const idx = ((by + dy) * w + (bx + dx)) * 4;
-            assert.equal(lastImg.data[idx], r0);
-            assert.equal(lastImg.data[idx + 1], g0);
-            assert.equal(lastImg.data[idx + 2], b0);
-            assert.equal(lastImg.data[idx + 3], a0);
-          }
-        }
-      }
-    }
-    assert.ok(paintedBlocks >= 4, `2D Bayer rainbow must paint visible quantized 6x6 blocks (got ${paintedBlocks})`);
+    const drew = horizon.draw(1200, { dark: false, still: false, spectrum: 'rainbow', ambientIntensity: 1, reach: 0.26 });
+    assert.equal(drew, true, '2D Rainbow aurora draw() must execute');
+    assert.ok(lastImg && lastImg.data.length === w * h * 4, '2D Rainbow aurora must render ImageData');
+    let lit = 0;
+    for (let i = 3; i < lastImg.data.length; i += 4) if (lastImg.data[i] > 0) lit++;
+    assert.ok(lit >= 40, `2D Rainbow aurora must paint smooth non-zero pixels (got ${lit})`);
   } finally {
     horizon.dispose();
   }
@@ -490,7 +469,8 @@ test('6. ripple-core.js Bayer 4x4 pixel rainbow (WebGL2 shader + 2D renderer) an
 });
 
 test('7. PrismDaemon edge-triggered no-port backoff eliminates 3s repeated daemon.log spam', async () => {
-  const { PrismDaemon } = await import(path.join(ROOT, 'sidecars', 'daemon', 'main.mjs'));
+  const { pathToFileURL } = await import('node:url');
+  const { PrismDaemon } = await import(pathToFileURL(path.join(ROOT, 'sidecars', 'daemon', 'main.mjs')).href);
   const logs = [];
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'prism-overhaul-test-'));
   const missingPortFile = path.join(tmpDir, 'nonexistent-DevToolsActivePort');
