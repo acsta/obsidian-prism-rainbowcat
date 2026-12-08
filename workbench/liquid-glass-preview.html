@@ -1,0 +1,2428 @@
+<!doctype html>
+<html lang="zh-CN" data-glass-style="clear" data-polarity="light" data-refraction="on">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Liquid Glass 液态玻璃主题交互原型</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+  />
+  <style>
+    :root {
+      --font-sans: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* Calibrated 3-step body type hierarchy */
+      --text-heading: 1.1875rem;
+      --text-body: 0.90625rem;
+      --text-sm: 0.8125rem;
+
+      /* Motion curves */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.32, 1.38, 0.46, 1);
+
+      /* Interactive optical sliders */
+      --lg-blur: 10px;
+      --lg-saturate: 1.85;
+      --lg-rim-alpha: 1;
+      --lg-caustic-alpha: 1;
+
+      /* ==================== DEFAULT: LIGHT CLEAR LIQUID GLASS ==================== */
+      /* Canvas & Multi-layer Ambient Aurora */
+      --bg-base: #eef6ff;
+      --bg-orb-sky: rgba(207, 230, 255, 0.94);     /* #cfe6ff */
+      --bg-orb-lilac: rgba(226, 216, 255, 0.88);   /* #e2d8ff */
+      --bg-orb-aqua: rgba(184, 240, 250, 0.78);    /* #b8f0fa */
+      --bg-orb-deep: rgba(154, 206, 255, 0.46);
+      --bg-sweep: linear-gradient(
+        118deg,
+        transparent 16%,
+        rgba(184, 240, 250, 0.56) 44%,
+        rgba(255, 255, 255, 0.62) 52%,
+        rgba(226, 216, 255, 0.38) 64%,
+        transparent 86%
+      );
+
+      /* Text Hierarchy (WCAG AA+) */
+      --fg-primary: #0f172a;
+      --fg-secondary: #334155;
+      --fg-muted: #475569;
+
+      /* Accent & Action Tokens */
+      --accent: #0277a8;
+      --accent-soft: rgba(2, 119, 168, 0.11);
+      --accent-fg: #015a82;
+      --send-bg-top: #0277a8;
+      --send-bg-bottom: #015f88;
+      --send-fg: #ffffff;
+
+      /* Shell Chrome */
+      --titlebar-bg: rgba(238, 246, 255, 0.54);
+      --titlebar-border: rgba(255, 255, 255, 0.76);
+      --sidebar-bg: rgba(244, 250, 255, 0.52);
+      --sidebar-ridge: rgba(255, 255, 255, 0.75);
+      --sidebar-shadow-edge: rgba(15, 58, 102, 0.06);
+      --sidebar-hover: rgba(255, 255, 255, 0.56);
+
+      /* Tier 1 — Thick Liquid Glass (Pill, Composer, Lens, Toast, Popover) */
+      --t1-fill: linear-gradient(
+        148deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(255, 255, 255, 0.42) 48%,
+        rgba(236, 247, 255, 0.48) 100%
+      );
+      --t1-groove: rgba(255, 255, 255, 0.36);
+      --t1-drop-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(241, 249, 255, 0.88) 100%
+      );
+      --t1-border: rgba(255, 255, 255, 0.72);
+      --t1-rim-top: rgba(255, 255, 255, 0.92);
+      --t1-rim-bottom: rgba(184, 212, 255, 0.55);
+      --t1-chroma-cyan: rgba(34, 211, 238, 0.28);
+      --t1-chroma-violet: rgba(168, 85, 247, 0.24);
+      --t1-sheen: rgba(255, 255, 255, 0.46);
+      --t1-shadow:
+        0 18px 40px rgba(15, 58, 102, 0.12),
+        0 6px 16px rgba(15, 58, 102, 0.08),
+        0 1px 2px rgba(15, 58, 102, 0.06);
+      --t1-caustic-cast: 0 22px 38px rgba(15, 58, 102, 0.11);
+
+      /* Tier 2 — Calm Frosted Content Layer (Cards, Tables, Code) */
+      --t2-fill: rgba(255, 255, 255, 0.78);
+      --t2-border: rgba(255, 255, 255, 0.90);
+      --t2-outline: rgba(15, 58, 102, 0.08);
+      --t2-shadow:
+        0 8px 24px rgba(15, 58, 102, 0.06),
+        0 1px 3px rgba(15, 58, 102, 0.04);
+      --code-bg: rgba(255, 255, 255, 0.82);
+
+      /* Tier 3 — Specular Translucent User Bubble (STRICT ZERO backdrop-filter) */
+      --bubble-bg: linear-gradient(
+        136deg,
+        rgba(232, 245, 255, 0.88) 0%,
+        rgba(244, 240, 255, 0.78) 100%
+      );
+      --bubble-border: rgba(139, 184, 232, 0.56);
+      --bubble-rim-accent: rgba(168, 85, 247, 0.16);
+      --bubble-shadow:
+        inset 0 1.5px 0 #ffffff,
+        inset 0 -1px 0 rgba(168, 85, 247, 0.14),
+        0 10px 26px rgba(15, 58, 102, 0.09),
+        0 2px 6px rgba(15, 58, 102, 0.05);
+
+      /* Micro-glass buttons & pills */
+      --micro-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.76) 0%,
+        rgba(240, 248, 255, 0.54) 100%
+      );
+      --micro-bg-hover: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.94) 0%,
+        rgba(232, 246, 255, 0.78) 100%
+      );
+      --micro-border: rgba(255, 255, 255, 0.86);
+      --micro-shadow:
+        inset 0 1px 0 #ffffff,
+        0 3px 10px rgba(15, 58, 102, 0.08);
+
+      --divider: rgba(15, 58, 102, 0.09);
+
+      /* Semantic Toast Glyph Fills (WCAG AA+ with #ffffff icon) */
+      --toast-info: #0277a8;
+      --toast-success: #006b4f;
+      --toast-warning: #a84b00;
+      --toast-prism: #8b1d82;
+
+      /* Code Syntax (Light, WCAG AA+) */
+      --tok-kw: #6d28d9;
+      --tok-fn: #0277a8;
+      --tok-str: #006b4f;
+      --tok-num: #a84b00;
+      --tok-cm: #475569;
+    }
+
+    /* ==================== LIGHT: OBSIDIAN MERCURY (PRISM LILAC CRYSTAL) ==================== */
+    html[data-glass-style="mercury"][data-polarity="light"] {
+      --bg-base: #eff0fc;
+      --bg-orb-sky: rgba(196, 224, 255, 0.90);
+      --bg-orb-lilac: rgba(216, 198, 255, 0.92);
+      --bg-orb-aqua: rgba(178, 236, 250, 0.74);
+      --bg-orb-deep: rgba(196, 168, 255, 0.44);
+
+      --accent: #6d28d9;
+      --accent-soft: rgba(109, 40, 217, 0.11);
+      --accent-fg: #4c1d95;
+      --send-bg-top: #6d28d9;
+      --send-bg-bottom: #5b21b6;
+
+      --t1-fill: linear-gradient(
+        148deg,
+        rgba(255, 255, 255, 0.58) 0%,
+        rgba(246, 242, 255, 0.44) 50%,
+        rgba(235, 245, 255, 0.50) 100%
+      );
+      --t1-chroma-cyan: rgba(34, 211, 238, 0.34);
+      --t1-chroma-violet: rgba(168, 85, 247, 0.34);
+      --bubble-bg: linear-gradient(
+        136deg,
+        rgba(237, 233, 254, 0.90) 0%,
+        rgba(232, 245, 255, 0.82) 100%
+      );
+      --bubble-border: rgba(156, 134, 234, 0.52);
+    }
+
+    /* ==================== LIGHT: FROSTED SILK (CALM PEARL GLASS) ==================== */
+    html[data-glass-style="silk"][data-polarity="light"] {
+      --bg-base: #f2f7fb;
+      --bg-orb-sky: rgba(212, 234, 252, 0.78);
+      --bg-orb-lilac: rgba(228, 226, 248, 0.68);
+      --bg-orb-aqua: rgba(198, 240, 236, 0.68);
+      --bg-orb-deep: rgba(186, 220, 236, 0.34);
+
+      --accent: #006b4f;
+      --accent-soft: rgba(0, 107, 79, 0.11);
+      --accent-fg: #00523c;
+      --send-bg-top: #006b4f;
+      --send-bg-bottom: #00553e;
+
+      --t1-fill: linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.74) 0%,
+        rgba(248, 252, 255, 0.62) 100%
+      );
+      --t2-fill: rgba(255, 255, 255, 0.86);
+      --bubble-bg: linear-gradient(
+        138deg,
+        rgba(230, 249, 244, 0.90) 0%,
+        rgba(238, 246, 255, 0.84) 100%
+      );
+      --bubble-border: rgba(98, 176, 158, 0.48);
+    }
+
+    /* ==================== DARK MODE (OPTIONAL POLARITY TOGGLE) ==================== */
+    html[data-polarity="dark"] {
+      --bg-base: #070d17;
+      --bg-orb-sky: rgba(34, 138, 224, 0.34);
+      --bg-orb-lilac: rgba(140, 92, 246, 0.30);
+      --bg-orb-aqua: rgba(34, 211, 238, 0.22);
+      --bg-orb-deep: rgba(56, 189, 248, 0.18);
+      --bg-sweep: linear-gradient(
+        118deg,
+        transparent 18%,
+        rgba(34, 211, 238, 0.14) 45%,
+        rgba(255, 255, 255, 0.08) 52%,
+        rgba(168, 85, 247, 0.12) 64%,
+        transparent 85%
+      );
+
+      --fg-primary: #f8fafc;
+      --fg-secondary: #cbd5e1;
+      --fg-muted: #a3b3c6;
+
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --accent-fg: #e0f2fe;
+      --send-bg-top: #0277a8;
+      --send-bg-bottom: #015f88;
+      --send-fg: #ffffff;
+
+      --titlebar-bg: rgba(10, 17, 29, 0.62);
+      --titlebar-border: rgba(255, 255, 255, 0.14);
+      --sidebar-bg: rgba(11, 19, 32, 0.56);
+      --sidebar-ridge: rgba(184, 212, 255, 0.24);
+      --sidebar-shadow-edge: rgba(2, 6, 14, 0.38);
+      --sidebar-hover: rgba(255, 255, 255, 0.09);
+
+      --t1-fill: linear-gradient(
+        148deg,
+        rgba(28, 42, 66, 0.56) 0%,
+        rgba(15, 24, 40, 0.48) 52%,
+        rgba(24, 38, 62, 0.54) 100%
+      );
+      --t1-groove: rgba(255, 255, 255, 0.09);
+      --t1-drop-bg: linear-gradient(
+        180deg,
+        rgba(46, 68, 102, 0.90) 0%,
+        rgba(25, 39, 62, 0.88) 100%
+      );
+      --t1-border: rgba(255, 255, 255, 0.22);
+      --t1-rim-top: rgba(255, 255, 255, 0.62);
+      --t1-rim-bottom: rgba(184, 212, 255, 0.34);
+      --t1-chroma-cyan: rgba(34, 211, 238, 0.34);
+      --t1-chroma-violet: rgba(168, 85, 247, 0.30);
+      --t1-sheen: rgba(255, 255, 255, 0.16);
+      --t1-shadow:
+        0 20px 44px rgba(2, 6, 14, 0.54),
+        0 6px 16px rgba(2, 6, 14, 0.34);
+      --t1-caustic-cast: 0 22px 42px rgba(2, 6, 14, 0.48);
+
+      --t2-fill: rgba(15, 24, 38, 0.72);
+      --t2-border: rgba(255, 255, 255, 0.14);
+      --t2-outline: rgba(255, 255, 255, 0.06);
+      --t2-shadow: 0 10px 26px rgba(2, 6, 14, 0.28);
+      --code-bg: rgba(9, 15, 26, 0.84);
+
+      --bubble-bg: linear-gradient(
+        136deg,
+        rgba(32, 56, 88, 0.94) 0%,
+        rgba(38, 34, 72, 0.94) 100%
+      );
+      --bubble-border: rgba(184, 212, 255, 0.28);
+      --bubble-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+        inset 0 -1px 0 rgba(168, 85, 247, 0.22),
+        0 10px 26px rgba(2, 6, 14, 0.28);
+
+      --micro-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.06) 100%
+      );
+      --micro-bg-hover: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(56, 189, 248, 0.16) 100%
+      );
+      --micro-border: rgba(255, 255, 255, 0.22);
+      --micro-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 3px 10px rgba(2, 6, 14, 0.24);
+
+      --divider: rgba(255, 255, 255, 0.10);
+
+      --tok-kw: #c084fc;
+      --tok-fn: #38bdf8;
+      --tok-str: #34d399;
+      --tok-num: #fbbf24;
+      --tok-cm: #a3b3c6;
+    }
+
+    html[data-glass-style="mercury"][data-polarity="dark"] {
+      --bg-base: #060712;
+      --bg-orb-sky: rgba(56, 189, 248, 0.28);
+      --bg-orb-lilac: rgba(168, 85, 247, 0.36);
+      --bg-orb-aqua: rgba(236, 72, 153, 0.22);
+      --accent: #c084fc;
+      --send-bg-top: #6d28d9;
+      --send-bg-bottom: #5b21b6;
+    }
+
+    html[data-glass-style="silk"][data-polarity="dark"] {
+      --bg-base: #0b1016;
+      --bg-orb-sky: rgba(56, 189, 248, 0.18);
+      --bg-orb-lilac: rgba(148, 163, 184, 0.18);
+      --bg-orb-aqua: rgba(45, 212, 191, 0.18);
+      --accent: #5eead4;
+      --send-bg-top: #0f766e;
+      --send-bg-bottom: #115e59;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-base);
+      color: var(--fg-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: background-color 240ms var(--ease-out), color 220ms var(--ease-out);
+    }
+
+    /* Hidden SVG Optical Filter Registry */
+    .lg-svg-defs {
+      position: fixed;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* ==================== LAYER 0: LUMINOUS AURORA & CAUSTIC BACKDROP ==================== */
+    .ambient-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: var(--bg-base);
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      will-change: transform;
+      transition: background 280ms var(--ease-out);
+    }
+
+    .orb-sky {
+      width: 58vw;
+      height: 58vw;
+      left: -10vw;
+      top: -18vw;
+      background: radial-gradient(circle, var(--bg-orb-sky) 0%, transparent 68%);
+    }
+
+    .orb-lilac {
+      width: 52vw;
+      height: 52vw;
+      right: -8vw;
+      top: 4vh;
+      background: radial-gradient(circle, var(--bg-orb-lilac) 0%, transparent 66%);
+    }
+
+    .orb-aqua {
+      width: 48vw;
+      height: 48vw;
+      left: 18vw;
+      bottom: -20vw;
+      background: radial-gradient(circle, var(--bg-orb-aqua) 0%, transparent 68%);
+    }
+
+    .orb-deep {
+      width: 36vw;
+      height: 36vw;
+      right: 18vw;
+      bottom: 6vh;
+      background: radial-gradient(circle, var(--bg-orb-deep) 0%, transparent 68%);
+    }
+
+    /* Diagonal aqua caustic light sweep across canvas */
+    .ambient-caustic-sweep {
+      position: absolute;
+      inset: -12%;
+      background: var(--bg-sweep);
+      filter: blur(36px);
+      opacity: var(--lg-caustic-alpha);
+    }
+
+    /* Subtle architectural dot matrix so refraction curvature is effortlessly legible */
+    .ambient-dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at 1px 1px, var(--divider) 1.1px, transparent 0);
+      background-size: 28px 28px;
+      opacity: 0.62;
+    }
+
+    /* ==================== TIER 1: THICK LIQUID GLASS MATERIAL ==================== */
+    .lg-tier1 {
+      --mx: 50%;
+      --my: 0%;
+      --sheen-op: 0;
+      position: relative;
+      background: var(--t1-fill);
+      border: 1px solid var(--t1-border);
+      box-shadow:
+        var(--t1-shadow),
+        inset 0 1.5px 0 var(--t1-rim-top),
+        inset 0 -1px 0 var(--t1-rim-bottom);
+      backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+      -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+      transition:
+        background-color 200ms var(--ease-out),
+        border-color 200ms var(--ease-out),
+        box-shadow 220ms var(--ease-out),
+        transform 260ms var(--ease-spring);
+    }
+
+    /* Chromium SVG optical perimeter-bevel refraction per geometry */
+    html[data-refraction="on"] .lg-refract-composer {
+      backdrop-filter: url(#lg-filter-composer) blur(calc(var(--lg-blur) * 0.42)) saturate(var(--lg-saturate));
+      -webkit-backdrop-filter: url(#lg-filter-composer) blur(calc(var(--lg-blur) * 0.42)) saturate(var(--lg-saturate));
+    }
+
+    html[data-refraction="on"] .lg-refract-toast {
+      backdrop-filter: url(#lg-filter-toast) blur(calc(var(--lg-blur) * 0.36)) saturate(calc(var(--lg-saturate) + 0.1));
+      -webkit-backdrop-filter: url(#lg-filter-toast) blur(calc(var(--lg-blur) * 0.36)) saturate(calc(var(--lg-saturate) + 0.1));
+    }
+
+    html[data-refraction="on"] .lg-refract-popover {
+      backdrop-filter: url(#lg-filter-popover) blur(calc(var(--lg-blur) * 0.55)) saturate(var(--lg-saturate));
+      -webkit-backdrop-filter: url(#lg-filter-popover) blur(calc(var(--lg-blur) * 0.55)) saturate(var(--lg-saturate));
+    }
+
+    html[data-refraction="on"] .lg-refract-pill {
+      backdrop-filter: url(#lg-filter-pill) blur(calc(var(--lg-blur) * 0.32)) saturate(var(--lg-saturate));
+      -webkit-backdrop-filter: url(#lg-filter-pill) blur(calc(var(--lg-blur) * 0.32)) saturate(var(--lg-saturate));
+    }
+
+    /* 1.5px directional top-left white specular ridge + subtle cyan/violet outer prism dispersion */
+    .lg-tier1::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: var(--lg-rim-alpha);
+      padding: 1.5px;
+      background: linear-gradient(
+        132deg,
+        var(--t1-rim-top) 0%,
+        rgba(255, 255, 255, 0.34) 26%,
+        var(--t1-chroma-cyan) 54%,
+        var(--t1-chroma-violet) 78%,
+        var(--t1-rim-bottom) 100%
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+
+    /* Restrained pointer-tracking specular sheen */
+    .lg-tier1::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: var(--sheen-op);
+      background: radial-gradient(
+        240px circle at var(--mx) var(--my),
+        var(--t1-sheen) 0%,
+        transparent 68%
+      );
+      transition: opacity 220ms var(--ease-out);
+    }
+
+    .lg-tier1:hover {
+      --sheen-op: 1;
+    }
+
+    /* ==================== TIER 2: CALM FROSTED CONTENT LAYER ==================== */
+    .lg-tier2 {
+      background: var(--t2-fill);
+      border: 1px solid var(--t2-border);
+      box-shadow:
+        var(--t2-shadow),
+        0 0 0 1px var(--t2-outline),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px) saturate(1.25);
+      -webkit-backdrop-filter: blur(10px) saturate(1.25);
+    }
+
+    html[data-polarity="dark"] .lg-tier2 {
+      box-shadow:
+        var(--t2-shadow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* ==================== ANTIGRAVITY WORKSPACE SHELL ==================== */
+    .ag-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+    }
+
+    /* 1. Top Titlebar & Floating Optical Mode Capsule */
+    .ag-titlebar {
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      background: var(--titlebar-bg);
+      border-bottom: 1px solid var(--titlebar-border);
+      box-shadow: 0 1px 0 var(--sidebar-shadow-edge);
+      backdrop-filter: blur(16px) saturate(1.45);
+      -webkit-backdrop-filter: blur(16px) saturate(1.45);
+      user-select: none;
+      z-index: 30;
+    }
+
+    .ag-title-menus {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .ag-menu-btn {
+      border: none;
+      background: transparent;
+      color: var(--fg-muted);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .ag-menu-btn:hover {
+      background: var(--sidebar-hover);
+      color: var(--fg-primary);
+    }
+
+    .ag-menu-btn.is-brand {
+      color: var(--fg-primary);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding-left: 6px;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      background: var(--micro-bg);
+      border: 1px solid var(--micro-border);
+      box-shadow: var(--micro-shadow);
+    }
+
+    /* Crystal Floating Mode Pill (Tier 1) */
+    .proto-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 5px;
+      border-radius: 9999px;
+    }
+
+    .segmented-group {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 9999px;
+      background: var(--t1-groove);
+      box-shadow: inset 0 1px 2px rgba(15, 58, 102, 0.08);
+    }
+
+    /* Convex Liquid Droplet Indicator */
+    .segmented-indicator {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 2px;
+      border-radius: 9999px;
+      background: var(--t1-drop-bg);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        inset 0 1.5px 0 #ffffff,
+        inset 0 -1px 0 rgba(2, 119, 168, 0.16),
+        0 3px 10px rgba(15, 58, 102, 0.12);
+      transition: transform 300ms var(--ease-spring), width 300ms var(--ease-spring);
+      pointer-events: none;
+    }
+
+    html[data-polarity="dark"] .segmented-indicator {
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        0 3px 10px rgba(2, 6, 14, 0.32);
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      color: var(--fg-muted);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 4px 13px;
+      border-radius: 9999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 180ms var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      color: var(--fg-primary);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      color: var(--fg-primary);
+      font-weight: 600;
+    }
+
+    .bar-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--divider);
+      margin: 0 2px;
+    }
+
+    .bar-tool-btn {
+      position: relative;
+      z-index: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--fg-muted);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition:
+        background-color 160ms var(--ease-out),
+        color 160ms var(--ease-out),
+        border-color 160ms var(--ease-out),
+        transform 220ms var(--ease-spring);
+    }
+
+    .bar-tool-btn:hover {
+      background: var(--sidebar-hover);
+      color: var(--fg-primary);
+    }
+
+    .bar-tool-btn:active {
+      transform: scale(0.95);
+    }
+
+    .bar-tool-btn[aria-expanded="true"],
+    .bar-tool-btn[aria-pressed="true"] {
+      background: var(--t1-drop-bg);
+      color: var(--accent-fg);
+      border-color: var(--micro-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px rgba(15, 58, 102, 0.08);
+    }
+
+    .win-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .win-dot {
+      width: 28px;
+      height: 24px;
+      border-radius: 7px;
+      color: var(--fg-muted);
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      cursor: default;
+    }
+
+    /* 2. Split Shell: Sidebar + Main Workspace */
+    .ag-split {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ag-sidebar {
+      width: 264px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 11px 14px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--sidebar-ridge);
+      box-shadow: 1px 0 0 var(--sidebar-shadow-edge);
+      backdrop-filter: blur(18px) saturate(1.5);
+      -webkit-backdrop-filter: blur(18px) saturate(1.5);
+      user-select: none;
+      z-index: 10;
+    }
+
+    .sb-top-icons {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--fg-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition:
+        background-color 160ms var(--ease-out),
+        border-color 160ms var(--ease-out),
+        color 160ms var(--ease-out),
+        transform 200ms var(--ease-spring);
+    }
+
+    .icon-btn:hover {
+      background: var(--sidebar-hover);
+      border-color: var(--micro-border);
+      color: var(--fg-primary);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .sb-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    .sb-item {
+      position: relative;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--fg-muted);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 8px 11px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition:
+        background-color 180ms var(--ease-out),
+        border-color 180ms var(--ease-out),
+        color 180ms var(--ease-out),
+        box-shadow 200ms var(--ease-out),
+        transform 220ms var(--ease-spring);
+    }
+
+    .sb-item:hover {
+      background: var(--sidebar-hover);
+      color: var(--fg-primary);
+    }
+
+    /* Elevated Glass Active Sidebar Item with top highlight & soft left cyan aura */
+    .sb-item.is-active {
+      background:
+        radial-gradient(110px 44px at 0% 50%, rgba(2, 119, 168, 0.16), transparent 72%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(232, 246, 255, 0.74) 100%);
+      border-color: rgba(255, 255, 255, 0.92);
+      color: var(--fg-primary);
+      font-weight: 600;
+      box-shadow:
+        inset 0 1.5px 0 #ffffff,
+        0 6px 18px rgba(15, 58, 102, 0.09);
+    }
+
+    .sb-item.is-active svg {
+      color: var(--accent);
+    }
+
+    html[data-polarity="dark"] .sb-item.is-active {
+      background:
+        radial-gradient(110px 44px at 0% 50%, rgba(56, 189, 248, 0.22), transparent 72%),
+        linear-gradient(135deg, rgba(42, 66, 98, 0.74) 0%, rgba(22, 36, 58, 0.68) 100%);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        0 6px 18px rgba(2, 6, 14, 0.32);
+    }
+
+    .sb-section-label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--fg-muted);
+      padding: 4px 11px 6px;
+    }
+
+    .sb-threads {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .sb-thread-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    /* Multi-depth Liquid Glass Toast Test Card */
+    .sb-footer-card {
+      margin-top: 12px;
+      padding: 13px 13px 12px;
+      border-radius: 16px;
+    }
+
+    .sb-footer-title {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--fg-primary);
+      margin-bottom: 3px;
+    }
+
+    .sb-footer-desc {
+      font-size: var(--text-sm);
+      color: var(--fg-muted);
+      line-height: 1.48;
+      margin-bottom: 11px;
+    }
+
+    .sb-toast-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    /* Glossy Micro-Glass Capsules with pointer-following sheen & tactile lift */
+    .micro-glass-btn {
+      --mx: 50%;
+      --my: 0%;
+      --btn-sheen: 0;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--micro-border);
+      background: var(--micro-bg);
+      color: var(--fg-primary);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 9999px;
+      cursor: pointer;
+      box-shadow: var(--micro-shadow);
+      transition:
+        background-color 180ms var(--ease-out),
+        border-color 180ms var(--ease-out),
+        box-shadow 200ms var(--ease-out),
+        transform 240ms var(--ease-spring);
+    }
+
+    .micro-glass-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: var(--btn-sheen);
+      background: radial-gradient(
+        90px circle at var(--mx) var(--my),
+        rgba(255, 255, 255, 0.72),
+        transparent 70%
+      );
+      transition: opacity 180ms var(--ease-out);
+    }
+
+    .micro-glass-btn:hover {
+      --btn-sheen: 1;
+      background: var(--micro-bg-hover);
+      transform: translateY(-1.5px);
+      box-shadow:
+        inset 0 1.5px 0 #ffffff,
+        0 6px 14px rgba(15, 58, 102, 0.12);
+    }
+
+    html[data-polarity="dark"] .micro-glass-btn:hover {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.40),
+        0 6px 14px rgba(2, 6, 14, 0.34);
+    }
+
+    .micro-glass-btn:active {
+      transform: translateY(0) scale(0.96);
+    }
+
+    /* 3. Main Conversation Canvas */
+    .ag-main {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .conv-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 30px 36px 220px;
+      scroll-behavior: smooth;
+    }
+
+    .conv-container {
+      max-width: 788px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .conv-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .conv-header h1 {
+      font-size: var(--text-heading);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--fg-primary);
+    }
+
+    .conv-header-meta {
+      font-size: var(--text-sm);
+      color: var(--fg-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Tier 3: Specular Translucent User Bubble (STRICT ZERO backdrop-filter) */
+    .turn-user {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .user-bubble {
+      position: relative;
+      max-width: 78%;
+      padding: 13px 18px;
+      border-radius: 20px 20px 6px 20px;
+      background: var(--bubble-bg);
+      border: 1px solid var(--bubble-border);
+      box-shadow: var(--bubble-shadow);
+      color: var(--fg-primary);
+      font-size: var(--text-body);
+    }
+
+    .turn-assistant {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-width: 68ch;
+    }
+
+    .turn-assistant p {
+      color: var(--fg-primary);
+      font-size: var(--text-body);
+    }
+
+    .turn-assistant ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      color: var(--fg-secondary);
+      font-size: var(--text-body);
+    }
+
+    .turn-assistant strong {
+      color: var(--fg-primary);
+      font-weight: 600;
+    }
+
+    /* Tier 2 Frosted Calibration Tray */
+    .tool-card {
+      border-radius: 16px;
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tool-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: var(--text-sm);
+      color: var(--fg-muted);
+    }
+
+    .tool-card-title {
+      font-weight: 600;
+      color: var(--fg-primary);
+    }
+
+    /* High-Contrast Optical Calibration Swatches with inner glass sheen */
+    .spectrum-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 11px;
+    }
+
+    .swatch-block {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      padding: 12px 13px;
+      color: #ffffff;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow:
+        inset 0 1.25px 0 rgba(255, 255, 255, 0.44),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+        0 6px 16px rgba(15, 58, 102, 0.12);
+    }
+
+    /* Diagonal subtle internal glass gloss */
+    .swatch-block::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.05) 38%,
+        transparent 52%
+      );
+    }
+
+    .swatch-block span {
+      position: relative;
+      font-weight: 400;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tier 2 Comparison Table */
+    .table-wrap {
+      border-radius: 15px;
+      padding: 8px 12px;
+      overflow: hidden;
+    }
+
+    .perf-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+    }
+
+    .perf-table th,
+    .perf-table td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--divider);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .perf-table th {
+      color: var(--fg-muted);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.34);
+    }
+
+    html[data-polarity="dark"] .perf-table th {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .perf-table td {
+      color: var(--fg-primary);
+    }
+
+    .perf-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Tier 2 Code Card */
+    .code-block {
+      border-radius: 15px;
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--divider);
+      font-size: var(--text-sm);
+      color: var(--fg-muted);
+    }
+
+    .code-pre {
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.65;
+      color: var(--fg-primary);
+    }
+
+    .tok-kw { color: var(--tok-kw); }
+    .tok-fn { color: var(--tok-fn); }
+    .tok-str { color: var(--tok-str); }
+    .tok-num { color: var(--tok-num); }
+    .tok-cm { color: var(--tok-cm); }
+
+    /* ==================== 5. FLOATING THICK LIQUID GLASS COMPOSER DOCK ==================== */
+    .composer-dock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 0 32px 22px;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .surface-composer-card {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 788px;
+      border-radius: 24px;
+      padding: 15px 18px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .surface-composer-card:focus-within {
+      border-color: var(--t1-rim-top);
+      box-shadow:
+        var(--t1-caustic-cast),
+        0 6px 18px rgba(15, 58, 102, 0.10),
+        inset 0 1.5px 0 var(--t1-rim-top),
+        inset 0 -1px 0 var(--t1-rim-bottom),
+        0 0 0 1.5px rgba(2, 119, 168, 0.24);
+    }
+
+    .composer-input {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 44px;
+      max-height: 112px;
+      resize: none;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--fg-primary);
+      font-family: inherit;
+      font-size: var(--text-body);
+      line-height: 1.55;
+    }
+
+    .composer-input::placeholder {
+      color: var(--fg-muted);
+    }
+
+    .composer-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .composer-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .glass-chip-btn {
+      border: 1px solid var(--micro-border);
+      background: var(--micro-bg);
+      color: var(--fg-primary);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--micro-shadow);
+      transition:
+        background-color 160ms var(--ease-out),
+        transform 220ms var(--ease-spring),
+        box-shadow 180ms var(--ease-out);
+    }
+
+    .glass-chip-btn:hover {
+      background: var(--micro-bg-hover);
+      transform: translateY(-1px);
+    }
+
+    .glass-chip-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Deep Glacier Cyan Liquid Gel Capsule Primary CTA */
+    .send-btn {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      background-color: var(--send-bg-bottom);
+      background-image: linear-gradient(180deg, var(--send-bg-top) 0%, var(--send-bg-bottom) 100%);
+      color: var(--send-fg);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.56),
+        inset 0 -1px 0 rgba(1, 56, 82, 0.34),
+        0 8px 20px rgba(2, 119, 168, 0.24),
+        0 2px 6px rgba(15, 58, 102, 0.14);
+      transition: transform 240ms var(--ease-spring), filter 160ms var(--ease-out), box-shadow 200ms var(--ease-out);
+    }
+
+    /* Upper liquid gel specular crescent highlight */
+    .send-btn::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 2px;
+      height: 44%;
+      border-radius: 9999px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.02) 100%);
+    }
+
+    .send-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1.5px) scale(1.02);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.66),
+        inset 0 -1px 0 rgba(1, 56, 82, 0.36),
+        0 10px 24px rgba(2, 119, 168, 0.28),
+        0 3px 8px rgba(15, 58, 102, 0.16);
+    }
+
+    .send-btn:active {
+      transform: scale(0.95);
+    }
+
+    html[data-polarity="dark"] .send-btn {
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.44),
+        0 8px 18px rgba(2, 6, 14, 0.36);
+    }
+
+    /* ==================== 4. 3D CONVEX JEWEL OPTICAL INSPECTION LENS ==================== */
+    .refraction-lens {
+      position: fixed;
+      left: 332px;
+      top: 152px;
+      width: 256px;
+      height: 124px;
+      border-radius: 24px;
+      z-index: 45;
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 16px 18px;
+      user-select: none;
+      touch-action: none;
+      /* Crystal-clear interior window; all bending occurs strictly in 13px bevel */
+      background: linear-gradient(
+        148deg,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.14) 46%,
+        rgba(222, 240, 255, 0.24) 100%
+      );
+      box-shadow:
+        0 20px 42px rgba(15, 58, 102, 0.14),
+        0 6px 14px rgba(15, 58, 102, 0.08),
+        inset 0 2px 0 rgba(255, 255, 255, 0.94),
+        inset 0 -2px 0 rgba(184, 212, 255, 0.62),
+        inset 0 -8px 12px rgba(15, 58, 102, 0.06);
+    }
+
+    html[data-polarity="dark"] .refraction-lens {
+      background: linear-gradient(
+        148deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.06) 48%,
+        rgba(125, 211, 252, 0.12) 100%
+      );
+      box-shadow:
+        0 22px 46px rgba(2, 6, 14, 0.56),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.68),
+        inset 0 -1.5px 0 rgba(184, 212, 255, 0.36);
+    }
+
+    /* Core window 100% sharp — zero heavy blur; only perimeter bevel SVG refraction */
+    html[data-refraction="on"] .refraction-lens {
+      backdrop-filter: url(#lg-filter-lens) saturate(1.9) contrast(1.03);
+      -webkit-backdrop-filter: url(#lg-filter-lens) saturate(1.9) contrast(1.03);
+    }
+
+    html[data-refraction="off"] .refraction-lens {
+      backdrop-filter: blur(8px) saturate(1.65);
+      -webkit-backdrop-filter: blur(8px) saturate(1.65);
+    }
+
+    /* Top-left crisp arched crescent specular reflection */
+    .lens-crescent {
+      position: absolute;
+      left: 10px;
+      top: 5px;
+      width: 68%;
+      height: 22px;
+      border-radius: 18px 18px 50% 50%;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(255, 255, 255, 0.14) 52%,
+        transparent 100%
+      );
+    }
+
+    html[data-polarity="dark"] .lens-crescent {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.06) 56%,
+        transparent 100%
+      );
+    }
+
+    .refraction-lens:active {
+      cursor: grabbing;
+      transform: scale(1.028);
+    }
+
+    .refraction-lens.is-hidden {
+      display: none;
+    }
+
+    /* Crisp optical badge pill inside lens so foreground copy stays 100% razor-sharp */
+    .lens-caption {
+      position: relative;
+      z-index: 2;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 2px 8px rgba(15, 58, 102, 0.08);
+    }
+
+    html[data-polarity="dark"] .lens-caption {
+      background: rgba(11, 19, 32, 0.76);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .lens-title {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--fg-primary);
+      line-height: 1.3;
+    }
+
+    .lens-sub {
+      font-size: var(--text-sm);
+      color: var(--fg-muted);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    /* ==================== LIQUID GLASS TOAST STACK ==================== */
+    .toast-viewport {
+      position: fixed;
+      top: 60px;
+      right: 20px;
+      width: 356px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .lg-toast {
+      pointer-events: auto;
+      border-radius: 18px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      transform-origin: top right;
+      animation: toastSpringIn 380ms var(--ease-spring) forwards;
+    }
+
+    .lg-toast:hover {
+      transform: translateY(-2px) scale(1.016);
+    }
+
+    .lg-toast.is-leaving {
+      animation: toastMeltOut 220ms var(--ease-out) forwards;
+    }
+
+    @keyframes toastSpringIn {
+      0% { opacity: 0; transform: translateY(-16px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes toastMeltOut {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateX(18px) scale(0.94); }
+    }
+
+    .toast-glyph {
+      position: relative;
+      z-index: 1;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      box-shadow:
+        inset 0 1.25px 0 rgba(255, 255, 255, 0.56),
+        0 4px 10px rgba(15, 58, 102, 0.16);
+    }
+
+    .toast-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .toast-title {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--fg-primary);
+      margin-bottom: 2px;
+    }
+
+    .toast-msg {
+      font-size: var(--text-sm);
+      color: var(--fg-secondary);
+      line-height: 1.46;
+    }
+
+    .toast-action {
+      margin-top: 8px;
+      border: 1px solid var(--micro-border);
+      background: var(--micro-bg);
+      color: var(--fg-primary);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      cursor: pointer;
+      box-shadow: var(--micro-shadow);
+    }
+
+    /* ==================== FLOATING OPTICAL INSPECTOR POPOVER ==================== */
+    .inspector-popover {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px) scale(0.97);
+      width: 392px;
+      border-radius: 18px;
+      padding: 16px 18px;
+      z-index: 55;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms var(--ease-out), transform 260ms var(--ease-spring);
+    }
+
+    .inspector-popover.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .inspector-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .inspector-head h2 {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--fg-primary);
+    }
+
+    .slider-row {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      color: var(--fg-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slider-label strong {
+      color: var(--fg-primary);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0 2px;
+      border-top: 1px solid var(--divider);
+      font-size: var(--text-sm);
+      color: var(--fg-primary);
+    }
+
+    .switch-btn {
+      width: 44px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 1px solid var(--micro-border);
+      background: rgba(71, 85, 105, 0.28);
+      position: relative;
+      cursor: pointer;
+      transition: background-color 180ms var(--ease-out);
+    }
+
+    .switch-btn::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 58, 102, 0.24);
+      transition: transform 240ms var(--ease-spring);
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: var(--accent);
+    }
+
+    .switch-btn[aria-checked="true"]::after {
+      transform: translateX(20px);
+    }
+
+    @media (max-width: 960px) {
+      .ag-sidebar { display: none; }
+      .ag-title-menus { display: none; }
+      .conv-scroll { padding: 20px 16px 220px; }
+      .composer-dock { padding: 0 14px 14px; }
+      .spectrum-strip { grid-template-columns: repeat(2, 1fr); }
+      .toast-viewport { width: calc(100vw - 28px); right: 14px; }
+      .inspector-popover { width: calc(100vw - 28px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG Perimeter-Bevel Optical Displacement & Micro-Dispersion Filter Registry -->
+  <svg class="lg-svg-defs" aria-hidden="true">
+    <defs id="lg-filter-defs"></defs>
+  </svg>
+
+  <!-- Layer 0: Ice Porcelain Canvas + Layered Sky/Lilac Aurora + Diagonal Aqua Caustic -->
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="ambient-orb orb-sky"></div>
+    <div class="ambient-orb orb-lilac"></div>
+    <div class="ambient-orb orb-aqua"></div>
+    <div class="ambient-orb orb-deep"></div>
+    <div class="ambient-caustic-sweep"></div>
+    <div class="ambient-dots"></div>
+  </div>
+
+  <!-- 1:1 Antigravity Liquid Glass Workspace -->
+  <div class="ag-shell">
+    <!-- 1. Translucent Titlebar & Tier-1 Floating Optical Mode Capsule -->
+    <header class="ag-titlebar">
+      <div class="ag-title-menus">
+        <button type="button" class="ag-menu-btn is-brand">
+          <span class="brand-mark">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.4c.22 0 .41.15.47.36.55 2.02 1.62 3.85 3.12 5.35s3.33 2.57 5.35 3.12c.21.06.36.25.36.47s-.15.41-.36.47c-2.02.55-3.85 1.62-5.35 3.12s-2.57 3.33-3.12 5.35a.49.49 0 0 1-.94 0c-.55-2.02-1.62-3.85-3.12-5.35S5.08 12.72 3.06 12.17a.49.49 0 0 1 0-.94c2.02-.55 3.85-1.62 5.35-3.12s2.57-3.33 3.12-5.35c.06-.21.25-.36.47-.36Z"/>
+            </svg>
+          </span>
+          Antigravity
+        </button>
+        <button type="button" class="ag-menu-btn">Workspace</button>
+        <button type="button" class="ag-menu-btn">View</button>
+        <button type="button" class="ag-menu-btn">Window</button>
+      </div>
+
+      <!-- Crystal Tier-1 Mode Capsule -->
+      <div class="proto-bar lg-tier1 lg-refract-pill">
+        <div class="segmented-group" role="group" aria-label="液态玻璃原型方向">
+          <div class="segmented-indicator" id="seg-indicator"></div>
+          <button type="button" class="seg-btn" data-style="clear" aria-pressed="true">澄澈透镜</button>
+          <button type="button" class="seg-btn" data-style="mercury" aria-pressed="false">黑曜石水银</button>
+          <button type="button" class="seg-btn" data-style="silk" aria-pressed="false">丝绸琉璃</button>
+        </div>
+
+        <span class="bar-sep" aria-hidden="true"></span>
+
+        <button type="button" class="bar-tool-btn" id="btn-polarity" title="切换亮色/暗色模式">亮色</button>
+        <button type="button" class="bar-tool-btn" id="btn-lens" aria-pressed="true" title="显示或隐藏可拖拽光学检验透镜">检验透镜</button>
+        <button type="button" class="bar-tool-btn" id="btn-inspector" aria-expanded="false">光学调参</button>
+      </div>
+
+      <div class="win-controls" aria-hidden="true">
+        <span class="win-dot">&#x2013;</span>
+        <span class="win-dot">&#x25A1;</span>
+        <span class="win-dot">&#x2715;</span>
+      </div>
+    </header>
+
+    <!-- Main Split Shell -->
+    <div class="ag-split">
+      <!-- 2. Translucent Sidebar with Luminous Right Ridge & Toast Test Card -->
+      <aside class="ag-sidebar">
+        <div class="sb-top-icons">
+          <button type="button" class="icon-btn" title="新建对话">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button type="button" class="icon-btn" title="折叠侧边栏">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+          </button>
+          <button type="button" class="icon-btn" title="搜索 (Ctrl+K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </button>
+        </div>
+
+        <nav class="sb-nav">
+          <button type="button" class="sb-item is-active">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Liquid Glass 原型评估
+          </button>
+          <button type="button" class="sb-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3m0 12v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M3 12h3m12 0h3M4.9 19.1 7 17m10-10 2.1-2.1"/></svg>
+            Automations
+          </button>
+          <button type="button" class="sb-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/></svg>
+            Theme Channel 8
+          </button>
+        </nav>
+
+        <div class="sb-section-label">最近对话</div>
+        <div class="sb-threads">
+          <button type="button" class="sb-item"><span class="sb-thread-title">Channel 1 字节预算与主题重构</span></button>
+          <button type="button" class="sb-item"><span class="sb-thread-title">SVG feDisplacementMap 色散测试</span></button>
+          <button type="button" class="sb-item"><span class="sb-thread-title">Composer 卡片高光边缘调优</span></button>
+          <button type="button" class="sb-item"><span class="sb-thread-title">Pulse Shadow DOM 悬浮窗样式</span></button>
+        </div>
+
+        <!-- Multi-Depth Liquid Glass Toast Test Card -->
+        <div class="sb-footer-card lg-tier1">
+          <div class="sb-footer-title">Liquid Glass Toast 实测</div>
+          <div class="sb-footer-desc">触发带 14px 倒角折射、镜面亮脊与弹簧物理回弹的悬浮通知。</div>
+          <div class="sb-toast-actions">
+            <button type="button" class="micro-glass-btn" data-toast="prism">棱镜通知</button>
+            <button type="button" class="micro-glass-btn" data-toast="success">已同步</button>
+            <button type="button" class="micro-glass-btn" data-toast="info">折射提示</button>
+            <button type="button" class="micro-glass-btn" data-toast="warning">字节预警</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 3. Main Conversation Canvas & Optical Calibration Content -->
+      <main class="ag-main">
+        <div class="conv-scroll" id="conv-scroll">
+          <div class="conv-container" id="conv-container">
+            <div class="conv-header">
+              <h1>Antigravity 澄澈液态玻璃光学原型</h1>
+              <span class="conv-header-meta" id="active-preset-label">澄澈透镜 · 14px 倒角折射已开启</span>
+            </div>
+
+            <!-- Tier 3: Specular Translucent User Bubble (ZERO backdrop-filter) -->
+            <div class="turn-user">
+              <div class="user-bubble">
+                把整体视觉升级为高透光、有物理厚度的 Apple 级浅色液态玻璃：外圈倒角真实折射微色散、中心视窗绝对锐利、正文保持 WCAG AA+ 高可读性。
+              </div>
+            </div>
+
+            <article class="turn-assistant">
+              <p>
+                本原型采用<strong>三层光学材质体系</strong>：顶部胶囊、底部输入坞、Toast 与检验透镜使用<strong>第一层级厚液态玻璃</strong>（高透底色 + 185% 饱和度增强 + 严格限定在外圈 12px–16px 倒角带的法线折射与微棱镜色散）；内容卡片与表格使用<strong>第二层级冰霜磨砂层</strong>保证极低视觉噪点；用户气泡采用<strong>第三层级零模糊镜面渐变</strong>严守性能契约。
+              </p>
+
+              <!-- Tier 2 Frosted Calibration Tray -->
+              <div class="tool-card lg-tier2">
+                <div class="tool-card-head">
+                  <span class="tool-card-title">高对比光学折射校准条（拖拽透镜或滚动滑过底部输入坞观察倒角光带弯曲）</span>
+                  <span>Channel 8 · 0 B</span>
+                </div>
+                <div class="spectrum-strip">
+                  <div class="swatch-block" style="background: linear-gradient(135deg, #026690, #0277a8);">
+                    Glacier Cyan
+                    <span>#0277a8 · n = 1.52</span>
+                  </div>
+                  <div class="swatch-block" style="background: linear-gradient(135deg, #701569, #8b1d82);">
+                    Nova Prism
+                    <span>#8b1d82 · dispersion</span>
+                  </div>
+                  <div class="swatch-block" style="background: linear-gradient(135deg, #00553e, #006b4f);">
+                    Verdant Mint
+                    <span>#006b4f · 0% idle</span>
+                  </div>
+                  <div class="swatch-block" style="background: linear-gradient(135deg, #8e3f00, #a84b00);">
+                    Honey Amber
+                    <span>#a84b00 · WCAG AA+</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tier 2 Comparison Table -->
+              <div class="table-wrap lg-tier2">
+                <table class="perf-table">
+                  <thead>
+                    <tr>
+                      <th>光学层级</th>
+                      <th>核心材质与折射边界</th>
+                      <th>空闲 CPU 占用</th>
+                      <th>Channel 1 预算</th>
+                      <th>对应界面模块</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>第一层级 · 厚液态玻璃</strong></td>
+                      <td>外圈 12–16px 倒角折射 + 1.5px 纯白亮脊</td>
+                      <td>0%（GPU 合成器托管）</td>
+                      <td>0 B（Channel 8）</td>
+                      <td>顶栏胶囊、输入坞、透镜、Toast</td>
+                    </tr>
+                    <tr>
+                      <td><strong>第二层级 · 平静磨砂层</strong></td>
+                      <td>rgba(255,255,255,0.78) 冰霜白 + 极细白边</td>
+                      <td>0%</td>
+                      <td>0 B（Channel 8）</td>
+                      <td>校准托盘、数据表格、代码块</td>
+                    </tr>
+                    <tr>
+                      <td><strong>第三层级 · 镜面透光气泡</strong></td>
+                      <td>冰川紫渐变 + 内嵌纯白高光（零模糊）</td>
+                      <td>0%</td>
+                      <td>0 B（Channel 8）</td>
+                      <td>用户消息气泡（符合测试契约）</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Tier 2 Code Card -->
+              <div class="code-block lg-tier2">
+                <div class="code-head">
+                  <span>perimeter-bevel-refraction.js · 严格外圈 12–16px 倒角法线烘焙（中心 100% 锐利）</span>
+                  <span>零外部依赖</span>
+                </div>
+                <pre class="code-pre"><span class="tok-cm">// 中心视窗保持 dx = 0, dy = 0 绝对零扭曲，仅在 0..bezelPx 倒角带弯曲光线</span>
+<span class="tok-kw">function</span> <span class="tok-fn">bakePerimeterBevelMap</span>(w, h, radius, bezelPx = <span class="tok-num">14</span>) {
+  <span class="tok-kw">const</span> distFromEdge = -<span class="tok-fn">roundedRectSdf</span>(px, py, w, h, radius);
+  <span class="tok-kw">if</span> (distFromEdge &gt;= bezelPx) <span class="tok-kw">return</span> [<span class="tok-num">128</span>, <span class="tok-num">128</span>]; <span class="tok-cm">// 核心视窗完全澄澈</span>
+  <span class="tok-kw">const</span> slope = <span class="tok-fn">convexBevelGradient</span>(distFromEdge / bezelPx);
+  <span class="tok-kw">return</span> [<span class="tok-num">128</span> - nx * slope * <span class="tok-num">127</span>, <span class="tok-num">128</span> - ny * slope * <span class="tok-num">127</span>];
+}</pre>
+              </div>
+
+              <ul>
+                <li><strong>定向镜面高光脊</strong>：左上边缘 1.5px 纯白亮脊（92%）配合右下冷调虹彩反光（#b8d4ff），赋予玻璃真实厚度与方向感。</li>
+                <li><strong>冷调透射投影</strong>：以通透冷蓝灰阴影（rgba(15, 58, 102, 0.12)）替代灰暗投影，保留冰瓷画布的清透呼吸感。</li>
+                <li><strong>微棱镜边缘色散</strong>：仅在弯曲倒角外缘保留 1px 极细青（#22d3ee）/ 淡紫（#a855f7）折射色散，不干扰内部文字清晰度。</li>
+              </ul>
+            </article>
+
+            <!-- Second turn so code & cards scroll smoothly underneath floating Composer -->
+            <div class="turn-user">
+              <div class="user-bubble">
+                上下滚动页面，观察上方代码块与彩色校准条穿过底部悬浮液态玻璃输入坞圆角斜边时的折射弯曲效果。
+              </div>
+            </div>
+
+            <article class="turn-assistant">
+              <p>
+                得益于严格限定在外圈 <strong>15px 倒角带</strong>内的法线位移贴图，当下方代码和色块滚动穿过底部输入坞的上下边缘时，你能看到清晰自然的光学弯曲，同时输入区域正中的文字始终保持 100% 锐利可读。
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <!-- 5. Floating Thick Liquid Glass Composer Dock (Tier 1) -->
+        <div class="composer-dock">
+          <div class="surface-composer-card lg-tier1 lg-refract-composer">
+            <textarea
+              id="composer-input"
+              class="composer-input"
+              rows="2"
+              placeholder="输入任意内容按 Enter 发送，感受厚液态玻璃输入坞与深冰川青凝胶按钮..."
+            ></textarea>
+            <div class="composer-footer">
+              <div class="composer-controls">
+                <button type="button" class="glass-chip-btn" id="btn-toggle-refract">
+                  SVG 物理折射：开
+                </button>
+                <button type="button" class="glass-chip-btn" data-toast="prism">
+                  测试液态 Toast
+                </button>
+              </div>
+              <button type="button" class="send-btn" id="btn-send">
+                发送预览
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 4. Draggable 3D Convex Jewel Optical Inspection Lens (Tier 1) -->
+  <div class="refraction-lens lg-tier1" id="refraction-lens" role="region" aria-label="可拖拽 3D 凸面光学检验透镜">
+    <div class="lens-crescent" aria-hidden="true"></div>
+    <div class="lens-caption">
+      <div class="lens-title">按住拖拽检验折射</div>
+      <div class="lens-sub">外圈 13px 倒角弯曲 · 中心 100% 澄澈</div>
+    </div>
+  </div>
+
+  <!-- Floating Optical Parameter Inspector Popover (Tier 1) -->
+  <section class="inspector-popover lg-tier1 lg-refract-popover" id="inspector-popover" aria-label="光学材质参数面板">
+    <div class="inspector-head">
+      <h2>液态玻璃实时光学参数</h2>
+      <button type="button" class="icon-btn" id="btn-close-inspector" title="关闭">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>倒角边缘折射强度（Bevel Scale）</span>
+        <strong id="val-scale">22</strong>
+      </div>
+      <input type="range" id="range-scale" min="0" max="46" step="1" value="22" />
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>边缘微棱镜色散（Chromatic Fringe）</span>
+        <strong id="val-chroma">12%</strong>
+      </div>
+      <input type="range" id="range-chroma" min="0" max="28" step="1" value="12" />
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>柔雾折射模糊（Frost Blur）</span>
+        <strong id="val-blur">10px</strong>
+      </div>
+      <input type="range" id="range-blur" min="2" max="24" step="1" value="10" />
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>镜面高光亮脊（Specular Ridge）</span>
+        <strong id="val-rim">100%</strong>
+      </div>
+      <input type="range" id="range-rim" min="20" max="100" step="5" value="100" />
+    </div>
+
+    <div class="toggle-row">
+      <span>启用 SVG 外圈倒角物理折射（关即纯 CSS 对比）</span>
+      <button type="button" class="switch-btn" id="sw-refraction" role="switch" aria-checked="true"></button>
+    </div>
+  </section>
+
+  <!-- Liquid Glass Toast Viewport -->
+  <div class="toast-viewport" id="toast-viewport" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const svgDefs = document.getElementById('lg-filter-defs');
+      const toastViewport = document.getElementById('toast-viewport');
+
+      const PRESET_CONFIG = {
+        clear: { label: '澄澈透镜', scale: 22, chroma: 12, blur: 10, rim: 100 },
+        mercury: { label: '黑曜石水银', scale: 20, chroma: 18, blur: 13, rim: 95 },
+        silk: { label: '丝绸琉璃', scale: 12, chroma: 6, blur: 18, rim: 80 },
+      };
+
+      const state = {
+        style: 'clear',
+        polarity: 'light',
+        refraction: true,
+        scale: 22,
+        chroma: 12,
+        blur: 10,
+        rim: 100,
+      };
+
+      /* ==================== 1. PERIMETER-ONLY BEVEL DISPLACEMENT BAKER ==================== */
+      // Strictly restricts optical bending to outer `bezelPx` (12–16px) curved chamfer;
+      // center optical window stays 100% flat (128, 128) for razor-sharp legibility.
+      function bakePerimeterBevelMap(width, height, radius, bezelPx) {
+        const c = document.createElement('canvas');
+        c.width = width;
+        c.height = height;
+        const ctx = c.getContext('2d');
+        const img = ctx.createImageData(width, height);
+        const data = img.data;
+
+        const halfW = width * 0.5;
+        const halfH = height * 0.5;
+        const r = Math.min(radius, halfW - 1, halfH - 1);
+        const b = Math.min(bezelPx, halfW - 2, halfH - 2);
+
+        // Smooth convex glass edge normal profile: steepest near outer rim, 0 at inner edge of bezel
+        const bevelSlope = (t) => {
+          const u = 1 - t;
+          return u * u * (2.5 - 1.5 * u);
+        };
+
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const px = x + 0.5 - halfW;
+            const py = y + 0.5 - halfH;
+
+            const qx = Math.abs(px) - (halfW - r);
+            const qy = Math.abs(py) - (halfH - r);
+            const mx = Math.max(qx, 0);
+            const my = Math.max(qy, 0);
+            const sdf = Math.hypot(mx, my) + Math.min(Math.max(qx, qy), 0) - r;
+
+            let dx = 0;
+            let dy = 0;
+
+            if (sdf <= 0) {
+              const distFromEdge = -sdf;
+              if (distFromEdge < b) {
+                const t = distFromEdge / b; // 0 at outer edge, 1 at flat core window
+                const mag = bevelSlope(t);
+
+                let nx = 0;
+                let ny = 0;
+                if (qx > 0 && qy > 0) {
+                  const len = Math.hypot(qx, qy) || 1;
+                  nx = (px >= 0 ? 1 : -1) * (qx / len);
+                  ny = (py >= 0 ? 1 : -1) * (qy / len);
+                } else if (qx > qy) {
+                  nx = px >= 0 ? 1 : -1;
+                } else {
+                  ny = py >= 0 ? 1 : -1;
+                }
+
+                dx = -nx * mag;
+                dy = -ny * mag;
+              }
+            }
+
+            const idx = (y * width + x) * 4;
+            data[idx] = Math.round(128 + dx * 127);
+            data[idx + 1] = Math.round(128 + dy * 127);
+            data[idx + 2] = 128;
+            data[idx + 3] = 255;
+          }
+        }
+
+        ctx.putImageData(img, 0, 0);
+        return c.toDataURL('image/png');
+      }
+
+      // True-proportion geometry specs with strict 12px–16px perimeter bevel bands
+      const FILTER_SPECS = [
+        { id: 'lg-filter-composer', w: 560, h: 120, r: 24, bezelPx: 15 },
+        { id: 'lg-filter-toast', w: 356, h: 92, r: 18, bezelPx: 14 },
+        { id: 'lg-filter-popover', w: 392, h: 310, r: 18, bezelPx: 14 },
+        { id: 'lg-filter-pill', w: 460, h: 42, r: 21, bezelPx: 12 },
+        { id: 'lg-filter-lens', w: 256, h: 124, r: 24, bezelPx: 13 },
+      ];
+
+      const bakedMaps = new Map();
+      for (const spec of FILTER_SPECS) {
+        bakedMaps.set(spec.id, bakePerimeterBevelMap(spec.w, spec.h, spec.r, spec.bezelPx));
+      }
+
+      function rebuildSvgFilters() {
+        const baseScale = state.scale;
+        const spread = state.chroma / 100;
+        let html = '';
+
+        for (const spec of FILTER_SPECS) {
+          const href = bakedMaps.get(spec.id);
+          const lensBoost = spec.id === 'lg-filter-lens' ? 1.25 : 1.0;
+          const sg = (baseScale * lensBoost).toFixed(2);
+          const sr = (baseScale * lensBoost * (1 + spread)).toFixed(2);
+          const sb = (baseScale * lensBoost * Math.max(0, 1 - spread)).toFixed(2);
+
+          if (state.chroma > 0 && baseScale > 0) {
+            html += `
+              <filter id="${spec.id}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feImage href="${href}" result="dispMap" preserveAspectRatio="none" />
+                <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="${sr}" xChannelSelector="R" yChannelSelector="G" result="dispR" />
+                <feColorMatrix in="dispR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyR" />
+                <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="${sg}" xChannelSelector="R" yChannelSelector="G" result="dispG" />
+                <feColorMatrix in="dispG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="onlyG" />
+                <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="${sb}" xChannelSelector="R" yChannelSelector="G" result="dispB" />
+                <feColorMatrix in="dispB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="onlyB" />
+                <feBlend in="onlyR" in2="onlyG" mode="screen" result="rg" />
+                <feBlend in="rg" in2="onlyB" mode="screen" />
+              </filter>`;
+          } else {
+            html += `
+              <filter id="${spec.id}" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feImage href="${href}" result="dispMap" preserveAspectRatio="none" />
+                <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="${sg}" xChannelSelector="R" yChannelSelector="G" />
+              </filter>`;
+          }
+        }
+        svgDefs.innerHTML = html;
+      }
+
+      /* ==================== 2. POINTER-TRACKING SPECULAR SHEEN ==================== */
+      function bindSpecularSheen(el) {
+        el.addEventListener('pointermove', (e) => {
+          const rect = el.getBoundingClientRect();
+          el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
+      }
+
+      document.querySelectorAll('.lg-tier1, .micro-glass-btn').forEach(bindSpecularSheen);
+
+      /* ==================== 3. STATE SYNC & LIQUID DROPLET INDICATOR ==================== */
+      const segButtons = Array.from(document.querySelectorAll('.seg-btn'));
+      const segIndicator = document.getElementById('seg-indicator');
+      const presetLabel = document.getElementById('active-preset-label');
+      const btnPolarity = document.getElementById('btn-polarity');
+      const btnToggleRefract = document.getElementById('btn-toggle-refract');
+      const swRefraction = document.getElementById('sw-refraction');
+
+      const rangeScale = document.getElementById('range-scale');
+      const rangeChroma = document.getElementById('range-chroma');
+      const rangeBlur = document.getElementById('range-blur');
+      const rangeRim = document.getElementById('range-rim');
+      const valScale = document.getElementById('val-scale');
+      const valChroma = document.getElementById('val-chroma');
+      const valBlur = document.getElementById('val-blur');
+      const valRim = document.getElementById('val-rim');
+
+      function positionSegmentedIndicator() {
+        const activeBtn = segButtons.find((b) => b.dataset.style === state.style);
+        if (!activeBtn) return;
+        segIndicator.style.width = `${activeBtn.offsetWidth}px`;
+        segIndicator.style.transform = `translateX(${activeBtn.offsetLeft - 2}px)`;
+      }
+
+      function applyState(rebuildFilters = true) {
+        root.dataset.glassStyle = state.style;
+        root.dataset.polarity = state.polarity;
+        root.dataset.refraction = state.refraction ? 'on' : 'off';
+
+        root.style.setProperty('--lg-blur', `${state.blur}px`);
+        root.style.setProperty('--lg-rim-alpha', (state.rim / 100).toFixed(2));
+
+        rangeScale.value = state.scale;
+        rangeChroma.value = state.chroma;
+        rangeBlur.value = state.blur;
+        rangeRim.value = state.rim;
+
+        valScale.textContent = String(state.scale);
+        valChroma.textContent = `${state.chroma}%`;
+        valBlur.textContent = `${state.blur}px`;
+        valRim.textContent = `${state.rim}%`;
+
+        btnPolarity.textContent = state.polarity === 'light' ? '亮色' : '暗色';
+        btnToggleRefract.textContent = state.refraction ? 'SVG 物理折射：开' : 'SVG 物理折射：关（纯 CSS）';
+        swRefraction.setAttribute('aria-checked', String(state.refraction));
+
+        const preset = PRESET_CONFIG[state.style];
+        presetLabel.textContent = `${preset.label} · ${state.refraction ? '14px 倒角折射已开启' : '纯 CSS 降级对比'}`;
+
+        segButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.style === state.style)));
+        positionSegmentedIndicator();
+
+        if (rebuildFilters) rebuildSvgFilters();
+      }
+
+      segButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const styleKey = btn.dataset.style;
+          const p = PRESET_CONFIG[styleKey];
+          state.style = styleKey;
+          state.scale = p.scale;
+          state.chroma = p.chroma;
+          state.blur = p.blur;
+          state.rim = p.rim;
+          applyState(true);
+          spawnToast('prism', `已切换为「${p.label}」`, '外圈倒角折光强度、色散与亮脊高光已同步更新。');
+        });
+      });
+
+      btnPolarity.addEventListener('click', () => {
+        state.polarity = state.polarity === 'light' ? 'dark' : 'light';
+        applyState(false);
+      });
+
+      function toggleRefraction() {
+        state.refraction = !state.refraction;
+        applyState(false);
+        spawnToast(
+          'info',
+          state.refraction ? '已开启 14px 倒角物理折射' : '已切换为纯 CSS 磨砂降级',
+          state.refraction
+            ? '仅在外圈弯曲斜边产生光学折射，中心区域 100% 锐利。'
+            : '当前关闭 SVG 法线弯曲，方便对比平面磨砂与液态玻璃差异。'
+        );
+      }
+
+      btnToggleRefract.addEventListener('click', toggleRefraction);
+      swRefraction.addEventListener('click', toggleRefraction);
+
+      rangeScale.addEventListener('input', (e) => {
+        state.scale = Number(e.target.value);
+        applyState(true);
+      });
+      rangeChroma.addEventListener('input', (e) => {
+        state.chroma = Number(e.target.value);
+        applyState(true);
+      });
+      rangeBlur.addEventListener('input', (e) => {
+        state.blur = Number(e.target.value);
+        applyState(false);
+      });
+      rangeRim.addEventListener('input', (e) => {
+        state.rim = Number(e.target.value);
+        applyState(false);
+      });
+
+      /* ==================== 4. OPTICAL INSPECTOR POPOVER ==================== */
+      const btnInspector = document.getElementById('btn-inspector');
+      const popover = document.getElementById('inspector-popover');
+      const btnCloseInspector = document.getElementById('btn-close-inspector');
+
+      function setInspectorOpen(open) {
+        popover.classList.toggle('is-open', open);
+        btnInspector.setAttribute('aria-expanded', String(open));
+      }
+
+      btnInspector.addEventListener('click', () => {
+        setInspectorOpen(!popover.classList.contains('is-open'));
+      });
+      btnCloseInspector.addEventListener('click', () => setInspectorOpen(false));
+
+      /* ==================== 5. LIQUID GLASS TOAST ENGINE ==================== */
+      const TOAST_PRESETS = {
+        prism: {
+          color: 'var(--toast-prism)',
+          icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3 4 19h16L12 3Z"/></svg>',
+          title: '澄澈液态玻璃层级已激活',
+          msg: '外圈 14px 倒角实时折射底层极光与文字，零 Channel 1 字节增量。',
+          action: '打开光学调参',
+          onAction: () => setInspectorOpen(true),
+        },
+        success: {
+          color: 'var(--toast-success)',
+          icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5L20 7"/></svg>',
+          title: '已热同步至 Antigravity',
+          msg: 'WCAG AA+ 对比度与零气泡 backdrop-filter 契约全部校验通过。',
+        },
+        info: {
+          color: 'var(--toast-info)',
+          icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 12v4"/></svg>',
+          title: '3D 凸面透镜实测提示',
+          msg: '将悬浮检验透镜拖到高对比校准色卡或代码上方，观察边缘弧形弯曲。',
+        },
+        warning: {
+          color: 'var(--toast-warning)',
+          icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18.4A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.6L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>',
+          title: 'Channel 1 字节预算保护',
+          msg: '全部液态玻璃 CSS 与 SVG 折射定义位于 Channel 8，0 B 占用核心包。',
+        },
+      };
+
+      function spawnToast(kind = 'prism', customTitle, customMsg) {
+        const cfg = TOAST_PRESETS[kind] || TOAST_PRESETS.prism;
+        const el = document.createElement('div');
+        el.className = 'lg-toast lg-tier1 lg-refract-toast';
+        el.innerHTML = `
+          <div class="toast-glyph" style="background: ${cfg.color};">${cfg.icon}</div>
+          <div class="toast-body">
+            <div class="toast-title">${customTitle || cfg.title}</div>
+            <div class="toast-msg">${customMsg || cfg.msg}</div>
+            ${cfg.action ? `<button type="button" class="toast-action">${cfg.action}</button>` : ''}
+          </div>
+        `;
+        bindSpecularSheen(el);
+
+        const dismiss = () => {
+          if (el.classList.contains('is-leaving')) return;
+          el.classList.add('is-leaving');
+          setTimeout(() => el.remove(), 220);
+        };
+
+        const actionBtn = el.querySelector('.toast-action');
+        if (actionBtn && cfg.onAction) {
+          actionBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            cfg.onAction();
+            dismiss();
+          });
+        }
+        el.addEventListener('click', dismiss);
+
+        while (toastViewport.children.length >= 3) {
+          toastViewport.firstElementChild.remove();
+        }
+        toastViewport.appendChild(el);
+
+        let timer = setTimeout(dismiss, 5400);
+        el.addEventListener('mouseenter', () => clearTimeout(timer));
+        el.addEventListener('mouseleave', () => {
+          timer = setTimeout(dismiss, 2400);
+        });
+      }
+
+      document.querySelectorAll('[data-toast]').forEach((btn) => {
+        btn.addEventListener('click', () => spawnToast(btn.dataset.toast));
+      });
+
+      /* ==================== 6. INTERACTIVE COMPOSER SEND ==================== */
+      const composerInput = document.getElementById('composer-input');
+      const btnSend = document.getElementById('btn-send');
+      const convContainer = document.getElementById('conv-container');
+      const convScroll = document.getElementById('conv-scroll');
+
+      function sendPreviewMessage() {
+        const text = composerInput.value.trim();
+        if (!text) {
+          spawnToast('info', '试试输入一句话再发送', '新消息将以第三层级零模糊镜面气泡呈现。');
+          return;
+        }
+        const turn = document.createElement('div');
+        turn.className = 'turn-user';
+        const bubble = document.createElement('div');
+        bubble.className = 'user-bubble';
+        bubble.textContent = text;
+        turn.appendChild(bubble);
+        convContainer.appendChild(turn);
+
+        composerInput.value = '';
+        convScroll.scrollTo({ top: convScroll.scrollHeight, behavior: 'smooth' });
+        spawnToast('success', '预览消息已发送', '采用冰川微光渐变与顶部纯白镜面高光，零 backdrop-filter。');
+      }
+
+      btnSend.addEventListener('click', sendPreviewMessage);
+      composerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendPreviewMessage();
+        }
+      });
+
+      /* ==================== 7. DRAGGABLE 3D OPTICAL LENS ==================== */
+      const lens = document.getElementById('refraction-lens');
+      const btnLens = document.getElementById('btn-lens');
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let origLeft = 0;
+      let origTop = 0;
+
+      btnLens.addEventListener('click', () => {
+        const hidden = lens.classList.toggle('is-hidden');
+        btnLens.setAttribute('aria-pressed', String(!hidden));
+      });
+
+      lens.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        lens.setPointerCapture(e.pointerId);
+        const rect = lens.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+      });
+
+      lens.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const nx = Math.max(8, Math.min(window.innerWidth - lens.offsetWidth - 8, origLeft + (e.clientX - startX)));
+        const ny = Math.max(54, Math.min(window.innerHeight - lens.offsetHeight - 8, origTop + (e.clientY - startY)));
+        lens.style.left = `${nx}px`;
+        lens.style.top = `${ny}px`;
+      });
+
+      lens.addEventListener('pointerup', () => { dragging = false; });
+      lens.addEventListener('pointercancel', () => { dragging = false; });
+
+      /* ==================== 8. INITIALIZE ==================== */
+      window.addEventListener('resize', positionSegmentedIndicator);
+      applyState(true);
+      setTimeout(() => {
+        spawnToast('prism', '澄澈液态玻璃原型已升级', '拖拽检验透镜或上下滚动对话，观察 12–15px 倒角斜边真实折射与微色散。');
+      }, 380);
+    })();
+  </script>
+</body>
+</html>

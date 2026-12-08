@@ -341,3 +341,91 @@ test('crystal-prism-core & model-glyph-crystal honor accentTone (mono/cobalt/iri
     globalThis.document = prevDoc;
   }
 });
+
+test('syncModelGlyphOnButton skips duplicate .ag-cs-model-glyph when native leading brand icon exists', () => {
+  const modelGlyphMod = require('../model-glyph-crystal.js');
+  const prevDoc = globalThis.document;
+  const htmlAttrs = new Map();
+  const makeMockEl = (tagName, className = '', text = '') => {
+    const attrs = new Map();
+    const children = [];
+    const el = {
+      tagName: String(tagName || 'div').toUpperCase(),
+      nodeType: 1,
+      className,
+      _text: text,
+      innerHTML: '',
+      style: { setProperty() {} },
+      children,
+      get childNodes() { return children; },
+      get firstChild() { return children[0] || null; },
+      get firstElementChild() { return children[0] || null; },
+      get textContent() { return this._text + children.map((c) => c.textContent || '').join(''); },
+      setAttribute(k, v) { attrs.set(k, String(v)); },
+      getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+      hasAttribute(k) { return attrs.has(k); },
+      removeAttribute(k) { attrs.delete(k); },
+      insertBefore(n) { n.parentElement = el; children.unshift(n); return n; },
+      appendChild(n) { n.parentElement = el; children.push(n); return n; },
+      remove() {
+        const p = el.parentElement;
+        if (!p) return;
+        const idx = p.children.indexOf(el);
+        if (idx >= 0) p.children.splice(idx, 1);
+      },
+      querySelector(sel) {
+        if (sel === '.ag-cs-model-glyph') return children.find((c) => String(c.className || '').includes('ag-cs-model-glyph')) || null;
+        return null;
+      },
+      querySelectorAll(sel) {
+        if (sel === '.ag-cs-model-glyph') return children.filter((c) => String(c.className || '').includes('ag-cs-model-glyph'));
+        return [];
+      },
+      classList: {
+        contains: (c) => String(el.className || '').split(/\s+/).includes(c),
+        remove() {},
+        add() {},
+      },
+    };
+    return el;
+  };
+  globalThis.document = {
+    documentElement: { getAttribute: (k) => (htmlAttrs.has(k) ? htmlAttrs.get(k) : null) },
+    createElement: (tag) => makeMockEl(tag),
+  };
+  try {
+    const ctl = modelGlyphMod.createModelGlyphCrystalController({
+      animatedIcons: null,
+      crystalPrismCore: crystalCore,
+      isDestroyed: () => false,
+      isComposerRestyleEnabled: () => true,
+      isZh: () => true,
+      isDarkTheme: () => true,
+      motionReduced: () => false,
+      getMinFrameGapMs: () => 0,
+      canMountRealCanvas: () => false,
+      getLastPointerPos: () => ({ x: -9999, y: -9999 }),
+      setAttrIfChanged: (el, k, v) => el.setAttribute(k, v),
+    });
+
+    // Case 1: Button with native leading <svg> + label + trailing chevron <svg>
+    const nativeBtn = makeMockEl('button');
+    nativeBtn.appendChild(makeMockEl('svg', 'h-4 w-4'));
+    nativeBtn.appendChild(makeMockEl('span', '', 'Gemini 4 Neon Medium'));
+    nativeBtn.appendChild(makeMockEl('svg', 'lucide lucide-chevron-down'));
+    const info1 = ctl.syncModelGlyphOnButton(nativeBtn);
+    assert.equal(info1.brand, 'gemini');
+    assert.equal(info1.tier, 'medium');
+    assert.equal(nativeBtn.querySelector('.ag-cs-model-glyph'), null, 'must not inject duplicate glyph when native leading icon exists');
+
+    // Case 2: Button with ONLY label + trailing chevron <svg> (no native leading icon)
+    const legacyBtn = makeMockEl('button');
+    legacyBtn.appendChild(makeMockEl('span', '', 'Gemini 4 Neon Medium'));
+    legacyBtn.appendChild(makeMockEl('svg', 'lucide lucide-chevron-down'));
+    const info2 = ctl.syncModelGlyphOnButton(legacyBtn);
+    assert.equal(info2.brand, 'gemini');
+    assert.ok(legacyBtn.querySelector('.ag-cs-model-glyph'), 'still injects glyph when no native leading icon exists');
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});

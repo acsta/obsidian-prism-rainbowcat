@@ -278,6 +278,41 @@
       );
     };
 
+    const isTrailingIconCls = (n) => {
+      const c = n?.className;
+      const s = typeof c === 'string' ? c : typeof c?.baseVal === 'string' ? c.baseVal : '';
+      return /chevron|arrow|check|caret|angle/i.test(s);
+    };
+
+    const hasNativeLeadingIcon = (root) => {
+      if (!root) return false;
+      let hit = 0;
+      const walk = (n) => {
+        if (!n || hit) return;
+        if (n.nodeType === 3) {
+          if (/\S/.test(n.nodeValue || '')) hit = -1;
+          return;
+        }
+        if (clHas(n, 'ag-cs-model-glyph') || ga(n, 'data-ag-owned') === '1') return;
+        const tag = String(n.tagName || '').toLowerCase();
+        if (tag === 'svg' || tag === 'img') {
+          if (!isTrailingIconCls(n)) hit = 1;
+          return;
+        }
+        if (n.childNodes?.length > 0) {
+          for (const cn of n.childNodes) { walk(cn); if (hit) return; }
+          return;
+        }
+        if (n.children?.length > 0) {
+          for (const ch of n.children) { walk(ch); if (hit) return; }
+          return;
+        }
+        if (/\S/.test(n._text || n.textContent || '')) hit = -1;
+      };
+      walk(root);
+      return hit === 1;
+    };
+
     const syncModelGlyphOnButton = (modelBtn) => {
       if (!modelBtn) return null;
       qa(modelBtn, '.ag-cs-effort-badge, [data-ag-cs-effort]').forEach((el) => {
@@ -286,7 +321,7 @@
       });
 
       const info = parseModelTriggerInfo(modelBtn);
-      if (!isComposerRestyleEnabled()) {
+      if (!isComposerRestyleEnabled() || hasNativeLeadingIcon(modelBtn)) {
         qa(modelBtn, '.ag-cs-model-glyph').forEach((n) => n.remove());
         return info;
       }
@@ -344,7 +379,7 @@
       for (const row of qa(panel, '[role="menuitem"], [role="option"], button')) {
         if (cl(row, '.ces-ag-section, [data-testid="orchestrator-effort-bar"]') || cl(row[K_PE], '[role="menuitem"], [role="option"], button')) continue;
         const label = readButtonLabelWithoutGlyph(row);
-        if (!PANEL_MODEL_ROW_RE.test(label)) {
+        if (!PANEL_MODEL_ROW_RE.test(label) || hasNativeLeadingIcon(row)) {
           clearPanelRowGlyphs(row);
           continue;
         }

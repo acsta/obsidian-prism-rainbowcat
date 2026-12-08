@@ -1583,14 +1583,13 @@ float rch=max(uReach,.01),st=uStretch*(1.+.08*(uSpeed-1.)),su=max(uSurge,0.),yc=
 if(yc>1.6+.22*su){outColor=vec4(0.);return;}
 float tf=(1.-SS(1.15+.14*su,1.58+.22*su,yc))*(1.-SS(.86,1.,uv.y)),t=uTime;
 vec2 p=(px-res*.5)/max(res.y,1.),q=p+.09*vec2(fbm(p*2.+vec2(t*.16,0.)),fbm(p*2.+vec2(3.1,-t*.13)))-.045;
-float y=uv.y/rch-isPxR*.1*sin(uv.x*3.14159265),wA=sin(uv.x*5.2-t*.68),wB=sin(uv.x*8.6+t*.46+1.4),cu=.5+.32*wA+.18*wB;
+float y=uv.y/rch,wA=sin(uv.x*5.2-t*.68),wB=sin(uv.x*8.6+t*.46+1.4),cu=.5+.32*wA+.18*wB;
 float jt=(fbm(vec2(px.x/220.+t*.18,t*.11))-.5)*.68+(wA*.65+wB*.35)*.24,h=y+st*(.36*jt+.11*(fbm(vec2(px.x/90.-t*.21,t*.14+3.))-.5));
-float lP=min(.22,max(64./max(res.x,1.),.14)),lS=min(.03,18./max(res.x,1.)),lF=isPxR>.5?SS(lS,lP,uv.x):(isRb>.5?SS(.015,.18,uv.x):SS(0.,.14,uv.x)),rF=1.-SS(isPxR>.5?max(.84,1.-52./max(res.x,1.)):.86,1.,uv.x);
-float gw=exp(-max(h,0.)*max(h,0.)*4.)*(.76+.42*cu)*lF*rF,bp=px.x/max(res.x,1.)*.9+t*(isPxR>.5?.12:.15)+(isPxR>.5?.18*fbm(q*1.4):.22*fbm(q*1.5));
-if(isPxR>.5)bp=floor(fract(bp)*6.+(b4-.5)*.72)/6.;
+float lF=isRb>.5?SS(.015,.18,uv.x):SS(0.,.14,uv.x),rF=1.-SS(.86,1.,uv.x);
+float gw=exp(-max(h,0.)*max(h,0.)*4.)*(.76+.42*cu)*lF*rF,bp=px.x/max(res.x,1.)*.9+t*.15+.22*fbm(q*1.5);
 float si=floor(uSemantic+.001),sw=si>.5?clamp(1.-(uSemantic-si)/.98,0.,1.):0.;
 vec3 bs=sm(sB(uSpectrum,bp),1.,bp,si,sw);
-float n=fbm(q*3.+t*.16),fl=(1.-exp(-1.8*gw*(.75+.45*n)))/(1.-exp(-1.8*1.2)),pp=isPxR>.5?fract(bp+.08):(uv.x*1.18-t*.18+.28*fbm(q*2.1+vec2(0.,t*.12))+.14*y);
+float n=fbm(q*3.+t*.16),fl=(1.-exp(-1.8*gw*(.75+.45*n)))/(1.-exp(-1.8*1.2)),pp=uv.x*1.18-t*.18+.28*fbm(q*2.1+vec2(0.,t*.12))+.14*y;
 vec3 dpT=vec3(0.);float dpM=0.,dB=0.,sA=0.,sD=0.,cW=0.,cPh=0.,eP=uSpectrum>4.5&&uSpectrum<5.5?uPrism*.28:uPrism;
 if(eP>1e-4||abs(uSurge)>1e-4){
 vec3 pC=sm(sP(uSpectrum,pp),1.,pp,si,sw);
@@ -1607,7 +1606,7 @@ vec3 cL=sm(isRb>.5?rL(cPh,0.):uSpectrum>4.5&&uSpectrum<5.5?MONO_DARK_HI:(uSpectr
 fl=clamp(fl+ch*.46,0.,1.);bs=mix(bs,cC,clamp(ch*.82,0.,.88));dB+=ch*.42;dpT=mix(dpT,cC,clamp(ch*.8,0.,1.));dpM=max(dpM,clamp(ch*.75,0.,.82));
 }}
 float ht=.75*SS(.65,1.,fl);fl*=tf;dB*=tf;
-float dA=halftone(px,res,uv.y,t,7.,clamp(SS(.3,.55,fl)*(1.-SS(.7,.98,fl))*.8*SS(.12,.32,-jt)+dB,0.,1.)),gr=isPxR>.5?0.:hash(px+fract(t*7.)*91.)-.5;
+float dA=halftone(px,res,uv.y,t,7.,clamp(SS(.3,.55,fl)*(1.-SS(.7,.98,fl))*.8*SS(.12,.32,-jt)+dB,0.,1.)),gr=hash(px+fract(t*7.)*91.)-.5;
 vec3 c,dc;float a,da;
 if(uDark>.5){
 vec3 fill=bs*(1.+.25*ht)*mix(.72,1.16,uIntensity);c=fill+gr*.05;dc=min(fill*1.6,1.);
