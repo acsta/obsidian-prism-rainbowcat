@@ -822,6 +822,9 @@ export function buildRendererRpcExpression(method, body = {}) {
         };
       }
       if (params.method === 'RetrieveUserQuotaSummary') {
+        if (typeof activeLs.retrieveUserQuotaSummary !== 'function') {
+          return { ok: true, data: { response: { groups: [] } } };
+        }
         const r = await activeLs.retrieveUserQuotaSummary(params.forceRefresh ? { forceRefresh: true } : {});
         const root = (r && r.response) || r || {};
         const groups = Array.isArray(root.groups) ? root.groups.map((g) => ({

@@ -412,6 +412,10 @@ export class AntigravityClient {
       try {
         return await this._callRendererProxy(method, body);
       } catch (error) {
+        const msg = String(error?.message || '');
+        if (/quota_summary_unavailable|retrieveUserQuotaSummary is not a function/i.test(msg)) {
+          throw error;
+        }
         if (slot.server === server) {
           slot.server = null;
           slot.discoveryError = error;

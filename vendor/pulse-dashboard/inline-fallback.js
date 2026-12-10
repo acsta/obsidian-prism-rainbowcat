@@ -630,7 +630,7 @@
 
     const applySnap = (snap) => {
       if (snap && typeof snap === 'object') {
-        const keepGroups = !snap.groups?.length && lastSnap?.groups?.length;
+        const keepGroups = snap.connection !== 'live' && !snap.groups?.length && lastSnap?.groups?.length;
         lastSnap = keepGroups ? { ...snap, groups: lastSnap.groups } : snap;
       }
       if (!srEl || !fbEl) return;
@@ -1708,6 +1708,7 @@
       }
       yielded = false;
       lastSig = '';
+      lastSnap = null;
       detAt = 0;
     }
 

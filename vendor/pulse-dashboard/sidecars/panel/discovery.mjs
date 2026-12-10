@@ -418,8 +418,10 @@ public static class AgFastProc {
       (hasCdpHint && agyHubCommand(r.CommandLine))
     );
     if (!candidates.length) return [];
-    const queryPids = hasCdpHint && candidates.length > 1 ? allRows.map(r => r.ProcessId).slice(0, 512) : candidates.map(r => r.ProcessId);
-    const { stdout: sockets } = await run('/usr/sbin/lsof', ['-nP', '-a', '-p', queryPids.join(','), '-iTCP', '-sTCP:LISTEN', '-Fpn'], { timeout: 8000, maxBuffer: 2097152 }).catch(error => {
+    const lsofArgs = hasCdpHint && candidates.length > 1
+      ? ['-nP', '-iTCP', '-sTCP:LISTEN', '-Fpn']
+      : ['-nP', '-a', '-p', candidates.map(r => r.ProcessId).join(','), '-iTCP', '-sTCP:LISTEN', '-Fpn'];
+    const { stdout: sockets } = await run('/usr/sbin/lsof', lsofArgs, { timeout: 8000, maxBuffer: 2097152 }).catch(error => {
       if (error.code === 1) return { stdout: error.stdout || '' };
       throw error;
     });
