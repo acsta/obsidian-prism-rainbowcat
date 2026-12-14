@@ -255,14 +255,27 @@
       );
     };
 
+    const renderOrchestratorSvg = (size = 16, m = false, cn = '') => {
+      const f = (c) => (m ? 'currentColor' : c);
+      return svgW(
+        'ag-spark-orbit-svg ag-cs-orch-icon' + (cn ? ' ' + cn : ''),
+        size,
+        '0 0 24 24',
+        `<circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.45" stroke-opacity="${m ? '.36' : '.3'}"/>` +
+          `<path d="M12 7.2L13.45 10.55L16.8 12L13.45 13.45L12 16.8L10.55 13.45L7.2 12L10.55 10.55Z" fill="${f('#6366F1')}"/>` +
+          (m ? '' : '<circle cx="12" cy="12" r="1.2" fill="#FFF" fill-opacity=".92"/>') +
+          `<circle cx="12" cy="3.8" r="2.35" fill="${f('#4285F4')}"/><circle cx="4.9" cy="16.1" r="2.35" fill="${f('#E86A42')}"/><circle cx="19.1" cy="16.1" r="2.35" fill="${f('#10B981')}"/>`
+      );
+    };
+
     const buildBrandMarkSvg = (brand, size = 14, tier = 'auto', monochrome = false) => {
       const useMono = !!(monochrome || readRootAccentTone() === 'mono');
       if (brand === 'antigravity') return renderSparkSvg(size, tier, useMono, '');
       return svgW('', size, '0 0 24 24', `<path d="${BRAND_PATHS[brand] || BRAND_PATHS.gemini}" fill="currentColor" fill-rule="evenodd"/>`);
     };
 
-    const buildModelGlyphInnerSvg = (brand, tier, isMono = false) => {
-      if (brand === 'antigravity') return renderSparkSvg(16, tier || 'auto', isMono, 'ag-cs-model-glyph-svg');
+    const buildModelGlyphInnerSvg = (brand, tier, isMono = false, isOrch = false) => {
+      if (isOrch || brand === 'antigravity') return renderOrchestratorSvg(16, isMono, 'ag-cs-model-glyph-svg');
       const d = BRAND_PATHS[brand] || BRAND_PATHS.gemini;
       const fixedLock =
         tier === 'fixed'
@@ -339,12 +352,15 @@
       if (modelBtn.firstChild !== glyph) modelBtn.insertBefore(glyph, modelBtn.firstChild);
       const isMono = readRootAccentTone() === 'mono';
       const monoStr = isMono ? '1' : '0';
+      const isOrch = Boolean(info.isOrchestrator || info.brand === 'antigravity');
+      const orchStr = isOrch ? '1' : '0';
       const prevMono = ga(glyph, 'data-mono');
-      if (created || ga(glyph, 'data-brand') !== info.brand || ga(glyph, 'data-tier') !== info.tier || prevMono !== monoStr) {
+      if (created || ga(glyph, 'data-brand') !== info.brand || ga(glyph, 'data-tier') !== info.tier || prevMono !== monoStr || ga(glyph, 'data-orch') !== orchStr) {
         sa(glyph, 'data-brand', info.brand);
         sa(glyph, 'data-tier', info.tier);
         sa(glyph, 'data-mono', monoStr);
-        glyph.innerHTML = buildModelGlyphInnerSvg(info.brand, info.tier, isMono);
+        sa(glyph, 'data-orch', orchStr);
+        glyph.innerHTML = buildModelGlyphInnerSvg(info.brand, info.tier, isMono, isOrch);
         if (!created && prevMono === monoStr && !motionReduced()) {
           glyph[K_CL].remove('is-pulsing');
           rAF(() => { if (glyph[K_IC]) glyph[K_CL].add('is-pulsing'); });
@@ -353,9 +369,9 @@
       return info;
     };
 
-    const buildPanelRowGlyphSvg = (brand, tier, isSelected, isMono = false) => {
-      if (brand === 'antigravity') {
-        return renderSparkSvg(15, isSelected ? tier || 'auto' : 'low', !isSelected || isMono, 'ag-cs-model-glyph-svg');
+    const buildPanelRowGlyphSvg = (brand, tier, isSelected, isMono = false, isOrch = false) => {
+      if (isOrch || brand === 'antigravity') {
+        return renderOrchestratorSvg(16, isMono, 'ag-cs-model-glyph-svg');
       }
       const fillAttr = isSelected && !isMono
         ? 'style="fill:var(--glyph-color-hi);fill-opacity:1"'
@@ -365,6 +381,25 @@
 
     const clearPanelRowGlyphs = (rootNode = docOf()) => {
       qa(rootNode, '.ag-cs-panel-row-glyph').forEach((n) => n.remove());
+      qa(rootNode, '[data-ag-os]').forEach((n) => ra(n, 'data-ag-os'));
+      qa(rootNode, '[data-ag-ou]').forEach((n) => ra(n, 'data-ag-ou'));
+    };
+
+    const collapseLeadingSpacer = (p, g) => {
+      if (!p?.children) return;
+      const isSp = (e) =>
+        e && e !== g && !clHas(e, 'ag-cs-model-glyph') && !/\S/.test(e.textContent || '') &&
+        !/^(svg|img|canvas|input|button)$/i.test(e.tagName || '') && !qs(e, 'svg,img,canvas,input,button');
+      let hit = 0;
+      for (const ch of p.children) {
+        if (ch === g || clHas(ch, 'ag-cs-model-glyph')) continue;
+        if (isSp(ch)) { setAttrIfChanged(ch, 'data-ag-os', '1'); hit = 1; continue; }
+        if (/\S/.test(ch.textContent || '')) {
+          if (!hit && isSp(ch.firstElementChild)) { setAttrIfChanged(ch.firstElementChild, 'data-ag-os', '1'); hit = 1; }
+          if (!hit && /\b(?:pl|ml)-[4-8]\b/.test(String(ch.className || ''))) setAttrIfChanged(ch, 'data-ag-ou', '1');
+          break;
+        }
+      }
     };
 
     const isPanelRowSelected = (row) => {
@@ -413,23 +448,31 @@
         if (glyph[K_PE] !== targetParent || targetParent.firstChild !== glyph) {
           targetParent.insertBefore(glyph, targetParent.firstChild);
         }
+        collapseLeadingSpacer(targetParent, glyph);
 
         const selStr = isSelected ? 'true' : 'false';
         const isMono = readRootAccentTone() === 'mono';
         const monoStr = isMono ? '1' : '0';
+        const isOrch = Boolean(info.isOrchestrator || info.brand === 'antigravity');
+        const orchStr = isOrch ? '1' : '0';
         if (
           created ||
           ga(glyph, 'data-brand') !== info.brand ||
           ga(glyph, 'data-tier') !== info.tier ||
           ga(glyph, 'data-selected') !== selStr ||
-          ga(glyph, 'data-mono') !== monoStr
+          ga(glyph, 'data-mono') !== monoStr ||
+          ga(glyph, 'data-orch') !== orchStr
         ) {
           sa(glyph, 'data-brand', info.brand);
           sa(glyph, 'data-tier', info.tier);
           sa(glyph, 'data-selected', selStr);
           sa(glyph, 'data-mono', monoStr);
-          glyph.innerHTML = buildPanelRowGlyphSvg(info.brand, info.tier, isSelected, isMono);
-          if (isSelected) {
+          sa(glyph, 'data-orch', orchStr);
+          glyph.innerHTML = buildPanelRowGlyphSvg(info.brand, info.tier, isSelected, isMono, isOrch);
+          if (isOrch) {
+            sp(glyph, 'opacity', '1');
+            sp(glyph, 'filter', 'none');
+          } else if (isSelected) {
             sp(glyph, 'opacity', '1');
             sp(glyph, 'filter', info.brand === 'openai' || isMono ? 'none' : 'drop-shadow(0 0 3px var(--glyph-glow))');
           } else {
