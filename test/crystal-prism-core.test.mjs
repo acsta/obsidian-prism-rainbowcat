@@ -332,12 +332,12 @@ test('crystal-prism-core & model-glyph-crystal honor accentTone (mono/cobalt/iri
     const glyph = btn.querySelector('.ag-cs-model-glyph');
     assert.equal(glyph.getAttribute('data-mono'), '0');
     assert.equal(glyph.getAttribute('data-orch'), '1');
-    assert.ok(glyph.innerHTML.includes('ag-cs-orch-icon') && glyph.innerHTML.includes('#6366F1'), 'Default Orchestrator icon uses bespoke multi-node conductor hub');
+    assert.ok(glyph.innerHTML.includes('ag-cs-orch-icon') && glyph.innerHTML.includes('#4285F4') && glyph.innerHTML.includes('#E07152') && glyph.innerHTML.includes('#F4B400'), 'Default Orchestrator icon uses B3 tri-spark palette');
 
     htmlAttrs.set('data-ag-cs-accent', 'mono');
     ctl.syncModelGlyphOnButton(btn);
     assert.equal(glyph.getAttribute('data-mono'), '1');
-    assert.ok(glyph.innerHTML.includes('currentColor') && !glyph.innerHTML.includes('#6366F1'), 'mono accent switches Orchestrator icon to monochrome currentColor');
+    assert.ok(glyph.innerHTML.includes('currentColor') && !glyph.innerHTML.includes('#4285F4'), 'mono accent switches Orchestrator icon to monochrome currentColor');
   } finally {
     globalThis.document = prevDoc;
   }
